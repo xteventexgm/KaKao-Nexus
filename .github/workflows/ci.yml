@@ -1,0 +1,73 @@
+name: CI — Estructura y Seguridad Base
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  structure-check:
+    name: Verify Monorepo Structure
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify required team folders and governance files
+        run: |
+          for path in \
+            README.md \
+            .env.example \
+            .gitignore \
+            .github/CODEOWNERS \
+            packages/contracts \
+            team-core/backend \
+            team-core/web \
+            team-core/mobile \
+            team-automation/emqx \
+            team-automation/iot-biometric-device \
+            team-automation/iot-simulators \
+            team-automation/iot-ingestion-svc \
+            team-automation/bi-analytics \
+            team-automation/ai-assistant-svc \
+            team-automation/ops \
+            team-docs-qa/planning \
+            team-docs-qa/architecture/adr \
+            team-docs-qa/bpmn \
+            team-docs-qa/data-model \
+            team-docs-qa/reports \
+            team-docs-qa/manuals \
+            team-docs-qa/qa/evidence
+          do
+            if [ ! -e "$path" ]; then
+              echo "MISSING required path: $path"
+              exit 1
+            fi
+          done
+          echo "Monorepo structure OK."
+
+      - name: Block committed .env files
+        run: |
+          if git ls-files | grep -E '(^|/)\.env($|\.)' | grep -v '\.env\.example$'; then
+            echo "ERROR: Real .env file tracked in git!"
+            exit 1
+          fi
+          echo "No real .env files tracked."
+
+  secret-scan:
+    name: Secret Scan (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

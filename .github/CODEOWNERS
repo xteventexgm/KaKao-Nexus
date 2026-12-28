@@ -1,0 +1,27 @@
+# ==============================================================================
+# CODEOWNERS — Protección por equipo en Pull Requests
+# Reemplaza o añade los @usuarios de GitHub de cada integrante cuando se unan.
+# ==============================================================================
+
+# Propietario base del repositorio
+*                           @xteventexgm
+
+# Contratos compartidos (requiere coordinación Core + IoT + Docs/QA)
+/packages/contracts/        @xteventexgm
+# Ejemplo cuando el equipo se una:
+# /packages/contracts/      @dev1-backend @auto1-iot @eq3-arch
+
+# Equipo 1 — Core Software (Backend, Web y Móvil)
+/team-core/backend/         @xteventexgm
+/team-core/web/             @xteventexgm
+/team-core/mobile/          @xteventexgm
+
+# Equipo 2 — Automatización, IoT, Biometría, BI/IA y DevOps
+/team-automation/           @xteventexgm
+
+# Equipo 3 — Arquitectura, Documentación, BPMN y QA
+/team-docs-qa/              @xteventexgm
+
+# Infraestructura raíz
+docker-compose*.yml         @xteventexgm
+.github/                    @xteventexgm
