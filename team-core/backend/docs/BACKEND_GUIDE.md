@@ -2,6 +2,7 @@
 
 > **Audiencia:** Dev 2 (Web Next.js 16 / Móvil Expo 57), Auto 1 (IoT / Biometría / EMQX), Auto 2 (BI / IA / DevOps) y Eq. 3 (Arquitectura / Docs / BPMN / QA).  
 > **Fuente técnica exacta:** [`packages/contracts/openapi.json`](../../../packages/contracts/openapi.json) • Swagger UI en vivo: `http://localhost:4000/api/docs`  
+> **Referencia profunda para IAs y desarrolladores:** [`AI_CONTEXT_AND_ARCHITECTURE.md`](./AI_CONTEXT_AND_ARCHITECTURE.md) (archivo por archivo, regla `camelCase`/`snake_case`, enums, DTOs, IDs seed y playbooks)  
 > **Prefijo REST:** `/api/v1` • **Base URL local:** `http://localhost:4000/api/v1`
 
 Esta guía responde de forma directa y práctica las 4 preguntas que todo el equipo necesita para integrarse sin adivinar: **qué tiene**, **qué recibe**, **qué da** y **cómo funciona por dentro**.
