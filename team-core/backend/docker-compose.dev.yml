@@ -1,0 +1,64 @@
+# ==============================================================================
+# KAKAO NEXUS — Compose provisional de dependencias locales para Equipo 1 Backend
+# El docker-compose.yml raiz permanece reservado para Equipo 2 (stack completo).
+# Uso: docker compose -f docker-compose.dev.yml up -d
+# ==============================================================================
+
+services:
+  postgres-timescale:
+    image: timescale/timescaledb:latest-pg18
+    container_name: kakao-dev-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-kakao_nexus}
+      POSTGRES_USER: ${POSTGRES_USER:-kakao_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dev_only_local_pass}
+      TZ: ${TZ:-America/Guayaquil}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - kakao_dev_pgdata:/var/lib/postgresql
+      - ./prisma/init-schemas.sql:/docker-entrypoint-initdb.d/01-init-schemas.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-kakao_app} -d ${POSTGRES_DB:-kakao_nexus}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: kakao-dev-redis
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:-dev_only_redis_pass}"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - kakao_dev_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-dev_only_redis_pass}", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: kakao-dev-rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-kakao_mq}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-dev_only_mq_pass}
+    ports:
+      - "${RABBITMQ_PORT:-5672}:5672"
+      - "${RABBITMQ_MGMT_PORT:-15672}:15672"
+    volumes:
+      - kakao_dev_mqdata:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  kakao_dev_pgdata:
+  kakao_dev_redisdata:
+  kakao_dev_mqdata:
