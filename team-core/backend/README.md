@@ -102,14 +102,20 @@ Contraseña para todos: `KakaoNexusDemo2026!`
 
 ---
 
-## Guía de Integración por Sub-Equipo (Día 2 — Contratos Congelados)
+## Guía de Integración por Sub-Equipo (13 Módulos Completos)
 
 | Destinatario | Qué Consumir / Integrar | Contratos / Endpoints |
 |---|---|---|
-| **Dev 2 — Web / Móvil** | Login JWT, sedes/bóvedas, CRM 360°, ERP lotes QR/kardex, SCM OC/sugerencias, aprobaciones, reglas dinámicas | `packages/contracts/openapi.json` • `/api/v1/auth/*`, `/sites/*`, `/crm/*`, `/erp/*`, `/scm/*`, `/approvals/*`, `/rules/*` |
-| **Auto 1 — IoT / Biometría** | Esquemas MQTT 5.0 (`.strict()`), eventos internos con header `x-internal-api-key` y esquema BD `iot.*` | `@kakao-nexus/contracts` (`src/mqtt/*`) • `POST /api/v1/internal/iot/quarantine`, `/biometric/access`, `/approvals/biometric-sign`, `/iot/operational-alert` |
-| **Auto 2 — BI / IA / Ops** | Tool-Calling verificado (reenviar **JWT del usuario final**), esquema BD `analytics.*` y health checks | `GET /api/v1/ai-tools/{kpis,vault-status,quarantined-batches,forecast,biometric-alerts}` • `/api/v1/health/{live,ready}` |
-| **Eq. 3 — Docs / QA** | Especificación OpenAPI, esquema Prisma, migración con `CHECK`/índice parcial y pruebas negativas `403` + `audit_logs` | `packages/contracts/openapi.json` • `prisma/schema.prisma` • `GET /api/v1/audit/logs` |
+| **Dev 2 — Web / Móvil** | Login JWT, sedes/bóvedas, CRM 360°, ERP ventas (`FOR UPDATE` + `Idempotency-Key`), lotes QR, SCM OC/recepciones, aprobaciones, documentos SHA-256, dashboard 10 KPIs + 3 drill-downs, reglas dinámicas, WS/SSE y Chaos Simulator | `packages/contracts/openapi.json` • `/api/v1/{auth,sites,crm,erp,scm,approvals,documents,dashboard,rules,chaos}/*` • WS `/realtime` • SSE `/api/v1/realtime/stream` |
+| **Auto 1 — IoT / Biometría** | Esquemas MQTT 5.0 (`.strict()` + `sha256:`), esquema BD `iot.*`, 5 endpoints internos (`x-internal-api-key`) y broadcast WS/SSE hacia Digital Twin 2D | `@kakao-nexus/contracts` (`src/mqtt/*`) • `POST /api/v1/internal/{iot/quarantine,biometric/access,approvals/biometric-sign,iot/operational-alert,iot/telemetry-push}` |
+| **Auto 2 — BI / IA / Ops** | Tool-Calling verificado (reenviar **JWT del usuario final**), esquema BD `analytics.*`, proxy IA con Circuit Breaker 4s, `Dockerfile` multi-stage Node 24 LTS, OpenTelemetry (`OTEL_EXPORTER_OTLP_ENDPOINT`) y health checks | `GET /api/v1/ai-tools/*` • `POST /api/v1/ai/chat` • `team-core/backend/Dockerfile` • `/api/v1/health/{live,ready}` |
+| **Eq. 3 — Docs / QA** | OpenAPI completo, `schema.prisma`, migración SQL (`CHECK` + índice parcial), evidencias `EXPLAIN ANALYZE`, tests unitarios (`15/15`) e integración (`6/6`), y bitácora `403` | `packages/contracts/openapi.json` • `team-docs-qa/qa/evidence/backend-*.md` • `GET /api/v1/audit/logs` |
+
+## Docker Build (Producción — Node.js 24 LTS)
+Ejecutar desde la raíz del monorepo `KaKao-Nexus/`:
+```powershell
+docker build -f team-core/backend/Dockerfile -t kakao-nexus-backend .
+```
 
 ## Scripts Principales
 

@@ -1,10 +1,16 @@
-import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Get, Headers, Param, Post, Query, Req, Res } from '@nestjs/common';
+import { ApiBearerAuth, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Role } from '@prisma/client';
+import { Request, Response } from 'express';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { AuthUser } from '../../common/types/auth-user.interface';
-import { CreateBatchDto, CreateProductDto } from './dto/erp.dto';
+import {
+  CreateAdjustmentDto,
+  CreateBatchDto,
+  CreateProductDto,
+  CreateSaleDto,
+} from './dto/erp.dto';
 import { ErpService } from './erp.service';
 
 @ApiTags('ERP Multi-Sede')
@@ -40,9 +46,37 @@ export class ErpController {
   }
 
   @Get('batches/:qr')
-  @ApiOperation({ summary: 'Certificado QR de trazabilidad Finca-a-Barra (incluye historial térmico si existe iot.telemetry_climate)' })
+  @ApiOperation({ summary: 'Certificado QR de trazabilidad Finca-a-Barra' })
   async getBatchByQr(@Param('qr') qr: string) {
     return this.erpService.getBatchByQr(qr);
+  }
+
+  @Post('sales')
+  @Roles(Role.VENDEDOR_CRM, Role.GERENTE_SEDE, Role.GERENTE_GENERAL, Role.SUPER_ADMIN)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Clave obligatoria de idempotencia' })
+  @ApiOperation({ summary: 'Registrar venta transaccional (FOR UPDATE + Idempotency-Key + Outbox)' })
+  async createSale(
+    @Body() dto: CreateSaleDto,
+    @CurrentUser() actor: AuthUser,
+    @Headers('idempotency-key') idempotencyKey: string | undefined,
+    @Req() req: Request & { traceId?: string },
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const result = await this.erpService.createSale(dto, actor, idempotencyKey, req.ip, req.traceId);
+    res.status(result.replayed ? 200 : result.statusCode);
+    res.setHeader('X-Idempotency-Replayed', String(result.replayed));
+    return result.body;
+  }
+
+  @Post('inventory/adjustments')
+  @Roles(Role.OPERADOR_BODEGA, Role.GERENTE_SEDE, Role.GERENTE_GENERAL, Role.SUPER_ADMIN)
+  @ApiOperation({ summary: 'Ajuste/merma de inventario (> 5% genera solicitud de aprobación SoD)' })
+  async createAdjustment(
+    @Body() dto: CreateAdjustmentDto,
+    @CurrentUser() actor: AuthUser,
+    @Req() req: Request & { traceId?: string },
+  ) {
+    return this.erpService.createAdjustment(dto, actor, req.ip, req.traceId);
   }
 
   @Get('kardex')

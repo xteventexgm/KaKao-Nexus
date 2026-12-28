@@ -4,6 +4,7 @@ import { Request } from 'express';
 import { Public } from '../../common/decorators/public.decorator';
 import { InternalApiKeyGuard } from '../../common/guards/internal-api-key.guard';
 import { IotBridgeService } from './iot-bridge.service';
+import { RealtimeGateway } from './realtime.gateway';
 
 @ApiTags('Internal IoT Bridge')
 @ApiSecurity('internal-api-key')
@@ -11,7 +12,10 @@ import { IotBridgeService } from './iot-bridge.service';
 @UseGuards(InternalApiKeyGuard)
 @Controller('internal')
 export class IotInternalController {
-  constructor(private readonly iotBridgeService: IotBridgeService) {}
+  constructor(
+    private readonly iotBridgeService: IotBridgeService,
+    private readonly realtimeGateway: RealtimeGateway,
+  ) {}
 
   @Post('iot/quarantine')
   @ApiOperation({ summary: 'Regla R-CLIM-01: cuarentena automática de lotes por excursión climática' })
@@ -35,5 +39,13 @@ export class IotInternalController {
   @ApiOperation({ summary: 'Regla R-OPS-04: alerta operativa por puerta abierta o nivel bajo en tolva' })
   async operationalAlert(@Body() body: unknown, @Req() req: Request & { traceId?: string }) {
     return this.iotBridgeService.handleOperationalAlert(body, req.traceId);
+  }
+
+  @Post('iot/telemetry-push')
+  @ApiOperation({ summary: 'Broadcast en tiempo real (WS/SSE) de telemetry.updated o device.status hacia Digital Twin 2D' })
+  telemetryPush(@Body() body: Record<string, unknown>) {
+    const event = typeof body.event === 'string' ? body.event : 'telemetry.updated';
+    this.realtimeGateway.emitEvent({ ...body, event });
+    return { status: 'broadcasted', event };
   }
 }

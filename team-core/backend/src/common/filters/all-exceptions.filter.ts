@@ -63,10 +63,20 @@ export class AllExceptionsFilter implements ExceptionFilter {
       );
     }
 
+    const extraFields: Record<string, unknown> = {};
+    if (typeof rawResponse === 'object' && rawResponse !== null) {
+      for (const [k, v] of Object.entries(rawResponse as Record<string, unknown>)) {
+        if (k !== 'message' && k !== 'statusCode' && k !== 'error') {
+          extraFields[k] = v;
+        }
+      }
+    }
+
     res.status(status).json({
       statusCode: status,
       error: exception instanceof HttpException ? exception.name : 'InternalServerError',
       message,
+      ...extraFields,
       path: req.originalUrl,
       trace_id: traceId,
       timestamp: new Date().toISOString(),

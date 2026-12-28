@@ -21,11 +21,13 @@ import {
   InternalOperationalAlertRequestSchema,
   InternalQuarantineRequestSchema,
   RABBITMQ_EVENT_TYPES,
+  WS_EVENT_NAMES,
 } from '@kakao-nexus/contracts';
 import { PrismaService } from '../../infra/prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { ApprovalsService } from '../approvals/approvals.service';
 import { AuthUser, GLOBAL_SCOPE_ROLES } from '../../common/types/auth-user.interface';
+import { RealtimeGateway } from './realtime.gateway';
 
 const BIOMETRIC_SIGNER_ROLES: ReadonlySet<Role> = new Set([
   Role.GERENTE_GENERAL,
@@ -44,6 +46,7 @@ export class IotBridgeService {
     private readonly prisma: PrismaService,
     private readonly auditService: AuditService,
     private readonly approvalsService: ApprovalsService,
+    private readonly realtimeGateway: RealtimeGateway,
   ) {}
 
   async handleQuarantine(rawPayload: unknown, traceId?: string) {
@@ -146,6 +149,19 @@ export class IotBridgeService {
         alertId: result.alert.id,
       },
       traceId,
+    });
+
+    this.realtimeGateway.emitEvent({
+      event: WS_EVENT_NAMES.ALERT_TRIGGERED,
+      alert_id: result.alert.id,
+      rule_code: payload.rule_code,
+      site_id: payload.site_id,
+      warehouse_id: payload.warehouse_id,
+      device_id: payload.device_id,
+      severity: 'CRITICA',
+      title: result.alert.title,
+      message: result.alert.message,
+      timestamp: new Date().toISOString(),
     });
 
     return {
@@ -252,6 +268,19 @@ export class IotBridgeService {
       traceId,
     });
 
+    this.realtimeGateway.emitEvent({
+      event: WS_EVENT_NAMES.BIOMETRIC_EVENT,
+      site_id: payload.site_id,
+      warehouse_id: payload.warehouse_id,
+      device_id: payload.device_id,
+      event_type: payload.event_type,
+      mode: 'ACCESS',
+      employee_code: payload.employee_code || undefined,
+      consecutive_failures: payload.consecutive_failures,
+      dispatch_blocked: shouldBlock,
+      timestamp: new Date().toISOString(),
+    });
+
     return {
       status: 'recorded',
       logId: outcome.log.id,
@@ -317,6 +346,16 @@ export class IotBridgeService {
         traceId: traceId ?? null,
         status: OutboxStatus.PENDING,
       },
+    });
+
+    this.realtimeGateway.emitEvent({
+      event: WS_EVENT_NAMES.APPROVAL_UPDATED,
+      approval_id: approval.approvalCode,
+      site_id: approval.siteId,
+      status: approval.status,
+      verification_method: 'BIOMETRIC_PHYSICAL',
+      decided_by: signer.fullName,
+      decided_at: new Date().toISOString(),
     });
 
     return {

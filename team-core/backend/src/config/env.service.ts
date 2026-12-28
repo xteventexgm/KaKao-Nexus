@@ -61,4 +61,16 @@ export class EnvService {
   get otelServiceName(): string {
     return this.config.get('OTEL_SERVICE_NAME', { infer: true });
   }
+
+  get aiAssistantUrl(): string {
+    return this.config.get('AI_ASSISTANT_URL', { infer: true }).replace(/\/$/, '');
+  }
+
+  get aiTimeoutMs(): number {
+    return this.config.get('AI_TIMEOUT_MS', { infer: true });
+  }
+
+  get uploadDir(): string {
+    return this.config.get('UPLOAD_DIR', { infer: true });
+  }
 }

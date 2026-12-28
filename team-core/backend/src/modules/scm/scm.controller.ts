@@ -1,11 +1,11 @@
-import { Body, Controller, Get, Headers, Post, Req } from '@nestjs/common';
+import { Body, Controller, Get, Headers, Post, Req, Res } from '@nestjs/common';
 import { ApiBearerAuth, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Role } from '@prisma/client';
-import { Request } from 'express';
+import { Request, Response } from 'express';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { AuthUser } from '../../common/types/auth-user.interface';
-import { CreatePurchaseOrderDto, CreateSupplierDto } from './dto/scm.dto';
+import { CreatePurchaseOrderDto, CreateReceptionDto, CreateSupplierDto } from './dto/scm.dto';
 import { ScmService } from './scm.service';
 
 @ApiTags('SCM (Supply Chain)')
@@ -36,15 +36,30 @@ export class ScmController {
 
   @Post('purchase-orders')
   @Roles(Role.GERENTE_SEDE, Role.GERENTE_GENERAL)
-  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Clave de idempotencia opcional en Fase 2 base' })
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Clave obligatoria de idempotencia' })
   @ApiOperation({ summary: 'Crear OC (> USD 2,000 nace en PENDIENTE_APROBACION con ApprovalRequest SoD)' })
   async createPurchaseOrder(
     @Body() dto: CreatePurchaseOrderDto,
     @CurrentUser() actor: AuthUser,
     @Headers('idempotency-key') idempotencyKey: string | undefined,
     @Req() req: Request & { traceId?: string },
+    @Res({ passthrough: true }) res: Response,
   ) {
-    return this.scmService.createPurchaseOrder(dto, actor, idempotencyKey, req.ip, req.traceId);
+    const result = await this.scmService.createPurchaseOrder(dto, actor, idempotencyKey, req.ip, req.traceId);
+    res.status(result.replayed ? 200 : result.statusCode);
+    res.setHeader('X-Idempotency-Replayed', String(result.replayed));
+    return result.body;
+  }
+
+  @Post('receptions')
+  @Roles(Role.OPERADOR_BODEGA, Role.GERENTE_SEDE, Role.GERENTE_GENERAL)
+  @ApiOperation({ summary: 'Registrar recepción física de OC con foto evidencia SHA-256, stock y OTIF' })
+  async createReception(
+    @Body() dto: CreateReceptionDto,
+    @CurrentUser() actor: AuthUser,
+    @Req() req: Request & { traceId?: string },
+  ) {
+    return this.scmService.createReception(dto, actor, req.ip, req.traceId);
   }
 
   @Get('reorder-suggestions')

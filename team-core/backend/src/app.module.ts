@@ -5,6 +5,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { LoggerModule } from 'nestjs-pino';
 import { validateEnv } from './config/env.schema';
 import { EnvModule } from './config/env.module';
+import { CommonModule } from './common/common.module';
 import { PrismaModule } from './infra/prisma/prisma.module';
 import { RedisModule } from './infra/redis/redis.module';
 import { RabbitMqModule } from './infra/rabbitmq/rabbitmq.module';
@@ -18,6 +19,9 @@ import { IotBridgeModule } from './modules/iot-bridge/iot-bridge.module';
 import { CrmModule } from './modules/crm/crm.module';
 import { ErpModule } from './modules/erp/erp.module';
 import { ScmModule } from './modules/scm/scm.module';
+import { DocumentsModule } from './modules/documents/documents.module';
+import { AiProxyModule } from './modules/ai-proxy/ai-proxy.module';
+import { ChaosModule } from './modules/chaos/chaos.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { AuditorReadOnlyGuard } from './common/guards/auditor-readonly.guard';
 import { RolesGuard } from './common/guards/roles.guard';
@@ -53,6 +57,7 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
       },
     ]),
     EnvModule,
+    CommonModule,
     PrismaModule,
     RedisModule,
     RabbitMqModule,
@@ -65,6 +70,9 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
     CrmModule,
     ErpModule,
     ScmModule,
+    DocumentsModule,
+    AiProxyModule,
+    ChaosModule,
     HealthModule,
   ],
   providers: [

@@ -1,6 +1,16 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsDateString, IsNumber, IsOptional, IsString, Min, MinLength } from 'class-validator';
+import {
+  ArrayMinSize,
+  IsArray,
+  IsDateString,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Min,
+  MinLength,
+  ValidateNested,
+} from 'class-validator';
 
 export class CreateProductDto {
   @ApiProperty({ example: 'CAC-POW-001' })
@@ -64,4 +74,57 @@ export class CreateBatchDto {
   @IsOptional()
   @IsDateString()
   expiryDate?: string;
+}
+
+export class SaleItemDto {
+  @ApiProperty({ example: 'BOD-MCH-A' })
+  @IsString()
+  warehouseId!: string;
+
+  @ApiProperty({ description: 'ID del lote o código QR' })
+  @IsString()
+  batchId!: string;
+
+  @ApiProperty({ example: 1 })
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0.001)
+  qty!: number;
+}
+
+export class CreateSaleDto {
+  @ApiProperty({ example: 'SEDE-MCH' })
+  @IsString()
+  siteId!: string;
+
+  @ApiProperty({ description: 'ID o código del cliente' })
+  @IsString()
+  customerId!: string;
+
+  @ApiProperty({ type: [SaleItemDto] })
+  @IsArray()
+  @ArrayMinSize(1)
+  @ValidateNested({ each: true })
+  @Type(() => SaleItemDto)
+  items!: SaleItemDto[];
+}
+
+export class CreateAdjustmentDto {
+  @ApiProperty({ example: 'BOD-MCH-A' })
+  @IsString()
+  warehouseId!: string;
+
+  @ApiProperty()
+  @IsString()
+  batchId!: string;
+
+  @ApiProperty({ description: 'Delta negativo para merma, positivo para ajuste', example: -2 })
+  @Type(() => Number)
+  @IsNumber()
+  qtyDelta!: number;
+
+  @ApiProperty({ example: 'Merma por humedad detectada en inspección' })
+  @IsString()
+  @MinLength(3)
+  reason!: string;
 }

@@ -17,6 +17,9 @@ export const EnvSchema = z.object({
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   OTEL_SERVICE_NAME: z.string().default('kakao-nexus-backend'),
   OTEL_EXPORTER_OTLP_ENDPOINT: z.string().optional(),
+  AI_ASSISTANT_URL: z.string().default('http://localhost:8001'),
+  AI_TIMEOUT_MS: z.coerce.number().int().min(500).max(30000).default(4000),
+  UPLOAD_DIR: z.string().default('./tmp/uploads'),
 });
 
 export type EnvConfig = z.infer<typeof EnvSchema>;
