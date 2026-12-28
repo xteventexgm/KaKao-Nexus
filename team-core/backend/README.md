@@ -2,6 +2,9 @@
 
 Backend modular construido con **Node.js 24 LTS**, **NestJS 11**, **TypeScript**, **Prisma 6.x**, **PostgreSQL 18 + TimescaleDB**, **Redis 7** y **RabbitMQ**.
 
+> **¿Necesitas saber qué tiene, qué recibe, qué da y cómo funciona el backend?**  
+> Lee la [**Guía Completa del Backend para el Equipo (`docs/BACKEND_GUIDE.md`)**](./docs/BACKEND_GUIDE.md) — incluye los 13 módulos, las 56 rutas REST, ejemplos JSON exactos, headers, eventos WebSocket/SSE/RabbitMQ y contratos con Equipo 2.
+
 ---
 
 ## Decisiones Arquitectónicas Cerradas (Día 1)
