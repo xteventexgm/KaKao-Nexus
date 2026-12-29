@@ -1,0 +1,2295 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/v1/audit/logs": {
+      "get": {
+        "operationId": "AuditController_getLogs",
+        "parameters": [
+          {
+            "name": "site_id",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entity_type",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "trace_id",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "offset",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Consultar bitácora inmutable de auditoría (append-only)",
+        "tags": [
+          "Audit"
+        ]
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Iniciar sesión (emite JWT local; compatible con OIDC/JWKS)",
+        "tags": [
+          "Auth & Users"
+        ]
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "operationId": "AuthController_refresh",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshTokenDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Renovar access token usando refresh token",
+        "tags": [
+          "Auth & Users"
+        ]
+      }
+    },
+    "/api/v1/users/me": {
+      "get": {
+        "operationId": "AuthController_getMe",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Obtener perfil del usuario autenticado",
+        "tags": [
+          "Auth & Users"
+        ]
+      }
+    },
+    "/api/v1/users": {
+      "get": {
+        "operationId": "AuthController_listUsers",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar usuarios del sistema (sin exponer hashes)",
+        "tags": [
+          "Auth & Users"
+        ]
+      }
+    },
+    "/api/v1/users/{id}/biometric": {
+      "post": {
+        "operationId": "AuthController_bindBiometric",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BindBiometricDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Vincular hash biométrico SHA-256 (sin imagen ni template crudo)",
+        "tags": [
+          "Auth & Users"
+        ]
+      }
+    },
+    "/api/v1/sites": {
+      "get": {
+        "operationId": "SitesController_listSites",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar sedes y bóvedas permitidas para el usuario actual",
+        "tags": [
+          "Sites & Warehouses"
+        ]
+      }
+    },
+    "/api/v1/sites/{siteId}/warehouses": {
+      "get": {
+        "operationId": "SitesController_listWarehouses",
+        "parameters": [
+          {
+            "name": "siteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar bóvedas/bodegas y dispositivos IoT de una sede",
+        "tags": [
+          "Sites & Warehouses"
+        ]
+      }
+    },
+    "/api/v1/warehouses/{id}/unblock-dispatch": {
+      "patch": {
+        "operationId": "SitesController_unblockDispatch",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Levantar bloqueo preventivo de despachos en una bóveda",
+        "tags": [
+          "Sites & Warehouses"
+        ]
+      }
+    },
+    "/api/v1/rules": {
+      "get": {
+        "operationId": "RulesController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar reglas dinámicas IoT (R-CLIM-01..R-OPS-04)",
+        "tags": [
+          "Dynamic IoT Rules"
+        ]
+      }
+    },
+    "/api/v1/rules/{code}": {
+      "patch": {
+        "operationId": "RulesController_update",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRuleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Actualizar umbral o estado de una regla dinámica en vivo (sin reiniciar)",
+        "tags": [
+          "Dynamic IoT Rules"
+        ]
+      }
+    },
+    "/api/v1/approvals": {
+      "get": {
+        "operationId": "ApprovalsController_findAll",
+        "parameters": [
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar bandeja de aprobaciones críticas (filtrada por sede)",
+        "tags": [
+          "Approvals & SoD"
+        ]
+      }
+    },
+    "/api/v1/approvals/{id}": {
+      "get": {
+        "operationId": "ApprovalsController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Obtener detalle de una solicitud de aprobación (por ID o código APR-*)",
+        "tags": [
+          "Approvals & SoD"
+        ]
+      }
+    },
+    "/api/v1/approvals/{id}/decide": {
+      "post": {
+        "operationId": "ApprovalsController_decide",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecideApprovalDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Aprobar o rechazar solicitud crítica aplicando SoD estricta (creador ≠ aprobador)",
+        "tags": [
+          "Approvals & SoD"
+        ]
+      }
+    },
+    "/api/v1/internal/iot/quarantine": {
+      "post": {
+        "operationId": "IotInternalController_quarantine",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "internal-api-key": []
+          }
+        ],
+        "summary": "Regla R-CLIM-01: cuarentena automática de lotes por excursión climática",
+        "tags": [
+          "Internal IoT Bridge"
+        ]
+      }
+    },
+    "/api/v1/internal/biometric/access": {
+      "post": {
+        "operationId": "IotInternalController_biometricAccess",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "internal-api-key": []
+          }
+        ],
+        "summary": "Regla R-BIO-02: registrar acceso bio-01 y bloquear despachos tras 3 fallos",
+        "tags": [
+          "Internal IoT Bridge"
+        ]
+      }
+    },
+    "/api/v1/internal/approvals/biometric-sign": {
+      "post": {
+        "operationId": "IotInternalController_biometricSign",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "internal-api-key": []
+          }
+        ],
+        "summary": "Regla R-BIO-03: firmar aprobación crítica con huella física (valida SoD)",
+        "tags": [
+          "Internal IoT Bridge"
+        ]
+      }
+    },
+    "/api/v1/internal/iot/operational-alert": {
+      "post": {
+        "operationId": "IotInternalController_operationalAlert",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "internal-api-key": []
+          }
+        ],
+        "summary": "Regla R-OPS-04: alerta operativa por puerta abierta o nivel bajo en tolva",
+        "tags": [
+          "Internal IoT Bridge"
+        ]
+      }
+    },
+    "/api/v1/internal/iot/telemetry-push": {
+      "post": {
+        "operationId": "IotInternalController_telemetryPush",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "internal-api-key": []
+          }
+        ],
+        "summary": "Broadcast en tiempo real (WS/SSE) de telemetry.updated o device.status hacia Digital Twin 2D",
+        "tags": [
+          "Internal IoT Bridge"
+        ]
+      }
+    },
+    "/api/v1/ai-tools/kpis": {
+      "get": {
+        "operationId": "AiToolsController_getKpis",
+        "parameters": [
+          {
+            "name": "site_id",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Tool IA: KPIs gerenciales verificados con bloque source",
+        "tags": [
+          "AI Tools (Verified RBAC)"
+        ]
+      }
+    },
+    "/api/v1/ai-tools/vault-status": {
+      "get": {
+        "operationId": "AiToolsController_getVaultStatus",
+        "parameters": [
+          {
+            "name": "site_id",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Tool IA: estado de bóvedas y dispositivos IoT filtrado por sede",
+        "tags": [
+          "AI Tools (Verified RBAC)"
+        ]
+      }
+    },
+    "/api/v1/ai-tools/quarantined-batches": {
+      "get": {
+        "operationId": "AiToolsController_getQuarantinedBatches",
+        "parameters": [
+          {
+            "name": "site_id",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Tool IA: lotes actualmente en CUARENTENA_CALIDAD",
+        "tags": [
+          "AI Tools (Verified RBAC)"
+        ]
+      }
+    },
+    "/api/v1/ai-tools/forecast": {
+      "get": {
+        "operationId": "AiToolsController_getForecast",
+        "parameters": [
+          {
+            "name": "site_id",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Tool IA: sugerencias de reposición y estado de pronóstico 14 días",
+        "tags": [
+          "AI Tools (Verified RBAC)"
+        ]
+      }
+    },
+    "/api/v1/ai-tools/biometric-alerts": {
+      "get": {
+        "operationId": "AiToolsController_getBiometricAlerts",
+        "parameters": [
+          {
+            "name": "site_id",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Tool IA: alertas biométricas recientes (R-BIO-02 / R-BIO-03)",
+        "tags": [
+          "AI Tools (Verified RBAC)"
+        ]
+      }
+    },
+    "/api/v1/dashboard/kpis": {
+      "get": {
+        "operationId": "DashboardController_getKpis",
+        "parameters": [
+          {
+            "name": "site_id",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Obtener los 10 KPIs gerenciales (8 negocio + 2 IoT) con caché Redis",
+        "tags": [
+          "Dashboard Gerencial (10 KPIs & Drill-Downs)"
+        ]
+      }
+    },
+    "/api/v1/dashboard/drilldown/sales": {
+      "get": {
+        "operationId": "DashboardController_getSalesDrilldown",
+        "parameters": [
+          {
+            "name": "site_id",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Drill-down 1: Ventas por Sede -> Categoría -> Lote",
+        "tags": [
+          "Dashboard Gerencial (10 KPIs & Drill-Downs)"
+        ]
+      }
+    },
+    "/api/v1/dashboard/drilldown/shrinkage": {
+      "get": {
+        "operationId": "DashboardController_getShrinkageDrilldown",
+        "parameters": [
+          {
+            "name": "site_id",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Drill-down 2: Mermas / Cuarentena -> Bóveda -> Excursión IoT",
+        "tags": [
+          "Dashboard Gerencial (10 KPIs & Drill-Downs)"
+        ]
+      }
+    },
+    "/api/v1/dashboard/drilldown/procurement": {
+      "get": {
+        "operationId": "DashboardController_getProcurementDrilldown",
+        "parameters": [
+          {
+            "name": "site_id",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Drill-down 3: Compras OC -> Estado -> Proveedor",
+        "tags": [
+          "Dashboard Gerencial (10 KPIs & Drill-Downs)"
+        ]
+      }
+    },
+    "/api/v1/realtime/stream": {
+      "get": {
+        "operationId": "RealtimeController_stream",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Stream SSE en tiempo real filtrado por sede del usuario autenticado",
+        "tags": [
+          "Realtime (WS / SSE)"
+        ]
+      }
+    },
+    "/api/v1/crm/customers": {
+      "get": {
+        "operationId": "CrmController_listCustomers",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar clientes B2B/B2C filtrados por sede",
+        "tags": [
+          "CRM 360"
+        ]
+      },
+      "post": {
+        "operationId": "CrmController_createCustomer",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCustomerDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Crear cliente B2B/B2C",
+        "tags": [
+          "CRM 360"
+        ]
+      }
+    },
+    "/api/v1/crm/customers/{id}/360": {
+      "get": {
+        "operationId": "CrmController_getCustomer360",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Vista CRM 360° (cliente + órdenes ERP + oportunidades + interacciones + documentos)",
+        "tags": [
+          "CRM 360"
+        ]
+      }
+    },
+    "/api/v1/crm/leads": {
+      "get": {
+        "operationId": "CrmController_listLeads",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar prospectos (leads)",
+        "tags": [
+          "CRM 360"
+        ]
+      },
+      "post": {
+        "operationId": "CrmController_createLead",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLeadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Registrar prospecto (lead)",
+        "tags": [
+          "CRM 360"
+        ]
+      }
+    },
+    "/api/v1/crm/opportunities": {
+      "get": {
+        "operationId": "CrmController_listOpportunities",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar pipeline de oportunidades",
+        "tags": [
+          "CRM 360"
+        ]
+      },
+      "post": {
+        "operationId": "CrmController_createOpportunity",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOpportunityDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Crear oportunidad comercial",
+        "tags": [
+          "CRM 360"
+        ]
+      }
+    },
+    "/api/v1/crm/alerts": {
+      "get": {
+        "operationId": "CrmController_getAlerts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Alertas CRM (segmento RIESGO o sin órdenes en 30 días)",
+        "tags": [
+          "CRM 360"
+        ]
+      }
+    },
+    "/api/v1/erp/products": {
+      "get": {
+        "operationId": "ErpController_listProducts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar catálogo de productos de cacao fino",
+        "tags": [
+          "ERP Multi-Sede"
+        ]
+      },
+      "post": {
+        "operationId": "ErpController_createProduct",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProductDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Crear producto",
+        "tags": [
+          "ERP Multi-Sede"
+        ]
+      }
+    },
+    "/api/v1/erp/batches": {
+      "get": {
+        "operationId": "ErpController_listBatches",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar lotes con stock por bóveda",
+        "tags": [
+          "ERP Multi-Sede"
+        ]
+      },
+      "post": {
+        "operationId": "ErpController_createBatch",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Registrar nuevo lote con código QR",
+        "tags": [
+          "ERP Multi-Sede"
+        ]
+      }
+    },
+    "/api/v1/erp/batches/{qr}": {
+      "get": {
+        "operationId": "ErpController_getBatchByQr",
+        "parameters": [
+          {
+            "name": "qr",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Certificado QR de trazabilidad Finca-a-Barra",
+        "tags": [
+          "ERP Multi-Sede"
+        ]
+      }
+    },
+    "/api/v1/erp/sales": {
+      "post": {
+        "operationId": "ErpController_createSale",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Clave obligatoria de idempotencia",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSaleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Registrar venta transaccional (FOR UPDATE + Idempotency-Key + Outbox)",
+        "tags": [
+          "ERP Multi-Sede"
+        ]
+      },
+      "get": {
+        "operationId": "ErpController_listSales",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar órdenes de venta filtradas por sede",
+        "tags": [
+          "ERP Multi-Sede"
+        ]
+      }
+    },
+    "/api/v1/erp/inventory/adjustments": {
+      "post": {
+        "operationId": "ErpController_createAdjustment",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAdjustmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ajuste/merma de inventario (> 5% genera solicitud de aprobación SoD)",
+        "tags": [
+          "ERP Multi-Sede"
+        ]
+      }
+    },
+    "/api/v1/erp/kardex": {
+      "get": {
+        "operationId": "ErpController_getKardex",
+        "parameters": [
+          {
+            "name": "warehouse_id",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "batch_id",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "offset",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Consultar kardex inmutable de movimientos de inventario",
+        "tags": [
+          "ERP Multi-Sede"
+        ]
+      }
+    },
+    "/api/v1/erp/invoices": {
+      "get": {
+        "operationId": "ErpController_listInvoices",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar facturas simuladas filtradas por sede",
+        "tags": [
+          "ERP Multi-Sede"
+        ]
+      }
+    },
+    "/api/v1/scm/suppliers": {
+      "get": {
+        "operationId": "ScmController_listSuppliers",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar proveedores activos",
+        "tags": [
+          "SCM (Supply Chain)"
+        ]
+      },
+      "post": {
+        "operationId": "ScmController_createSupplier",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSupplierDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Registrar proveedor",
+        "tags": [
+          "SCM (Supply Chain)"
+        ]
+      }
+    },
+    "/api/v1/scm/purchase-orders": {
+      "get": {
+        "operationId": "ScmController_listPurchaseOrders",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar órdenes de compra (OC) filtradas por sede",
+        "tags": [
+          "SCM (Supply Chain)"
+        ]
+      },
+      "post": {
+        "operationId": "ScmController_createPurchaseOrder",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Clave obligatoria de idempotencia",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePurchaseOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Crear OC (> USD 2,000 nace en PENDIENTE_APROBACION con ApprovalRequest SoD)",
+        "tags": [
+          "SCM (Supply Chain)"
+        ]
+      }
+    },
+    "/api/v1/scm/receptions": {
+      "post": {
+        "operationId": "ScmController_createReception",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateReceptionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Registrar recepción física de OC con foto evidencia SHA-256, stock y OTIF",
+        "tags": [
+          "SCM (Supply Chain)"
+        ]
+      }
+    },
+    "/api/v1/scm/reorder-suggestions": {
+      "get": {
+        "operationId": "ScmController_listReorderSuggestions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar sugerencias automáticas de reposición (IoT / SCM)",
+        "tags": [
+          "SCM (Supply Chain)"
+        ]
+      }
+    },
+    "/api/v1/documents/upload": {
+      "post": {
+        "operationId": "DocumentsController_upload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "siteId": {
+                    "type": "string"
+                  },
+                  "entityType": {
+                    "type": "string"
+                  },
+                  "entityId": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Subir evidencia (JPEG/PNG/PDF, máx. 5 MB) y almacenar hash SHA-256",
+        "tags": [
+          "Documents & Evidence (SHA-256)"
+        ]
+      }
+    },
+    "/api/v1/documents/{id}": {
+      "get": {
+        "operationId": "DocumentsController_getMeta",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Obtener metadatos y hash SHA-256 del documento",
+        "tags": [
+          "Documents & Evidence (SHA-256)"
+        ]
+      }
+    },
+    "/api/v1/documents/{id}/download": {
+      "get": {
+        "operationId": "DocumentsController_download",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Descargar evidencia verificando permisos de sede",
+        "tags": [
+          "Documents & Evidence (SHA-256)"
+        ]
+      }
+    },
+    "/api/v1/ai/chat": {
+      "post": {
+        "operationId": "AiProxyController_chat",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiChatDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Proxy seguro hacia ai-assistant-svc con timeout 4s y degradación controlada 503",
+        "tags": [
+          "AI Proxy (Circuit Breaker)"
+        ]
+      }
+    },
+    "/api/v1/chaos/concurrency-test": {
+      "post": {
+        "operationId": "ChaosController_concurrencyTest",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Disparar 20 compras simultáneas sobre lote demo (stock = 5 -> 5 éxitos / 15 conflictos)",
+        "tags": [
+          "Chaos & Defense Simulator"
+        ]
+      }
+    },
+    "/api/v1/chaos/idempotency-test": {
+      "post": {
+        "operationId": "ChaosController_idempotencyTest",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reintentar misma venta con idéntica Idempotency-Key (1 solo kardex)",
+        "tags": [
+          "Chaos & Defense Simulator"
+        ]
+      }
+    },
+    "/api/v1/chaos/outbox-failure": {
+      "post": {
+        "operationId": "ChaosController_toggleOutbox",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ToggleOutboxFailureDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Activar o desactivar fallo simulado en consumidor de facturación (DLQ + compensación)",
+        "tags": [
+          "Chaos & Defense Simulator"
+        ]
+      }
+    },
+    "/api/v1/chaos/toggle-ai-circuit": {
+      "post": {
+        "operationId": "ChaosController_toggleAiCircuit",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ToggleAiCircuitDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Forzar apertura/cierre del Circuit Breaker de AI Proxy",
+        "tags": [
+          "Chaos & Defense Simulator"
+        ]
+      }
+    },
+    "/api/v1/chaos/reset-demo": {
+      "post": {
+        "operationId": "ChaosController_resetDemo",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Restablecer lote demo, bóveda, OC/aprobación y Circuit Breaker en 1 clic",
+        "tags": [
+          "Chaos & Defense Simulator"
+        ]
+      }
+    },
+    "/api/v1/health/live": {
+      "get": {
+        "operationId": "HealthController_getLive",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Liveness probe (proceso activo)",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/api/v1/health/ready": {
+      "get": {
+        "operationId": "HealthController_getReady",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Readiness probe (PostgreSQL, Redis y RabbitMQ)",
+        "tags": [
+          "Health"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "KAKAO NEXUS — API Core SIG",
+    "description": "Especificación OpenAPI 3.1 exportada automáticamente desde NestJS 11.",
+    "version": "1.0.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      },
+      "internal-api-key": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-internal-api-key"
+      }
+    },
+    "schemas": {
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "gerencia@aureakakao.ec"
+          },
+          "password": {
+            "type": "string",
+            "example": "KakaoNexusDemo2026!"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "RefreshTokenDto": {
+        "type": "object",
+        "properties": {
+          "refreshToken": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "refreshToken"
+        ]
+      },
+      "BindBiometricDto": {
+        "type": "object",
+        "properties": {
+          "employeeCode": {
+            "type": "string",
+            "example": "EMP-GER-001"
+          },
+          "templateHash": {
+            "type": "string",
+            "description": "Hash SHA-256 del template biométrico. NUNCA enviar imágenes ni templates crudos.",
+            "example": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+          },
+          "deviceId": {
+            "type": "string",
+            "example": "bio-01"
+          }
+        },
+        "required": [
+          "employeeCode",
+          "templateHash"
+        ]
+      },
+      "UpdateRuleDto": {
+        "type": "object",
+        "properties": {
+          "paramsJson": {
+            "type": "object",
+            "example": {
+              "tempMaxC": 19,
+              "humidityMaxPct": 65,
+              "consecutiveCount": 2,
+              "peakTempC": 25
+            }
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500
+          }
+        }
+      },
+      "DecideApprovalDto": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "APROBADA",
+              "RECHAZADA"
+            ]
+          },
+          "verificationMethod": {
+            "type": "string",
+            "enum": [
+              "WEB",
+              "MOBILE"
+            ],
+            "default": "WEB"
+          },
+          "decisionNote": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
+      "CreateCustomerDto": {
+        "type": "object",
+        "properties": {
+          "siteId": {
+            "type": "string",
+            "example": "SEDE-MCH"
+          },
+          "code": {
+            "type": "string",
+            "example": "CLI-B2B-002"
+          },
+          "name": {
+            "type": "string",
+            "example": "Hotel Boutique Guayas S.A."
+          },
+          "taxId": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "customerType": {
+            "type": "string",
+            "enum": [
+              "B2B",
+              "B2C"
+            ]
+          },
+          "segment": {
+            "type": "string",
+            "enum": [
+              "ORO",
+              "PLATA",
+              "RIESGO"
+            ],
+            "default": "PLATA"
+          }
+        },
+        "required": [
+          "siteId",
+          "code",
+          "name",
+          "customerType"
+        ]
+      },
+      "CreateLeadDto": {
+        "type": "object",
+        "properties": {
+          "siteId": {
+            "type": "string",
+            "example": "SEDE-MCH"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "company": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "siteId",
+          "fullName"
+        ]
+      },
+      "CreateOpportunityDto": {
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "PROSPECTO",
+              "CALIFICACION",
+              "PROPUESTA",
+              "NEGOCIACION",
+              "GANADA",
+              "PERDIDA"
+            ],
+            "default": "PROSPECTO"
+          },
+          "expectedValueUsd": {
+            "type": "number",
+            "example": 15000
+          },
+          "probabilityPct": {
+            "type": "number",
+            "example": 40
+          },
+          "expectedCloseDate": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "customerId",
+          "title",
+          "expectedValueUsd"
+        ]
+      },
+      "CreateProductDto": {
+        "type": "object",
+        "properties": {
+          "sku": {
+            "type": "string",
+            "example": "CAC-POW-001"
+          },
+          "name": {
+            "type": "string",
+            "example": "Cacao en Polvo Alcalino"
+          },
+          "category": {
+            "type": "string",
+            "example": "DERIVADOS"
+          },
+          "unit": {
+            "type": "string",
+            "default": "KG"
+          },
+          "unitCostUsd": {
+            "type": "number",
+            "example": 5.5
+          },
+          "unitPriceUsd": {
+            "type": "number",
+            "example": 10.5
+          },
+          "minStockQty": {
+            "type": "number",
+            "example": 20
+          }
+        },
+        "required": [
+          "sku",
+          "name",
+          "category",
+          "unitCostUsd",
+          "unitPriceUsd"
+        ]
+      },
+      "CreateBatchDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string"
+          },
+          "qrCode": {
+            "type": "string",
+            "example": "QR-MCH-2027-010"
+          },
+          "originFarm": {
+            "type": "string",
+            "example": "Finca La Esperanza — El Oro"
+          },
+          "harvestDate": {
+            "type": "string",
+            "example": "2026-12-01"
+          },
+          "expiryDate": {
+            "type": "string",
+            "example": "2028-12-01"
+          }
+        },
+        "required": [
+          "productId",
+          "qrCode",
+          "originFarm",
+          "harvestDate"
+        ]
+      },
+      "SaleItemDto": {
+        "type": "object",
+        "properties": {
+          "warehouseId": {
+            "type": "string",
+            "example": "BOD-MCH-A"
+          },
+          "batchId": {
+            "type": "string",
+            "description": "ID del lote o código QR"
+          },
+          "qty": {
+            "type": "number",
+            "example": 1
+          }
+        },
+        "required": [
+          "warehouseId",
+          "batchId",
+          "qty"
+        ]
+      },
+      "CreateSaleDto": {
+        "type": "object",
+        "properties": {
+          "siteId": {
+            "type": "string",
+            "example": "SEDE-MCH"
+          },
+          "customerId": {
+            "type": "string",
+            "description": "ID o código del cliente"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaleItemDto"
+            }
+          }
+        },
+        "required": [
+          "siteId",
+          "customerId",
+          "items"
+        ]
+      },
+      "CreateAdjustmentDto": {
+        "type": "object",
+        "properties": {
+          "warehouseId": {
+            "type": "string",
+            "example": "BOD-MCH-A"
+          },
+          "batchId": {
+            "type": "string"
+          },
+          "qtyDelta": {
+            "type": "number",
+            "description": "Delta negativo para merma, positivo para ajuste",
+            "example": -2
+          },
+          "reason": {
+            "type": "string",
+            "example": "Merma por humedad detectada en inspección"
+          }
+        },
+        "required": [
+          "warehouseId",
+          "batchId",
+          "qtyDelta",
+          "reason"
+        ]
+      },
+      "CreateSupplierDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "PROV-ORO-002"
+          },
+          "name": {
+            "type": "string",
+            "example": "Finca Aroma del Sur"
+          },
+          "taxId": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "leadTimeDays": {
+            "type": "number",
+            "default": 5
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ]
+      },
+      "PurchaseOrderItemDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string"
+          },
+          "qtyOrdered": {
+            "type": "number",
+            "example": 500
+          },
+          "unitCost": {
+            "type": "number",
+            "example": 4.5
+          }
+        },
+        "required": [
+          "productId",
+          "qtyOrdered",
+          "unitCost"
+        ]
+      },
+      "CreatePurchaseOrderDto": {
+        "type": "object",
+        "properties": {
+          "siteId": {
+            "type": "string",
+            "example": "SEDE-MCH"
+          },
+          "supplierId": {
+            "type": "string"
+          },
+          "expectedDate": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PurchaseOrderItemDto"
+            }
+          }
+        },
+        "required": [
+          "siteId",
+          "supplierId",
+          "items"
+        ]
+      },
+      "ReceptionItemDto": {
+        "type": "object",
+        "properties": {
+          "purchaseItemId": {
+            "type": "string"
+          },
+          "warehouseId": {
+            "type": "string",
+            "example": "BOD-MCH-A"
+          },
+          "qtyReceived": {
+            "type": "number",
+            "example": 1000
+          },
+          "batchId": {
+            "type": "string",
+            "description": "QR del lote existente o se creará uno nuevo si no se envía"
+          }
+        },
+        "required": [
+          "purchaseItemId",
+          "warehouseId",
+          "qtyReceived"
+        ]
+      },
+      "CreateReceptionDto": {
+        "type": "object",
+        "properties": {
+          "purchaseOrderId": {
+            "type": "string",
+            "description": "ID o número OC-* de la orden de compra"
+          },
+          "documentId": {
+            "type": "string",
+            "description": "ID de evidencia fotográfica subida en /documents/upload"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceptionItemDto"
+            }
+          }
+        },
+        "required": [
+          "purchaseOrderId",
+          "items"
+        ]
+      },
+      "AiChatDto": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "example": "¿Cuántos lotes están en cuarentena en mi sede?"
+          }
+        },
+        "required": [
+          "question"
+        ]
+      },
+      "ToggleOutboxFailureDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "enabled"
+        ]
+      },
+      "ToggleAiCircuitDto": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "CLOSED",
+              "OPEN",
+              "HALF_OPEN"
+            ],
+            "example": "OPEN"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      }
+    }
+  }
+}

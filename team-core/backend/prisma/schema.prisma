@@ -1,0 +1,742 @@
+// ==============================================================================
+// KAKAO NEXUS — Prisma Schema (Equipo 1: esquema `public` EXCLUSIVAMENTE)
+//
+// AISLAMIENTO DE ESQUEMAS:
+//   * `public`    -> Gestionado por este schema (Prisma Migrate).
+//   * `iot`       -> Gestionado por Auto 1 (TimescaleDB hypertables). NO declarar aquí.
+//   * `analytics` -> Gestionado por Auto 2 (esquema estrella BI/ML). NO declarar aquí.
+//
+// Constraints SQL adicionales (CHECK e índice parcial) aplicados en migration.sql:
+//   - inventory_stocks: CHECK (qty_on_hand >= 0)
+//   - purchase_orders:  CHECK (total_amount >= 0)
+//   - approval_requests: CHECK (decided_by IS NULL OR requested_by <> decided_by)
+//   - outbox_events:    CREATE INDEX idx_outbox_events_pending ON outbox_events(created_at) WHERE processed_at IS NULL
+// ==============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ------------------------------------------------------------------------------
+// ENUMS
+// ------------------------------------------------------------------------------
+
+enum Role {
+  SUPER_ADMIN
+  GERENTE_GENERAL
+  GERENTE_SEDE
+  OPERADOR_BODEGA
+  VENDEDOR_CRM
+  AUDITOR
+}
+
+enum CustomerType {
+  B2B
+  B2C
+}
+
+enum CustomerSegment {
+  ORO
+  PLATA
+  RIESGO
+}
+
+enum OpportunityStage {
+  PROSPECTO
+  CALIFICACION
+  PROPUESTA
+  NEGOCIACION
+  GANADA
+  PERDIDA
+}
+
+enum BatchStatus {
+  DISPONIBLE
+  CUARENTENA_CALIDAD
+  BLOQUEADO
+}
+
+enum StockMovementType {
+  ENTRADA_COMPRA
+  SALIDA_VENTA
+  AJUSTE_MERMA
+  COMPENSACION
+  LIBERACION_CUARENTENA
+}
+
+enum SalesOrderStatus {
+  CONFIRMADA
+  FACTURADA
+  COMPENSADA
+  ANULADA
+}
+
+enum PurchaseOrderStatus {
+  BORRADOR
+  PENDIENTE_APROBACION
+  APROBADA
+  RECHAZADA
+  RECIBIDA_PARCIAL
+  RECIBIDA_TOTAL
+}
+
+enum ReorderStatus {
+  SUGERIDA
+  CONVERTIDA_OC
+  DESCARTADA
+}
+
+enum ApprovalType {
+  ORDEN_COMPRA
+  AJUSTE_MERMA
+  LIBERACION_CUARENTENA
+}
+
+enum ApprovalStatus {
+  PENDIENTE
+  APROBADA
+  RECHAZADA
+}
+
+enum VerificationMethod {
+  WEB
+  MOBILE
+  BIOMETRIC_PHYSICAL
+}
+
+enum OutboxStatus {
+  PENDING
+  PROCESSED
+  FAILED
+  DLQ
+}
+
+enum AlertSeverity {
+  CRITICA
+  ALTA
+  MEDIA
+  INFO
+}
+
+enum AlertStatus {
+  ACTIVA
+  RECONOCIDA
+  RESUELTA
+}
+
+enum BiometricEventType {
+  FINGERPRINT_MATCH
+  FINGERPRINT_DENIED
+  TAMPER
+}
+
+enum BiometricMode {
+  ACCESS
+  APPROVAL_SIGN
+}
+
+// ------------------------------------------------------------------------------
+// IDENTIDAD, SEDES Y BIOMETRÍA
+// ------------------------------------------------------------------------------
+
+model Site {
+  id          String   @id // SEDE-MCH, SEDE-GYE, SEDE-UIO
+  name        String
+  city        String
+  roleDesc    String   @map("role_desc")
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  warehouses  Warehouse[]
+  users       User[]
+  customers   Customer[]
+  leads       Lead[]
+  salesOrders SalesOrder[]
+  purchaseOrders PurchaseOrder[]
+  reorders    ReorderSuggestion[]
+  approvals   ApprovalRequest[]
+  iotDevices  IotDevice[]
+  iotAlerts   IotAlert[]
+
+  @@map("sites")
+}
+
+model Warehouse {
+  id              String   @id // BOD-MCH-A, BOD-MCH-B, BOD-GYE-PT, BOD-GYE-TL, BOD-UIO-BQ
+  siteId          String   @map("site_id")
+  name            String
+  type            String
+  tempMinC        Decimal  @default(16.0) @map("temp_min_c") @db.Decimal(5, 2)
+  tempMaxC        Decimal  @default(22.0) @map("temp_max_c") @db.Decimal(5, 2)
+  humidityMinPct  Decimal  @default(50.0) @map("humidity_min_pct") @db.Decimal(5, 2)
+  humidityMaxPct  Decimal  @default(65.0) @map("humidity_max_pct") @db.Decimal(5, 2)
+  dispatchBlocked Boolean  @default(false) @map("dispatch_blocked")
+  blockedReason   String?  @map("blocked_reason")
+  blockedAt       DateTime? @map("blocked_at")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  site            Site               @relation(fields: [siteId], references: [id])
+  inventoryStocks InventoryStock[]
+  stockMovements  StockMovement[]
+  iotDevices      IotDevice[]
+  iotAlerts       IotAlert[]
+  biometricLogs   BiometricAccessLog[]
+  reorders        ReorderSuggestion[]
+
+  @@index([siteId])
+  @@map("warehouses")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  fullName     String    @map("full_name")
+  role         Role
+  siteId       String?   @map("site_id") // null para roles globales
+  isActive     Boolean   @default(true) @map("is_active")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  site              Site?             @relation(fields: [siteId], references: [id])
+  biometric         UserBiometric?
+  requestedApprovals ApprovalRequest[] @relation("ApprovalRequester")
+  decidedApprovals   ApprovalRequest[] @relation("ApprovalDecider")
+  salesOrders        SalesOrder[]
+  purchaseOrders     PurchaseOrder[]
+  receptions         Reception[]
+  documents          Document[]
+  interactions       CustomerInteraction[]
+
+  @@index([siteId, role])
+  @@map("users")
+}
+
+model UserBiometric {
+  id           String   @id @default(cuid())
+  userId       String   @unique @map("user_id")
+  employeeCode String   @unique @map("employee_code")
+  templateHash String   @map("template_hash") // SOLO sha256:<64 hex>; NUNCA imagen cruda
+  deviceId     String?  @map("device_id")
+  isActive     Boolean  @default(true) @map("is_active")
+  enrolledAt   DateTime @default(now()) @map("enrolled_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_biometrics")
+}
+
+// ------------------------------------------------------------------------------
+// CRM 360°
+// ------------------------------------------------------------------------------
+
+model Customer {
+  id           String          @id @default(cuid())
+  siteId       String          @map("site_id")
+  code         String          @unique
+  name         String
+  taxId        String?         @map("tax_id")
+  email        String?
+  phone        String?
+  customerType CustomerType    @map("customer_type")
+  segment      CustomerSegment @default(PLATA)
+  isActive     Boolean         @default(true) @map("is_active")
+  lastOrderAt  DateTime?       @map("last_order_at")
+  createdAt    DateTime        @default(now()) @map("created_at")
+  updatedAt    DateTime        @updatedAt @map("updated_at")
+
+  site          Site                  @relation(fields: [siteId], references: [id])
+  opportunities Opportunity[]
+  interactions  CustomerInteraction[]
+  salesOrders   SalesOrder[]
+
+  @@index([siteId, segment])
+  @@map("customers")
+}
+
+model Lead {
+  id          String   @id @default(cuid())
+  siteId      String   @map("site_id")
+  fullName    String   @map("full_name")
+  company     String?
+  email       String?
+  phone       String?
+  source      String?
+  status      String   @default("NUEVO")
+  notes       String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  site        Site     @relation(fields: [siteId], references: [id])
+
+  @@index([siteId, status])
+  @@map("leads")
+}
+
+model Opportunity {
+  id                String           @id @default(cuid())
+  customerId        String           @map("customer_id")
+  title             String
+  stage             OpportunityStage @default(PROSPECTO)
+  expectedValueUsd  Decimal          @map("expected_value_usd") @db.Decimal(12, 2)
+  probabilityPct    Int              @default(20) @map("probability_pct")
+  expectedCloseDate DateTime?        @map("expected_close_date")
+  createdAt         DateTime         @default(now()) @map("created_at")
+  updatedAt         DateTime         @updatedAt @map("updated_at")
+
+  customer          Customer         @relation(fields: [customerId], references: [id])
+
+  @@index([customerId, stage])
+  @@map("opportunities")
+}
+
+model CustomerInteraction {
+  id          String   @id @default(cuid())
+  customerId  String   @map("customer_id")
+  userId      String?  @map("user_id")
+  channel     String   // EMAIL, LLAMADA, VISITA, RECLAMO, TICKET
+  summary     String
+  sentiment   String?  @default("NEUTRAL")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  customer    Customer @relation(fields: [customerId], references: [id])
+  user        User?    @relation(fields: [userId], references: [id])
+
+  @@index([customerId, createdAt(sort: Desc)])
+  @@map("customer_interactions")
+}
+
+// ------------------------------------------------------------------------------
+// ERP MULTI-SEDE (LOTES, KARDEX, VENTAS, FACTURACIÓN, IDEMPOTENCIA)
+// ------------------------------------------------------------------------------
+
+model Product {
+  id            String   @id @default(cuid())
+  sku           String   @unique
+  name          String
+  category      String
+  unit          String   @default("KG")
+  unitCostUsd   Decimal  @map("unit_cost_usd") @db.Decimal(12, 2)
+  unitPriceUsd  Decimal  @map("unit_price_usd") @db.Decimal(12, 2)
+  minStockQty   Decimal  @default(20) @map("min_stock_qty") @db.Decimal(12, 3)
+  isActive      Boolean  @default(true) @map("is_active")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  batches       Batch[]
+  salesItems    SalesItem[]
+  purchaseItems PurchaseItem[]
+  reorders      ReorderSuggestion[]
+
+  @@index([category])
+  @@map("products")
+}
+
+model Batch {
+  id             String      @id @default(cuid())
+  productId      String      @map("product_id")
+  qrCode         String      @unique @map("qr_code")
+  originFarm     String      @map("origin_farm")
+  harvestDate    DateTime    @map("harvest_date")
+  expiryDate     DateTime?   @map("expiry_date")
+  status         BatchStatus @default(DISPONIBLE)
+  quarantineNote String?     @map("quarantine_note")
+  createdAt      DateTime    @default(now()) @map("created_at")
+  updatedAt      DateTime    @updatedAt @map("updated_at")
+
+  product         Product          @relation(fields: [productId], references: [id])
+  inventoryStocks InventoryStock[]
+  stockMovements  StockMovement[]
+  salesItems      SalesItem[]
+
+  @@index([productId, status])
+  @@map("batches")
+}
+
+model InventoryStock {
+  id          String   @id @default(cuid())
+  warehouseId String   @map("warehouse_id")
+  batchId     String   @map("batch_id")
+  qtyOnHand   Decimal  @map("qty_on_hand") @db.Decimal(12, 3) // SQL CHECK (qty_on_hand >= 0)
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  warehouse   Warehouse @relation(fields: [warehouseId], references: [id])
+  batch       Batch     @relation(fields: [batchId], references: [id])
+
+  @@unique([warehouseId, batchId])
+  @@map("inventory_stocks")
+}
+
+model StockMovement {
+  id            String            @id @default(cuid())
+  warehouseId   String            @map("warehouse_id")
+  batchId       String            @map("batch_id")
+  movementType  StockMovementType @map("movement_type")
+  qtyDelta      Decimal           @map("qty_delta") @db.Decimal(12, 3)
+  balanceAfter  Decimal           @map("balance_after") @db.Decimal(12, 3)
+  referenceType String?           @map("reference_type")
+  referenceId   String?           @map("reference_id")
+  notes         String?
+  createdBy     String?           @map("created_by")
+  traceId       String?           @map("trace_id")
+  createdAt     DateTime          @default(now()) @map("created_at")
+
+  warehouse     Warehouse         @relation(fields: [warehouseId], references: [id])
+  batch         Batch             @relation(fields: [batchId], references: [id])
+
+  @@index([warehouseId, batchId, createdAt(sort: Desc)])
+  @@map("stock_movements")
+}
+
+model SalesOrder {
+  id             String           @id @default(cuid())
+  orderNumber    String           @unique @map("order_number")
+  siteId         String           @map("site_id")
+  customerId     String           @map("customer_id")
+  createdBy      String           @map("created_by")
+  idempotencyKey String           @unique @map("idempotency_key")
+  status         SalesOrderStatus @default(CONFIRMADA)
+  totalAmount    Decimal          @map("total_amount") @db.Decimal(12, 2)
+  totalCost      Decimal          @default(0) @map("total_cost") @db.Decimal(12, 2)
+  traceId        String?          @map("trace_id")
+  createdAt      DateTime         @default(now()) @map("created_at")
+  updatedAt      DateTime         @updatedAt @map("updated_at")
+
+  site           Site             @relation(fields: [siteId], references: [id])
+  customer       Customer         @relation(fields: [customerId], references: [id])
+  creator        User             @relation(fields: [createdBy], references: [id])
+  items          SalesItem[]
+  invoice        Invoice?
+
+  @@index([siteId, status, createdAt(sort: Desc)])
+  @@map("sales_orders")
+}
+
+model SalesItem {
+  id           String     @id @default(cuid())
+  salesOrderId String     @map("sales_order_id")
+  productId    String     @map("product_id")
+  batchId      String     @map("batch_id")
+  qty          Decimal    @db.Decimal(12, 3)
+  unitPrice    Decimal    @map("unit_price") @db.Decimal(12, 2)
+  unitCost     Decimal    @map("unit_cost") @db.Decimal(12, 2)
+  subtotal     Decimal    @db.Decimal(12, 2)
+
+  salesOrder   SalesOrder @relation(fields: [salesOrderId], references: [id], onDelete: Cascade)
+  product      Product    @relation(fields: [productId], references: [id])
+  batch        Batch      @relation(fields: [batchId], references: [id])
+
+  @@map("sales_items")
+}
+
+model Invoice {
+  id            String     @id @default(cuid())
+  salesOrderId  String     @unique @map("sales_order_id")
+  invoiceNumber String     @unique @map("invoice_number")
+  totalAmount   Decimal    @map("total_amount") @db.Decimal(12, 2)
+  status        String     @default("EMITIDA")
+  issuedAt      DateTime   @default(now()) @map("issued_at")
+
+  salesOrder    SalesOrder @relation(fields: [salesOrderId], references: [id])
+
+  @@map("invoices")
+}
+
+model IdempotencyKey {
+  id           String   @id @default(cuid())
+  key          String
+  endpoint     String
+  requestHash  String   @map("request_hash")
+  statusCode   Int      @map("status_code")
+  responseBody Json     @map("response_body")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@unique([key, endpoint])
+  @@map("idempotency_keys")
+}
+
+// ------------------------------------------------------------------------------
+// SCM (PROVEEDORES, ÓRDENES DE COMPRA, RECEPCIONES, REPOSICIÓN)
+// ------------------------------------------------------------------------------
+
+model Supplier {
+  id             String          @id @default(cuid())
+  code           String          @unique
+  name           String
+  taxId          String?         @map("tax_id")
+  email          String?
+  phone          String?
+  leadTimeDays   Int             @default(5) @map("lead_time_days")
+  isActive       Boolean         @default(true) @map("is_active")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+
+  purchaseOrders PurchaseOrder[]
+
+  @@map("suppliers")
+}
+
+model PurchaseOrder {
+  id           String              @id @default(cuid())
+  poNumber     String              @unique @map("po_number")
+  siteId       String              @map("site_id")
+  supplierId   String              @map("supplier_id")
+  createdBy    String              @map("created_by")
+  idempotencyKey String?           @unique @map("idempotency_key")
+  status       PurchaseOrderStatus @default(BORRADOR)
+  totalAmount  Decimal             @map("total_amount") @db.Decimal(12, 2) // SQL CHECK (total_amount >= 0)
+  expectedDate DateTime?           @map("expected_date")
+  notes        String?
+  createdAt    DateTime            @default(now()) @map("created_at")
+  updatedAt    DateTime            @updatedAt @map("updated_at")
+
+  site         Site                @relation(fields: [siteId], references: [id])
+  supplier     Supplier            @relation(fields: [supplierId], references: [id])
+  creator      User                @relation(fields: [createdBy], references: [id])
+  items        PurchaseItem[]
+  receptions   Reception[]
+
+  @@index([status, siteId, createdAt(sort: Desc)])
+  @@map("purchase_orders")
+}
+
+model PurchaseItem {
+  id              String        @id @default(cuid())
+  purchaseOrderId String        @map("purchase_order_id")
+  productId       String        @map("product_id")
+  qtyOrdered      Decimal       @map("qty_ordered") @db.Decimal(12, 3)
+  qtyReceived     Decimal       @default(0) @map("qty_received") @db.Decimal(12, 3)
+  unitCost        Decimal       @map("unit_cost") @db.Decimal(12, 2)
+  subtotal        Decimal       @db.Decimal(12, 2)
+
+  purchaseOrder   PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  product         Product       @relation(fields: [productId], references: [id])
+
+  @@map("purchase_items")
+}
+
+model Reception {
+  id              String        @id @default(cuid())
+  purchaseOrderId String        @map("purchase_order_id")
+  receivedBy      String        @map("received_by")
+  documentId      String?       @map("document_id")
+  isComplete      Boolean       @default(true) @map("is_complete")
+  isOnTime        Boolean       @default(true) @map("is_on_time")
+  notes           String?
+  receivedAt      DateTime      @default(now()) @map("received_at")
+
+  purchaseOrder   PurchaseOrder @relation(fields: [purchaseOrderId], references: [id])
+  receiver        User          @relation(fields: [receivedBy], references: [id])
+  document        Document?     @relation(fields: [documentId], references: [id])
+
+  @@map("receptions")
+}
+
+model ReorderSuggestion {
+  id           String        @id @default(cuid())
+  siteId       String        @map("site_id")
+  warehouseId  String?       @map("warehouse_id")
+  productId    String        @map("product_id")
+  suggestedQty Decimal       @map("suggested_qty") @db.Decimal(12, 3)
+  reason       String
+  sourceRule   String?       @map("source_rule")
+  status       ReorderStatus @default(SUGERIDA)
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+
+  site         Site          @relation(fields: [siteId], references: [id])
+  warehouse    Warehouse?    @relation(fields: [warehouseId], references: [id])
+  product      Product       @relation(fields: [productId], references: [id])
+
+  @@index([siteId, status])
+  @@map("reorder_suggestions")
+}
+
+// ------------------------------------------------------------------------------
+// WORKFLOW DE APROBACIONES (SoD), DOCUMENTOS Y AUDITORÍA INMUTABLE
+// ------------------------------------------------------------------------------
+
+model ApprovalRule {
+  id           String       @id @default(cuid())
+  code         String       @unique
+  approvalType ApprovalType @map("approval_type")
+  thresholdVal Decimal      @map("threshold_val") @db.Decimal(12, 2)
+  description  String
+  isActive     Boolean      @default(true) @map("is_active")
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+
+  @@map("approval_rules")
+}
+
+model ApprovalRequest {
+  id                 String              @id @default(cuid())
+  approvalCode       String              @unique @map("approval_code") // ej. APR-2027-0042
+  siteId             String              @map("site_id")
+  approvalType       ApprovalType        @map("approval_type")
+  entityType         String              @map("entity_type")
+  entityId           String              @map("entity_id")
+  amountUsd          Decimal?            @map("amount_usd") @db.Decimal(12, 2)
+  reason             String
+  requestedBy        String              @map("requested_by")
+  decidedBy          String?             @map("decided_by") // SQL CHECK (decided_by IS NULL OR requested_by <> decided_by)
+  status             ApprovalStatus      @default(PENDIENTE)
+  verificationMethod VerificationMethod? @map("verification_method")
+  decisionNote       String?             @map("decision_note")
+  decidedAt          DateTime?           @map("decided_at")
+  createdAt          DateTime            @default(now()) @map("created_at")
+  updatedAt          DateTime            @updatedAt @map("updated_at")
+
+  site               Site                @relation(fields: [siteId], references: [id])
+  requester          User                @relation("ApprovalRequester", fields: [requestedBy], references: [id])
+  decider            User?               @relation("ApprovalDecider", fields: [decidedBy], references: [id])
+
+  @@index([siteId, status, createdAt(sort: Desc)])
+  @@map("approval_requests")
+}
+
+model Document {
+  id           String      @id @default(cuid())
+  uploadedBy   String      @map("uploaded_by")
+  siteId       String?     @map("site_id")
+  entityType   String?     @map("entity_type")
+  entityId     String?     @map("entity_id")
+  originalName String      @map("original_name")
+  mimeType     String      @map("mime_type")
+  sizeBytes    Int         @map("size_bytes")
+  sha256Hash   String      @map("sha256_hash")
+  storageKey   String      @map("storage_key")
+  createdAt    DateTime    @default(now()) @map("created_at")
+
+  uploader     User        @relation(fields: [uploadedBy], references: [id])
+  receptions   Reception[]
+
+  @@index([entityType, entityId])
+  @@map("documents")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?  @map("actor_id")
+  role       String?
+  siteId     String?  @map("site_id")
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String?  @map("entity_id")
+  beforeJson Json?    @map("before_json")
+  afterJson  Json?    @map("after_json")
+  ip         String?
+  traceId    String?  @map("trace_id")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([entityType, entityId, createdAt(sort: Desc)])
+  @@index([siteId, createdAt(sort: Desc)])
+  @@map("audit_logs")
+}
+
+// ------------------------------------------------------------------------------
+// MENSAJERÍA (OUTBOX) E IoT CONFIG / ALERTAS / BIOMETRÍA
+// ------------------------------------------------------------------------------
+
+model OutboxEvent {
+  id            String       @id @default(cuid())
+  eventType     String       @map("event_type")
+  aggregateType String       @map("aggregate_type")
+  aggregateId   String       @map("aggregate_id")
+  siteId        String?      @map("site_id")
+  payload       Json
+  traceId       String?      @map("trace_id")
+  status        OutboxStatus @default(PENDING)
+  attempts      Int          @default(0)
+  lastError     String?      @map("last_error")
+  processedAt   DateTime?    @map("processed_at") // Índice parcial SQL WHERE processed_at IS NULL
+  createdAt     DateTime     @default(now()) @map("created_at")
+
+  @@map("outbox_events")
+}
+
+model IotDevice {
+  id            String    @id // bio-01, env-01..03, door-01..02, stock-01
+  siteId        String    @map("site_id")
+  warehouseId   String    @map("warehouse_id")
+  deviceType    String    @map("device_type") // BIOMETRIC, CLIMATE, DOOR, STOCK
+  isPhysical    Boolean   @default(false) @map("is_physical")
+  status        String    @default("offline")
+  lastSeenAt    DateTime? @map("last_seen_at")
+  metadata      Json?
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  site          Site      @relation(fields: [siteId], references: [id])
+  warehouse     Warehouse @relation(fields: [warehouseId], references: [id])
+
+  @@index([siteId, deviceType])
+  @@map("iot_devices")
+}
+
+model IotAlertRule {
+  id          String        @id @default(cuid())
+  code        String        @unique // R-CLIM-01, R-BIO-02, R-BIO-03, R-OPS-04
+  name        String
+  description String
+  severity    AlertSeverity
+  paramsJson  Json          @map("params_json")
+  isActive    Boolean       @default(true) @map("is_active")
+  updatedBy   String?       @map("updated_by")
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+
+  @@map("iot_alert_rules")
+}
+
+model IotAlert {
+  id             String        @id @default(cuid())
+  siteId         String        @map("site_id")
+  warehouseId    String?       @map("warehouse_id")
+  deviceId       String?       @map("device_id")
+  ruleCode       String        @map("rule_code")
+  severity       AlertSeverity
+  status         AlertStatus   @default(ACTIVA)
+  title          String
+  message        String
+  payloadJson    Json?         @map("payload_json")
+  acknowledgedBy String?       @map("acknowledged_by")
+  acknowledgedAt DateTime?     @map("acknowledged_at")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  site           Site          @relation(fields: [siteId], references: [id])
+  warehouse      Warehouse?    @relation(fields: [warehouseId], references: [id])
+
+  @@index([siteId, status])
+  @@map("iot_alerts")
+}
+
+model BiometricAccessLog {
+  id                  String             @id @default(cuid())
+  messageId           String             @unique @map("message_id")
+  deviceId            String             @map("device_id")
+  warehouseId         String             @map("warehouse_id")
+  eventType           BiometricEventType @map("event_type")
+  mode                BiometricMode
+  employeeCode        String?            @map("employee_code")
+  templateHash        String?            @map("template_hash")
+  confidence          Int
+  consecutiveFailures Int                @default(0) @map("consecutive_failures")
+  replayed            Boolean            @default(false)
+  occurredAt          DateTime           @map("occurred_at")
+  createdAt           DateTime           @default(now()) @map("created_at")
+
+  warehouse           Warehouse          @relation(fields: [warehouseId], references: [id])
+
+  @@index([deviceId, occurredAt(sort: Desc)])
+  @@map("biometric_access_logs")
+}
