@@ -9,17 +9,17 @@
 | 2 | Web desplegada y móvil ejecutable | Dev 2, Auto 2 | Parcial | HTTPS accesible, APK instalado y conexión a API demostrada |
 | 3 | Backend/API desplegado y documentado | Dev 1, Auto 2 | Parcial | OpenAPI en contracts existe; Swagger, health y despliegue comprobados |
 | 4 | Broker y dispositivos | Auto 1 | Pendiente | EMQX MQTT 5, sensores reales/simulados y lector físico con evidencia |
-| 5 | Modelo y diccionario de datos | Docs/QA, Dev 1, Auto 1/2 | Parcial | DER, tablas y tipos de tres esquemas; índices; EXPLAIN ANALYZE trazable |
+| 5 | Modelo y diccionario de datos | Docs/QA, Dev 1, Auto 1/2 | Borrador | DER, tablas y tipos de tres esquemas; índices; EXPLAIN ANALYZE trazable |
 | 6 | C4 contexto/contenedores/componentes | Docs/QA | Borrador | C4 niveles 1–3 en Markdown; exportaciones y revisión de servicios pendientes |
 | 7 | Despliegue | Docs/QA, Auto 2 | Borrador | Diseño LAN/VPN y objetivo HTTPS; nodos/puertos/red/configuración final por confirmar |
 | 8 | BPMN AS-IS/TO-BE | Docs/QA | Borrador | 4 archivos BPMN y PNG; matriz causal preparada; revisión en modelador y con equipos pendiente |
 | 9 | BI y KPI | Auto 2, Docs/QA | Parcial | ≥8 KPI, ≥1 IoT; objetivo 10/2; 3 drill-downs; modelo predictivo evaluado |
-| 10 | Informe técnico IoT | Auto 1, Docs/QA | Pendiente | Dispositivos, tópicos, QoS, ACL/TLS, reglas y telemetría real |
-| 11 | Arquitectura, ADR, seguridad, resiliencia, OTel | Docs/QA, Auto 2 | Pendiente | 6 ADR, controles OWASP, fallos degradados y trazas verificables |
+| 10 | Informe técnico IoT | Auto 1, Docs/QA | Borrador | Dispositivos, tópicos, QoS, ACL/TLS, reglas y telemetría real |
+| 11 | Arquitectura, ADR, seguridad, resiliencia, OTel | Docs/QA, Auto 2 | Borrador | 6 ADR, controles OWASP, fallos degradados y trazas verificables |
 | 12 | Informe de pruebas | Todos / Docs/QA | Parcial | Unit/integración, ≥3 E2E, MQTT, k6, negativas, escaneo, restore e incidentes |
-| 13 | Manual instalación/config/despliegue | Docs/QA, Auto 2 | Pendiente | Reproducir instalación, health, migración, seed, hardware, TLS y restore |
-| 14 | Manual ejecutivo | Docs/QA | Pendiente | Capturas actuales, interpretación KPI y flujos web/móvil/IA |
-| 15 | Defensa técnica y gerencial | Todos / Docs/QA | Pendiente | Guion de 20 min, ensayo cronometrado y respuesta a cambio inesperado |
+| 13 | Manual instalación/config/despliegue | Docs/QA, Auto 2 | Borrador | Reproducir instalación, health, migración, seed, hardware, TLS y restore |
+| 14 | Manual ejecutivo | Docs/QA | Borrador | Capturas actuales, interpretación KPI y flujos web/móvil/IA |
+| 15 | Defensa técnica y gerencial | Todos / Docs/QA | Borrador | Guion de 20 min, ensayo cronometrado y respuesta a cambio inesperado |
 
 ## Evidencia recibida
 - `team-docs-qa/qa/evidence/backend-test-results.md`: 15/15 unitarias y 6/6 integración reportadas por el equipo, no reejecutadas por QA.
@@ -36,3 +36,12 @@ Por cada ejecución: ID, requisito, ambiente, commit, hora, datos demo, resultad
 - Pruebas E2E y k6 pendientes de correcciones del backend y automatizaciones. Preparados scripts k6 y autorización negativa, sin ejecución.
 - Entorno LAN/Radmin VPN acordado para pruebas; URL, fixture, acceso APK y despliegue final HTTPS todavía por confirmar.
 - Ver `estado-integracion-2026-12-29.md` y `../qa/entorno-pruebas.md`.
+
+## Avance de documentación y pruebas (29/12/2026, segundo bloque)
+
+- Informes preliminares de IoT, arquitectura/seguridad/OTel, gobernanza IA (6 riesgos), pruebas e incidentes; manuales de instalación y ejecutivo; guion de defensa de 20 minutos.
+- Catálogo de 10 KPI contrastado con fórmulas de Core y DOC-03; seis hallazgos/preguntas estáticas, pendientes de reproducción y resolución. No son seis incidentes confirmados.
+- Modelo conceptual IoT/analytics añadido, pendiente DDL real. C4 PNG y diagrama de despliegue PNG todavía por exportar.
+- 3 escenarios Playwright preparados (acciones MQTT y firma física coordinadas manualmente); sintaxis revisada, no instalados ni ejecutados. El bloqueo IA conversacional, alertas/SCM y evidencia de auditoría requieren validación adicional.
+- Manuales requieren capturas actuales, revisión de comandos en ambiente integrado y configuración definitiva HTTPS.
+- No marcar ninguno de los 15 entregables como evaluado hasta tener evidencia verificable y aprobación de revisión.

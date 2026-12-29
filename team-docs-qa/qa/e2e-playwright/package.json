@@ -1,0 +1,12 @@
+{
+  "name": "kakao-nexus-qa-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "list": "playwright test --list"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.51.1"
+  }
+}

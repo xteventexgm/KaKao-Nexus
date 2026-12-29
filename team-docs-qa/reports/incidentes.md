@@ -1,0 +1,17 @@
+# Registro vivo de hallazgos e incidentes QA
+
+**Corte:** 29/12/2026. DOC-04 exige 4–6 bugs reales con causa raíz, commit de corrección y retest. Los siguientes son hallazgos de inspección estática; no equivalen a incidentes reproducidos en ejecución. No se atribuye causa a una persona.
+
+| ID | Hallazgo y referencia (baseline d2111b42) | Severidad preliminar | Verificación / criterio de cierre | Responsable sugerido | Estado |
+|---|---|---|---|---|---|
+| H-01 | KPI-03 devuelve siempre 98.8 y VERDE en dashboard.service.ts, sin cálculo de exactitud | Alta (integridad gerencial) | Cambiar conteo físico de fixture, observar valor anterior/posterior; calcular con fuente acordada o indicar sin datos | Dev 1 / Auto 2 | Código observado; ejecución pendiente |
+| H-02 | KPI-09 devuelve 100 incluso cuando no hay telemetría o falla la lectura; KPI-05 y 10 dan 100 sin registros | Alta (falsa señal de cumplimiento) | Fixture vacío/fallo controlado: distinguir sin datos de valor válido; evidenciar denominador | Dev 1 / Auto 2 | Código observado; ejecución pendiente |
+| H-03 | KPI-08 divide coste monetario por cantidad de stock; unidad x puede no corresponder a rotación contable | Media | Acordar período y valor promedio de inventario; comparar cálculo con datos conocidos | Auto 2 / Dev 1 | Validación funcional y definición pendiente |
+| H-04 | QR/Kardex ERP no pasan actor ni alcance directamente al servicio | Alta potencial | Usuario sede UIO intenta QR/kardex MCH; solo 403/404 permitido sin datos ni fuga por respuesta. Revisar guards | Dev 1 | Hipótesis de cobertura; no es vulnerabilidad confirmada |
+| H-05 | Recepción permite documentId opcional pese al requisito foto SHA-256 | Media potencial | Intentar recepción sin documento en flujo demo; acordar si política exige evidencia y validar bloqueo | Dev 1 / Dev 2 | Pregunta de requisito |
+| H-06 | Liberación de cuarentena: servicio tiene acción, ruta de solicitud explícita no localizada | Media potencial | Confirmar mecanismo de creación, actor, SoD y firma; ejecutar ciclo real | Dev 1 / Auto 1 | Pregunta de integración |
+
+Fuentes: `team-core/backend/src/modules/iot-bridge/dashboard.service.ts`; módulos ERP, SCM y approvals; DOC-03/04. Para cualquier discrepancia registrar fecha, versión, precondición, pasos, esperado, observado, evidencia, severidad revisada, causa raíz confirmada, responsable, commit fix y retest. No marcar PASS sin ejecución ni contabilizar hipótesis como bugs confirmados.
+
+## Incidentes reproducidos en ambiente integrado
+Aún no hay registros reejecutados por QA. Crear entradas únicamente al observarlos, enlazando evidencia. No eliminar hallazgos descartados; indicar razón, versión y evidencia de descarte.
