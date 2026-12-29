@@ -1,0 +1,39 @@
+# Estado de integración y dependencias — 29/12/2026
+
+## Acuerdo operativo
+
+El líder confirmó que cada integrante trabaja en su propia rama, mantiene su carpeta y el líder revisa antes de integrar a main. La rama Docs/QA `docs/qa-kevin` quedó publicada y su baseline es main `d2111b42`. No realizar merge directo a main.
+
+## Estado comunicado por el líder (reportado, no verificado por QA)
+
+- Backend, web y móvil: login, recepción de temperaturas y estados, ventas y confirmaciones en desarrollo avanzado; registro de usuario pendiente. Se informó funcionamiento práctico de varias acciones por web, móvil y lector conectado a PC, sin prueba QA independiente.
+- Backend pendiente de correcciones y contenedorización. URL del entorno todavía sin confirmar; se prevé usar IP LAN/VPN. La rama remota observada es `feat/core-complete`; el líder mencionó una rama de backend completo.
+- Pruebas integradas previstas por Radmin VPN después de correcciones y automatizaciones. Debe confirmarse alcance, servidor, versión/commit, conexión del APK, usuarios demo y fixture de stock.
+- IoT e IA: integración pendiente de la automatización y de los contratos reales entrada/salida. BI: pendiente de componentes y resultados desde BD.
+- Documentación distribuida en carpetas docs; recopilar evidencias existentes y asociarlas a su commit/entorno.
+
+## Qué no bloquea el trabajo de Docs/QA
+
+BPMN AS-IS/TO-BE, arquitectura de diseño y C4 del Core, diccionario/DER de esquema public, ADR, matriz de trazabilidad, informes preliminares, diseño de scripts QA y manuales con secciones pendientes.
+
+## Qué bloquea aceptar resultados
+
+| Bloqueo | Responsable | Entregable a liberar |
+|---|---|---|
+| Correcciones backend y Compose | Dev 1 / DevOps | E2E, k6, manual instalación |
+| URL web/API y acceso VPN probado | Dev 1/2, líder | E2E, APK, pruebas negativas |
+| Contratos IoT y evidencia de lector físico | Auto 1 | Informe IoT, BPMN TO-BE final, MQTT, firma |
+| ETL, Metabase y métrica predictiva | Auto 2 | Catálogo KPI final, manual ejecutivo |
+| Tool-Calling IA y respuesta/fuentes | Auto 2 | Gobernanza IA, negativa y degradación |
+| Despliegue HTTPS y restore | Auto 2 | Diagrama final, manual y entrega oficial |
+
+## Hallazgos de revisión estática (comprobar con Core)
+
+No son incidentes ejecutados ni resultados FAIL. Se registran como preguntas técnicas para planificar pruebas:
+
+1. `ErpService.getBatchByQr` consulta por QR sin recibir actor en esta versión, y `getKardex` no recibe rol/sede. Confirmar que la política de aislamiento de sede también aplica a esas rutas si corresponde; probar acceso de una sede a un lote de otra con datos demo.
+2. `ScmService.createReception` acepta `documentId` opcional. La guía pide evidencia de recepción: confirmar si la UI la exige o si el backend debe convertirla en requisito según política acordada.
+3. Existe transición de liberación aprobada de cuarentena en `ApprovalsService`, pero no se identificó un endpoint explícito de creación de solicitud de liberación en OpenAPI baseline. Solicitar el flujo final y sus precondiciones.
+4. `handleQuarantine` crea alerta/reposición y actualiza los lotes; la deduplicación de telemetría debe comprobarse en la ingesta, sin asumir que el handler Core evita alertas duplicadas.
+
+Registrar como incidente técnico únicamente si se reproduce en un ambiente autorizado; conservar evidencia sin datos sensibles.
