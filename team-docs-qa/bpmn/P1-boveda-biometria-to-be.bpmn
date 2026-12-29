@@ -1,0 +1,460 @@
+<?xml version='1.0' encoding='utf-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Defs_P1" targetNamespace="https://kakao-nexus.example/bpmn">
+  <bpmn:message id="Message_Climate" name="Telemetría clima" />
+  <bpmn:message id="Message_Bio" name="Evento biométrico" />
+  <bpmn:process id="Process_P1" name="P1. Almacenamiento climatizado, control biométrico y despacho" isExecutable="false">
+    <bpmn:documentation>Modelo objetivo no ejecutable. Fuentes: DOC-04 §3, DOC-01, DOC-02/03 y revisión estática del Core main d2111b42. No constituye evidencia de integración real.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet">
+      <bpmn:lane id="L0" name="Ingesta IoT / reglas">
+        <bpmn:flowNodeRef>Climate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ValidateClimate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Excursion</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ClimateOk</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Bio</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ValidateBio</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="L1" name="SIG Core / ERP / auditoría">
+        <bpmn:flowNodeRef>Quarantine</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ClimateAlert</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>RecordBio</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>BioFail</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>BioOk</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Lock</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>BioBlocked</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>CheckLot</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>DispatchGate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Sell</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>DispatchOk</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Denied</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Approval</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ValidateSign</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SignGate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ReleaseLot</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Released</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Pending</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="L2" name="Operación / gerencia">
+        <bpmn:flowNodeRef>Dispatch</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>AskDispatch</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Release</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>RequestRelease</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Finger</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Climate" name="Telemetría clima">
+      <bpmn:outgoing>f1</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MED_Climate" messageRef="Message_Climate" />
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="ValidateClimate" name="Validar, deduplicar y persistir datos válidos">
+      <bpmn:incoming>f1</bpmn:incoming>
+      <bpmn:outgoing>f2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Excursion" name="¿Excursión climática?">
+      <bpmn:incoming>f2</bpmn:incoming>
+      <bpmn:outgoing>f3</bpmn:outgoing>
+      <bpmn:outgoing>f4</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="ClimateOk" name="Registro normal">
+      <bpmn:incoming>f3</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Quarantine" name="Cuarentena ERP, alerta, sugerencia SCM y auditoría">
+      <bpmn:incoming>f4</bpmn:incoming>
+      <bpmn:outgoing>f5</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="ClimateAlert" name="Lote en cuarentena">
+      <bpmn:incoming>f5</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:startEvent id="Bio" name="Evento acceso bio-01">
+      <bpmn:outgoing>f6</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MED_Bio" messageRef="Message_Bio" />
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="ValidateBio" name="Validar evento biométrico y deduplicar">
+      <bpmn:incoming>f6</bpmn:incoming>
+      <bpmn:outgoing>f7</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="RecordBio" name="Registrar acceso y auditoría">
+      <bpmn:incoming>f7</bpmn:incoming>
+      <bpmn:outgoing>f8</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="BioFail" name="¿3 fallos o manipulación?">
+      <bpmn:incoming>f8</bpmn:incoming>
+      <bpmn:outgoing>f9</bpmn:outgoing>
+      <bpmn:outgoing>f10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="BioOk" name="Acceso registrado">
+      <bpmn:incoming>f9</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Lock" name="Bloquear despachos y generar alerta crítica">
+      <bpmn:incoming>f10</bpmn:incoming>
+      <bpmn:outgoing>f11</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="BioBlocked" name="Bloqueo registrado">
+      <bpmn:incoming>f11</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:startEvent id="Dispatch" name="Solicitud de despacho">
+      <bpmn:outgoing>f12</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="AskDispatch" name="Solicitar venta / despacho de lote">
+      <bpmn:incoming>f12</bpmn:incoming>
+      <bpmn:outgoing>f13</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="CheckLot" name="Verificar lote disponible, bodega no bloqueada y stock">
+      <bpmn:incoming>f13</bpmn:incoming>
+      <bpmn:outgoing>f14</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="DispatchGate" name="¿Puede despacharse?">
+      <bpmn:incoming>f14</bpmn:incoming>
+      <bpmn:outgoing>f15</bpmn:outgoing>
+      <bpmn:outgoing>f17</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Sell" name="Confirmar venta y descontar stock transaccional">
+      <bpmn:incoming>f15</bpmn:incoming>
+      <bpmn:outgoing>f16</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="DispatchOk" name="Despacho autorizado">
+      <bpmn:incoming>f16</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="Denied" name="Despacho rechazado">
+      <bpmn:incoming>f17</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:startEvent id="Release" name="Lote en cuarentena">
+      <bpmn:outgoing>f18</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="RequestRelease" name="Solicitar liberación tras verificar calidad (objetivo)">
+      <bpmn:incoming>f18</bpmn:incoming>
+      <bpmn:outgoing>f19</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Approval" name="Registrar solicitud de liberación (objetivo)">
+      <bpmn:incoming>f19</bpmn:incoming>
+      <bpmn:outgoing>f20</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Finger" name="Gerencia firma con bio-01">
+      <bpmn:incoming>f20</bpmn:incoming>
+      <bpmn:outgoing>f21</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="ValidateSign" name="Validar firma, identidad, sede y SoD">
+      <bpmn:incoming>f21</bpmn:incoming>
+      <bpmn:outgoing>f22</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="SignGate" name="¿Firma válida?">
+      <bpmn:incoming>f22</bpmn:incoming>
+      <bpmn:outgoing>f23</bpmn:outgoing>
+      <bpmn:outgoing>f25</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="ReleaseLot" name="Liberar lote y auditar decisión">
+      <bpmn:incoming>f23</bpmn:incoming>
+      <bpmn:outgoing>f24</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="Released" name="Lote disponible">
+      <bpmn:incoming>f24</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="Pending" name="Permanece en cuarentena">
+      <bpmn:incoming>f25</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="f1" sourceRef="Climate" targetRef="ValidateClimate" />
+    <bpmn:sequenceFlow id="f2" sourceRef="ValidateClimate" targetRef="Excursion" />
+    <bpmn:sequenceFlow id="f3" sourceRef="Excursion" targetRef="ClimateOk" name="No" />
+    <bpmn:sequenceFlow id="f4" sourceRef="Excursion" targetRef="Quarantine" name="Sí" />
+    <bpmn:sequenceFlow id="f5" sourceRef="Quarantine" targetRef="ClimateAlert" />
+    <bpmn:sequenceFlow id="f6" sourceRef="Bio" targetRef="ValidateBio" />
+    <bpmn:sequenceFlow id="f7" sourceRef="ValidateBio" targetRef="RecordBio" />
+    <bpmn:sequenceFlow id="f8" sourceRef="RecordBio" targetRef="BioFail" />
+    <bpmn:sequenceFlow id="f9" sourceRef="BioFail" targetRef="BioOk" name="No" />
+    <bpmn:sequenceFlow id="f10" sourceRef="BioFail" targetRef="Lock" name="Sí" />
+    <bpmn:sequenceFlow id="f11" sourceRef="Lock" targetRef="BioBlocked" />
+    <bpmn:sequenceFlow id="f12" sourceRef="Dispatch" targetRef="AskDispatch" />
+    <bpmn:sequenceFlow id="f13" sourceRef="AskDispatch" targetRef="CheckLot" />
+    <bpmn:sequenceFlow id="f14" sourceRef="CheckLot" targetRef="DispatchGate" />
+    <bpmn:sequenceFlow id="f15" sourceRef="DispatchGate" targetRef="Sell" name="Sí" />
+    <bpmn:sequenceFlow id="f16" sourceRef="Sell" targetRef="DispatchOk" />
+    <bpmn:sequenceFlow id="f17" sourceRef="DispatchGate" targetRef="Denied" name="No" />
+    <bpmn:sequenceFlow id="f18" sourceRef="Release" targetRef="RequestRelease" />
+    <bpmn:sequenceFlow id="f19" sourceRef="RequestRelease" targetRef="Approval" />
+    <bpmn:sequenceFlow id="f20" sourceRef="Approval" targetRef="Finger" />
+    <bpmn:sequenceFlow id="f21" sourceRef="Finger" targetRef="ValidateSign" />
+    <bpmn:sequenceFlow id="f22" sourceRef="ValidateSign" targetRef="SignGate" />
+    <bpmn:sequenceFlow id="f23" sourceRef="SignGate" targetRef="ReleaseLot" name="Sí" />
+    <bpmn:sequenceFlow id="f24" sourceRef="ReleaseLot" targetRef="Released" />
+    <bpmn:sequenceFlow id="f25" sourceRef="SignGate" targetRef="Pending" name="No" />
+  </bpmn:process>
+  <bpmn:collaboration id="Collab">
+    <bpmn:participant id="Participant" name="Aurea Kakao S.A. (TO-BE)" processRef="Process_P1" />
+  </bpmn:collaboration>
+  <bpmndi:BPMNDiagram id="Diagram">
+    <bpmndi:BPMNPlane id="Plane" bpmnElement="Collab">
+      <bpmndi:BPMNShape id="Participant_di" bpmnElement="Participant" isHorizontal="true">
+        <dc:Bounds x="30" y="90" width="2635" height="690" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="L0_di" bpmnElement="L0" isHorizontal="true">
+        <dc:Bounds x="58" y="90" width="2607" height="200" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="L1_di" bpmnElement="L1" isHorizontal="true">
+        <dc:Bounds x="58" y="290" width="2607" height="310" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="L2_di" bpmnElement="L2" isHorizontal="true">
+        <dc:Bounds x="58" y="600" width="2607" height="180" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Climate_di" bpmnElement="Climate">
+        <dc:Bounds x="159" y="145" width="38" height="38" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="102" y="187" width="152" height="43" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ValidateClimate_di" bpmnElement="ValidateClimate">
+        <dc:Bounds x="222" y="127" width="148" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Excursion_di" bpmnElement="Excursion" isMarkerVisible="true">
+        <dc:Bounds x="410" y="138" width="52" height="52" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="353" y="95" width="166" height="43" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ClimateOk_di" bpmnElement="ClimateOk">
+        <dc:Bounds x="525" y="145" width="38" height="38" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="468" y="187" width="152" height="43" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Quarantine_di" bpmnElement="Quarantine">
+        <dc:Bounds x="391" y="332" width="154" height="92" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ClimateAlert_di" bpmnElement="ClimateAlert">
+        <dc:Bounds x="581" y="359" width="38" height="38" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="524" y="401" width="152" height="43" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Bio_di" bpmnElement="Bio">
+        <dc:Bounds x="690" y="145" width="38" height="38" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="633" y="187" width="152" height="43" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ValidateBio_di" bpmnElement="ValidateBio">
+        <dc:Bounds x="753" y="127" width="148" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="RecordBio_di" bpmnElement="RecordBio">
+        <dc:Bounds x="753" y="339" width="148" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BioFail_di" bpmnElement="BioFail" isMarkerVisible="true">
+        <dc:Bounds x="939" y="350" width="52" height="52" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="882" y="307" width="166" height="43" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BioOk_di" bpmnElement="BioOk">
+        <dc:Bounds x="1059" y="357" width="38" height="38" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1002" y="399" width="152" height="43" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lock_di" bpmnElement="Lock">
+        <dc:Bounds x="929" y="473" width="156" height="76" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BioBlocked_di" bpmnElement="BioBlocked">
+        <dc:Bounds x="1110" y="492" width="38" height="38" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1053" y="534" width="152" height="43" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Dispatch_di" bpmnElement="Dispatch">
+        <dc:Bounds x="1229" y="653" width="38" height="38" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1172" y="695" width="152" height="43" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AskDispatch_di" bpmnElement="AskDispatch">
+        <dc:Bounds x="1292" y="635" width="148" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CheckLot_di" bpmnElement="CheckLot">
+        <dc:Bounds x="1292" y="328" width="156" height="96" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DispatchGate_di" bpmnElement="DispatchGate" isMarkerVisible="true">
+        <dc:Bounds x="1484" y="350" width="52" height="52" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1427" y="307" width="166" height="43" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sell_di" bpmnElement="Sell">
+        <dc:Bounds x="1574" y="332" width="158" height="88" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DispatchOk_di" bpmnElement="DispatchOk">
+        <dc:Bounds x="1771" y="357" width="38" height="38" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1714" y="399" width="152" height="43" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Denied_di" bpmnElement="Denied">
+        <dc:Bounds x="1491" y="495" width="38" height="38" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1434" y="537" width="152" height="43" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Release_di" bpmnElement="Release">
+        <dc:Bounds x="1880" y="653" width="38" height="38" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1823" y="695" width="152" height="43" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="RequestRelease_di" bpmnElement="RequestRelease">
+        <dc:Bounds x="1944" y="626" width="157" height="92" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Approval_di" bpmnElement="Approval">
+        <dc:Bounds x="1944" y="332" width="157" height="88" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Finger_di" bpmnElement="Finger">
+        <dc:Bounds x="2134" y="635" width="150" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ValidateSign_di" bpmnElement="ValidateSign">
+        <dc:Bounds x="2134" y="339" width="154" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SignGate_di" bpmnElement="SignGate" isMarkerVisible="true">
+        <dc:Bounds x="2323" y="350" width="52" height="52" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2266" y="307" width="166" height="43" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ReleaseLot_di" bpmnElement="ReleaseLot">
+        <dc:Bounds x="2410" y="339" width="146" height="74" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Released_di" bpmnElement="Released">
+        <dc:Bounds x="2595" y="357" width="38" height="38" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2538" y="399" width="152" height="43" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pending_di" bpmnElement="Pending">
+        <dc:Bounds x="2330" y="495" width="38" height="38" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2273" y="537" width="152" height="43" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="f1_di" bpmnElement="f1">
+        <di:waypoint x="197" y="164" />
+        <di:waypoint x="222" y="164" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f2_di" bpmnElement="f2">
+        <di:waypoint x="370" y="164" />
+        <di:waypoint x="410" y="164" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f3_di" bpmnElement="f3">
+        <di:waypoint x="462" y="164" />
+        <di:waypoint x="525" y="164" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="464" y="140" width="58" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f4_di" bpmnElement="f4">
+        <di:waypoint x="436" y="190" />
+        <di:waypoint x="436" y="332" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="426" y="255" width="58" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f5_di" bpmnElement="f5">
+        <di:waypoint x="545" y="378" />
+        <di:waypoint x="581" y="378" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f6_di" bpmnElement="f6">
+        <di:waypoint x="728" y="164" />
+        <di:waypoint x="753" y="164" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f7_di" bpmnElement="f7">
+        <di:waypoint x="827" y="201" />
+        <di:waypoint x="827" y="339" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f8_di" bpmnElement="f8">
+        <di:waypoint x="901" y="376" />
+        <di:waypoint x="939" y="376" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f9_di" bpmnElement="f9">
+        <di:waypoint x="991" y="376" />
+        <di:waypoint x="1059" y="376" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="995" y="352" width="58" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f10_di" bpmnElement="f10">
+        <di:waypoint x="965" y="402" />
+        <di:waypoint x="965" y="473" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="959" y="440" width="58" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f11_di" bpmnElement="f11">
+        <di:waypoint x="1085" y="511" />
+        <di:waypoint x="1110" y="511" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f12_di" bpmnElement="f12">
+        <di:waypoint x="1267" y="672" />
+        <di:waypoint x="1292" y="672" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f13_di" bpmnElement="f13">
+        <di:waypoint x="1366" y="635" />
+        <di:waypoint x="1366" y="424" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f14_di" bpmnElement="f14">
+        <di:waypoint x="1448" y="376" />
+        <di:waypoint x="1484" y="376" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f15_di" bpmnElement="f15">
+        <di:waypoint x="1536" y="376" />
+        <di:waypoint x="1574" y="376" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1526" y="352" width="58" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f16_di" bpmnElement="f16">
+        <di:waypoint x="1732" y="376" />
+        <di:waypoint x="1771" y="376" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f17_di" bpmnElement="f17">
+        <di:waypoint x="1510" y="402" />
+        <di:waypoint x="1510" y="495" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1501" y="445" width="58" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f18_di" bpmnElement="f18">
+        <di:waypoint x="1918" y="672" />
+        <di:waypoint x="1944" y="672" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f19_di" bpmnElement="f19">
+        <di:waypoint x="2022" y="626" />
+        <di:waypoint x="2022" y="420" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f20_di" bpmnElement="f20">
+        <di:waypoint x="2101" y="376" />
+        <di:waypoint x="2117" y="376" />
+        <di:waypoint x="2117" y="672" />
+        <di:waypoint x="2134" y="672" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f21_di" bpmnElement="f21">
+        <di:waypoint x="2209" y="635" />
+        <di:waypoint x="2209" y="413" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f22_di" bpmnElement="f22">
+        <di:waypoint x="2288" y="376" />
+        <di:waypoint x="2323" y="376" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f23_di" bpmnElement="f23">
+        <di:waypoint x="2375" y="376" />
+        <di:waypoint x="2410" y="376" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2364" y="352" width="58" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f24_di" bpmnElement="f24">
+        <di:waypoint x="2556" y="376" />
+        <di:waypoint x="2595" y="376" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f25_di" bpmnElement="f25">
+        <di:waypoint x="2349" y="402" />
+        <di:waypoint x="2349" y="495" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2340" y="445" width="58" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
