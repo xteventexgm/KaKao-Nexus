@@ -10,8 +10,8 @@
 | 3 | Backend/API desplegado y documentado | Dev 1, Auto 2 | Parcial | OpenAPI en contracts existe; Swagger, health y despliegue comprobados |
 | 4 | Broker y dispositivos | Auto 1 | Pendiente | EMQX MQTT 5, sensores reales/simulados y lector físico con evidencia |
 | 5 | Modelo y diccionario de datos | Docs/QA, Dev 1, Auto 1/2 | Borrador | DER, tablas y tipos de tres esquemas; índices; EXPLAIN ANALYZE trazable |
-| 6 | C4 contexto/contenedores/componentes | Docs/QA | Borrador | C4 niveles 1–3 en Markdown; exportaciones y revisión de servicios pendientes |
-| 7 | Despliegue | Docs/QA, Auto 2 | Borrador | Diseño LAN/VPN y objetivo HTTPS; nodos/puertos/red/configuración final por confirmar |
+| 6 | C4 contexto/contenedores/componentes | Docs/QA | Borrador | C4 niveles 1–3 en Markdown y PNG; revisión de servicios e integración pendientes |
+| 7 | Despliegue | Docs/QA, Auto 2 | Borrador | Diagrama Markdown y PNG LAN/VPN y objetivo HTTPS; nodos/puertos/red/configuración final por confirmar |
 | 8 | BPMN AS-IS/TO-BE | Docs/QA | Borrador | 4 archivos BPMN y PNG; matriz causal preparada; revisión en modelador y con equipos pendiente |
 | 9 | BI y KPI | Auto 2, Docs/QA | Parcial | ≥8 KPI, ≥1 IoT; objetivo 10/2; 3 drill-downs; modelo predictivo evaluado |
 | 10 | Informe técnico IoT | Auto 1, Docs/QA | Borrador | Dispositivos, tópicos, QoS, ACL/TLS, reglas y telemetría real |
@@ -41,7 +41,13 @@ Por cada ejecución: ID, requisito, ambiente, commit, hora, datos demo, resultad
 
 - Informes preliminares de IoT, arquitectura/seguridad/OTel, gobernanza IA (6 riesgos), pruebas e incidentes; manuales de instalación y ejecutivo; guion de defensa de 20 minutos.
 - Catálogo de 10 KPI contrastado con fórmulas de Core y DOC-03; seis hallazgos/preguntas estáticas, pendientes de reproducción y resolución. No son seis incidentes confirmados.
-- Modelo conceptual IoT/analytics añadido, pendiente DDL real. C4 PNG y diagrama de despliegue PNG todavía por exportar.
+- Modelo conceptual IoT/analytics añadido, pendiente DDL real. C4 PNG y diagrama de despliegue PNG se exportaron en el bloque siguiente.
 - 3 escenarios Playwright preparados (acciones MQTT y firma física coordinadas manualmente); sintaxis revisada, no instalados ni ejecutados. El bloqueo IA conversacional, alertas/SCM y evidencia de auditoría requieren validación adicional.
 - Manuales requieren capturas actuales, revisión de comandos en ambiente integrado y configuración definitiva HTTPS.
 - No marcar ninguno de los 15 entregables como evaluado hasta tener evidencia verificable y aprobación de revisión.
+
+## Avance del tercer bloque (29/12/2026)
+
+- Cuatro exportaciones PNG de arquitectura/despliegue, revisadas visualmente, y generador local reproducible. Ver [arquitectura](../architecture/README.md).
+- Revisión estructural automatizada: cuatro BPMN, ocho PNG, seis ADR y enlaces locales revisados; resultado OK. No equivale a la aprobación del modelador ni a pruebas funcionales.
+- Preflight local ejecutado sin consultar sistema: Git/Node/npm/Python disponibles, Playwright no instalado y k6/Docker no detectados. Registro npm inaccesible desde esta sesión (DNS); instrucción de instalación en PowerShell normal. Ver [acta](acta-revision-documental.md).
