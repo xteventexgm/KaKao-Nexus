@@ -14,6 +14,9 @@ function Add-Check($name, $status, $detail) {
 foreach ($tool in @('git','node','npm','python','k6','docker','winget')) {
   $cmd = Get-Command $tool -ErrorAction SilentlyContinue
   if ($cmd) { Add-Check $tool 'DETECTADO' 'Disponible en PATH o alias' }
+  elseif ($tool -eq 'k6' -and (Test-Path (Join-Path $env:ProgramFiles 'k6/k6.exe'))) {
+    Add-Check $tool 'INSTALADO' 'Ejecutable instalado; abrir terminal nueva para refrescar PATH'
+  }
   else { Add-Check $tool 'NO_DETECTADO' 'No localizado en esta sesion' }
 }
 if (Get-Command node -ErrorAction SilentlyContinue) {

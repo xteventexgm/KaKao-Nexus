@@ -56,3 +56,6 @@ Por cada ejecución: ID, requisito, ambiente, commit, hora, datos demo, resultad
 
 - Playwright 1.66.1 y Chromium 161.0.8219.4 instalados, lockfile y descubrimiento de tres flujos confirmados. Smoke de navegador con HTML local: OK. No se ejecutó ningún flujo del SIG; estado funcional continúa pendiente de integración.
 - k6 aún no detectado; instalar herramienta y verificar versión sin ejecutar carga.
+
+
+- Adenda: k6 2.4.0 instalado y versión comprobada por ruta absoluta; inspección local de configuración QA-04 exitosa. No hay carga ejecutada ni evidencia de 5/25 ventas.

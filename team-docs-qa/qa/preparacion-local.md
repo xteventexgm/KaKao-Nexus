@@ -47,3 +47,8 @@ No instalar ni ejecutar suites contra producción. Consultar [plan QA](plan-prue
 ## Actualización posterior — Playwright listo localmente
 
 Instalación desde PowerShell normal completada y corroborada en el repositorio: Playwright 1.66.1, Chromium 161.0.8219.4, tres casos descubiertos y apertura local del navegador verificada. package-lock.json conservado para npm ci. No actualizar npm solo por el aviso de versión; mantener la instalación funcional para el proyecto. Siguiente herramienta: k6, siguiendo la documentación de Grafana (https://grafana.com/docs/k6/latest/set-up/install-k6/). En PowerShell normal ejecutar winget install k6 --source winget y luego k6 version. Si WinGet ofrece varios candidatos, seleccionar el paquete oficial de Grafana o detenerse y verificar. No ejecutar k6 run hasta contar con permiso, fixture y URL de pruebas.
+
+
+## Actualización posterior — k6 instalado
+
+WinGet instaló GrafanaLabs.k6 2.4.0 y verificó el hash del instalador. El ejecutable C:\Program Files\k6\k6.exe y la entrada PATH de máquina fueron comprobados. Si una terminal abierta antes de instalar no reconoce k6, cerrar/abrir PowerShell o ejecutar & "C:\Program Files\k6\k6.exe" version. No se necesita reinstalar ni alterar el PATH persistente. La inspección offline del escenario QA-04 fue exitosa; todavía no se ejecutan pruebas sobre el ambiente SIG.

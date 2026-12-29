@@ -19,3 +19,8 @@ k6 run concurrencia-inventario.js
 
 ## Criterios
 30 VU, una venta de 1 unidad por VU, 30 intentos, 5 HTTP 201, 25 HTTP 409, cero respuestas inesperadas y stock final 0; reportar p95 de la métrica específica sale_latency_ms (la métrica HTTP global también contiene preflight y consulta final). Confirmar al final que se generaron 5 ventas y movimientos de salida en kardex y que los conflictos son por stock insuficiente, no por otra razón. Adjuntar resumen k6 y consulta de inventario/kardex con fecha, commit, ambiente y run ID, sin secretos. La meta de latencia debe acordarse antes de fijar umbral de desempeño.
+
+
+## Verificación local del entorno (29/12/2026)
+
+Instalación oficial vía WinGet, GrafanaLabs.k6 2.4.0. Se verificó el ejecutable instalado en Program Files y se ejecutó k6 inspect (solo inicialización/validación de configuración, con identificadores ficticios y URL loopback no operativa). Resultado: 30 VU × 1 iteración, umbrales 30 intentos/5 HTTP 201/25 HTTP 409/0 inesperadas/stock final cero y p95 en resumen. No se ejecutó k6 run ni se enviaron transacciones. Si la terminal anterior a la instalación no reconoce k6, abrir PowerShell nuevo o usar el ejecutable instalado por ruta absoluta.

@@ -38,3 +38,8 @@ Antes de actualizar documentación desde un nuevo main, revisar diff de API, mig
 ## Adenda de verificación local (29/12/2026)
 
 El integrante instaló Playwright desde su PowerShell normal y reportó descarga de Chromium y listado de 3 tests. QA comprobó lockfile (Playwright 1.66.1), reejecutó el listado y lanzó Chromium 161.0.8219.4 apuntando exclusivamente en la sesión de prueba a la caché de navegador ya instalada por el usuario. Una página HTML local respondió correctamente: smoke local OK. No se accedió a KAKAO NEXUS ni se ejecutaron los tres flujos E2E.
+
+
+## Adenda de k6 (29/12/2026)
+
+Ejecutable local Grafana k6 v2.4.0 verificado; PATH de máquina incluye el directorio de instalación. Inspección offline del script QA-04 con valores ficticios: 30 VU × 1 iteración, 90 s de duración máxima, umbrales exactos 30/5/25/0 y stock final cero. La configuración incluye p95; aún no se dispone de latencia medida. No se ejecutó carga ni se contactó al SIG.
