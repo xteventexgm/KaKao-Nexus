@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Aurea Kakao isotipo">
+  <defs>
+    <linearGradient id="aureaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E2B55A"/>
+      <stop offset="55%" stop-color="#C99438"/>
+      <stop offset="100%" stop-color="#8F631B"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="#1B1410" stroke="#3A2B22" stroke-width="1.5"/>
+  <!-- Mazorca geométrica fusionada con surcos biométricos -->
+  <path d="M32 11 C42 15 48 24 48 33 C48 43 41 51 32 54 C23 51 16 43 16 33 C16 24 22 15 32 11 Z" fill="none" stroke="url(#aureaGrad)" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M32 16 C38 19 42 26 42 33 C42 40 38 46 32 49" fill="none" stroke="url(#aureaGrad)" stroke-width="1.6" stroke-linecap="round" opacity="0.9"/>
+  <path d="M32 16 C26 19 22 26 22 33 C22 40 26 46 32 49" fill="none" stroke="url(#aureaGrad)" stroke-width="1.6" stroke-linecap="round" opacity="0.9"/>
+  <path d="M32 22 C35.5 24.5 37.5 28.5 37.5 33 C37.5 37.5 35.5 41.5 32 43.5" fill="none" stroke="#E2B55A" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M32 22 C28.5 24.5 26.5 28.5 26.5 33 C26.5 37.5 28.5 41.5 32 43.5" fill="none" stroke="#E2B55A" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M32 27 L32 39" stroke="#F4EDE2" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="32" cy="33" r="2.6" fill="#3CD099"/>
+  <circle cx="24" cy="24" r="1.4" fill="#C99438"/>
+  <circle cx="40" cy="42" r="1.4" fill="#C99438"/>
+</svg>

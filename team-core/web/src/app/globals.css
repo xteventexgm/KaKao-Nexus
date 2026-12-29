@@ -1,0 +1,189 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --surface-vault: #120d0a;
+  --surface-panel: #1b1410;
+  --surface-elevated: #241b15;
+  --surface-inset: #0e0a07;
+  --border-hairline: #2e221b;
+  --border-strong: #46352b;
+  --ink-parchment: #f4ede2;
+  --ink-ash: #a69584;
+  --ink-muted: #807062;
+  --accent-aurea: #c99438;
+  --accent-aurea-hover: #dca84d;
+  --accent-aurea-soft: rgba(201, 148, 56, 0.14);
+  --status-optimal: #3cd099;
+  --status-optimal-soft: rgba(60, 208, 153, 0.13);
+  --status-warning: #e89e36;
+  --status-warning-soft: rgba(232, 158, 54, 0.14);
+  --status-critical: #e35a5a;
+  --status-critical-soft: rgba(227, 90, 90, 0.14);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --surface-vault: #f6f1e9;
+  --surface-panel: #ffffff;
+  --surface-elevated: #efe7da;
+  --surface-inset: #fbf8f3;
+  --border-hairline: #e2d6c5;
+  --border-strong: #c8b7a0;
+  --ink-parchment: #1f1611;
+  --ink-ash: #6b5b4e;
+  --ink-muted: #8a796b;
+  --accent-aurea: #a87620;
+  --accent-aurea-hover: #8f631b;
+  --accent-aurea-soft: rgba(168, 118, 32, 0.11);
+  --status-optimal: #1e7f5c;
+  --status-optimal-soft: rgba(30, 127, 92, 0.11);
+  --status-warning: #b56d0b;
+  --status-warning-soft: rgba(181, 109, 11, 0.11);
+  --status-critical: #b42a2a;
+  --status-critical-soft: rgba(180, 42, 42, 0.11);
+}
+
+@theme inline {
+  --font-sans: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+html,
+body {
+  background-color: var(--surface-vault);
+  color: var(--ink-parchment);
+  font-family: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+* {
+  border-color: var(--border-hairline);
+}
+
+.font-display {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-optical-sizing: auto;
+}
+
+.font-telemetry {
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Scrollbar sutil integrado a la paleta cacao */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--surface-inset);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-aurea);
+}
+
+/* Pulso controlado para bóveda en cuarentena / alerta crítica */
+@keyframes vault-critical-pulse {
+  0%,
+  100% {
+    opacity: 0.92;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.animate-vault-pulse {
+  animation: vault-critical-pulse 1.8s ease-in-out infinite;
+}
+
+/* Foco visible accesible en toda la app */
+:focus-visible {
+  outline: 2px solid var(--accent-aurea);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Impresión optimizada a 1 página A4 para Certificado QR Finca-a-Barra */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+
+  :root,
+  [data-theme="dark"],
+  [data-theme="light"] {
+    color-scheme: light !important;
+    --surface-vault: #ffffff !important;
+    --surface-panel: #ffffff !important;
+    --surface-elevated: #f6f1e9 !important;
+    --surface-inset: #faf7f2 !important;
+    --border-hairline: #d8cbb8 !important;
+    --border-strong: #b8a387 !important;
+    --ink-parchment: #1f1611 !important;
+    --ink-ash: #4f4137 !important;
+    --ink-muted: #6b5b4e !important;
+    --accent-aurea: #9e6c18 !important;
+    --accent-aurea-hover: #8a5e14 !important;
+    --accent-aurea-soft: #f9f1e1 !important;
+    --status-optimal: #176a4c !important;
+    --status-optimal-soft: #eaf6f0 !important;
+    --status-warning: #a35d05 !important;
+    --status-warning-soft: #fdf4e4 !important;
+    --status-critical: #a82424 !important;
+    --status-critical-soft: #fcecec !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #1f1611 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-hide {
+    display: none !important;
+  }
+
+  .print-reset-main {
+    padding: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+  }
+
+  .print-sheet {
+    border: 1.5px solid #b8a387 !important;
+    background: #ffffff !important;
+    color: #1f1611 !important;
+    box-shadow: none !important;
+    break-inside: auto;
+    padding: 18px 22px !important;
+  }
+}
