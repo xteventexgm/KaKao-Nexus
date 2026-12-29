@@ -1,0 +1,21 @@
+# QA-04 — Concurrencia de inventario k6
+
+Estado: script preparado contra DTO/controlador Core de main d2111b42; sintaxis revisable, ejecución pendiente de ambiente autorizado. No sustituye las pruebas de integración de 20 solicitudes que reportó Core.
+
+## Precondiciones
+El responsable del ambiente debe reservar un lote **disponible con exactamente 5 unidades** en una bodega desbloqueada, cliente demo válido de la sede, token vendedor/gerente demo y ausencia de ventas paralelas. No ejecutar sobre un lote real ni reutilizar el fixture sin restaurarlo.
+
+Instalar k6 en el PC QA y configurar variables de proceso (no guardar credenciales en archivos versionados):
+- QA_TEST_CONFIRM=FIXTURE_DEMO_AUTORIZADO
+- QA_API_BASE: URL del ambiente demo incluyendo /api/v1
+- QA_TOKEN: token vendedor/gerente demo
+- QA_SITE_ID, QA_WAREHOUSE_ID, QA_BATCH_QR, QA_CUSTOMER_ID: identificadores confirmados del fixture
+- QA_RUN_ID: identificador único por ejecución; no repetirlo
+
+```powershell
+# Desde team-docs-qa/qa/load-k6; solo cuando el ambiente esté autorizado
+k6 run concurrencia-inventario.js
+```
+
+## Criterios
+30 VU, una venta de 1 unidad por VU, 30 intentos, 5 HTTP 201, 25 HTTP 409, cero respuestas inesperadas y stock final 0; reportar p95 de la métrica específica sale_latency_ms (la métrica HTTP global también contiene preflight y consulta final). Confirmar al final que se generaron 5 ventas y movimientos de salida en kardex y que los conflictos son por stock insuficiente, no por otra razón. Adjuntar resumen k6 y consulta de inventario/kardex con fecha, commit, ambiente y run ID, sin secretos. La meta de latencia debe acordarse antes de fijar umbral de desempeño.
