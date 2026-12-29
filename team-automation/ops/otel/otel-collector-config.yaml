@@ -1,0 +1,73 @@
+# ==============================================================================
+# OpenTelemetry Collector — KAKAO NEXUS
+# Recibe OTLP desde backend (NestJS), iot-ingestion-svc y ai-assistant-svc:
+#   - gRPC: :4317
+#   - HTTP: :4318 (OTEL_EXPORTER_OTLP_ENDPOINT -> /v1/traces, /v1/metrics, /v1/logs)
+# Enruta:
+#   - Traces  -> Tempo (OTLP gRPC :4317)
+#   - Metrics -> Prometheus scrape endpoint (:8889)
+#   - Logs    -> Loki (OTLP HTTP :3100/otlp)
+# ==============================================================================
+
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+        cors:
+          allowed_origins:
+            - "http://localhost:*"
+            - "http://127.0.0.1:*"
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 256
+    spike_limit_mib: 64
+  batch:
+    timeout: 2s
+    send_batch_size: 512
+
+exporters:
+  otlp/tempo:
+    endpoint: tempo:4317
+    tls:
+      insecure: true
+
+  prometheus:
+    endpoint: 0.0.0.0:8889
+    namespace: kakao_nexus
+    resource_to_telemetry_conversion:
+      enabled: true
+
+  otlphttp/loki:
+    endpoint: http://loki:3100/otlp
+    tls:
+      insecure: true
+
+service:
+  extensions: [health_check]
+  telemetry:
+    logs:
+      level: info
+    metrics:
+      address: "0.0.0.0:8888"
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [otlp/tempo]
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [prometheus]
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [otlphttp/loki]

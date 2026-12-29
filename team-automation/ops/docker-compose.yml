@@ -1,0 +1,227 @@
+# ==============================================================================
+# KAKAO NEXUS — Equipo 2 / Auto 2 (Ops): Stack Base Modular (Dev / Local)
+#
+# Perfiles disponibles:
+#   - Base (siempre activo): PostgreSQL 18 + TimescaleDB, Redis 7, RabbitMQ
+#   - observability:         OTel Collector, Tempo, Loki, Prometheus, Grafana
+#   - bi:                    Metabase OSS (puerto 3001)
+#
+# Uso rapido desde la raiz del monorepo:
+#   docker compose -f team-automation/ops/docker-compose.yml up -d
+#   docker compose -f team-automation/ops/docker-compose.yml --profile observability up -d
+#   docker compose -f team-automation/ops/docker-compose.yml --profile observability --profile bi up -d
+#
+# Nota: Este compose vive en team-automation/ops/ para no interferir con
+# otros sub-equipos. El docker-compose.yml raiz se ensamblara al integrar
+# Equipo 1 (backend/web) + Auto 1 (emqx/iot-ingestion-svc).
+# ==============================================================================
+
+name: kakao-nexus-ops
+
+services:
+  # ----------------------------------------------------------------------------
+  # Infraestructura Base (alineada 100% con team-core/backend)
+  # ----------------------------------------------------------------------------
+  postgres-timescale:
+    image: timescale/timescaledb:latest-pg18
+    container_name: kakao-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-kakao_nexus}
+      POSTGRES_USER: ${POSTGRES_USER:-kakao_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dev_only_local_pass}
+      TZ: ${TZ:-America/Guayaquil}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - kakao_pgdata:/var/lib/postgresql
+      - ./postgres/init-schemas.sql:/docker-entrypoint-initdb.d/01-init-schemas.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-kakao_app} -d ${POSTGRES_DB:-kakao_nexus}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - kakao-nexus-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: kakao-redis
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:-dev_only_redis_pass}"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - kakao_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-dev_only_redis_pass}", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - kakao-nexus-net
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: kakao-rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-kakao_mq}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-dev_only_mq_pass}
+    ports:
+      - "${RABBITMQ_PORT:-5672}:5672"
+      - "${RABBITMQ_MGMT_PORT:-15672}:15672"
+    volumes:
+      - kakao_mqdata:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - kakao-nexus-net
+
+  # ----------------------------------------------------------------------------
+  # Perfil: observability (OpenTelemetry Collector + Tempo + Loki + Prometheus + Grafana)
+  # ----------------------------------------------------------------------------
+  tempo:
+    image: grafana/tempo:2.6.1
+    container_name: kakao-tempo
+    profiles: ["observability"]
+    restart: unless-stopped
+    command: ["-config.file=/etc/tempo/tempo.yaml"]
+    ports:
+      - "${TEMPO_PORT:-3200}:3200"
+    volumes:
+      - ./tempo/tempo.yaml:/etc/tempo/tempo.yaml:ro
+      - kakao_tempodata:/var/tempo
+    networks:
+      - kakao-nexus-net
+
+  loki:
+    image: grafana/loki:3.3.2
+    container_name: kakao-loki
+    profiles: ["observability"]
+    restart: unless-stopped
+    command: ["-config.file=/etc/loki/loki-config.yaml"]
+    ports:
+      - "${LOKI_PORT:-3100}:3100"
+    volumes:
+      - ./loki/loki-config.yaml:/etc/loki/loki-config.yaml:ro
+      - kakao_lokidata:/loki
+    networks:
+      - kakao-nexus-net
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.114.0
+    container_name: kakao-otel-collector
+    profiles: ["observability"]
+    restart: unless-stopped
+    command: ["--config=/etc/otelcol-contrib/config.yaml"]
+    ports:
+      - "${OTEL_GRPC_PORT:-4317}:4317"
+      - "${OTEL_HTTP_PORT:-4318}:4318"
+      - "${OTEL_METRICS_PORT:-8889}:8889"
+      - "${OTEL_HEALTH_PORT:-13133}:13133"
+    volumes:
+      - ./otel/otel-collector-config.yaml:/etc/otelcol-contrib/config.yaml:ro
+    depends_on:
+      - tempo
+      - loki
+    networks:
+      - kakao-nexus-net
+
+  prometheus:
+    image: prom/prometheus:v3.0.1
+    container_name: kakao-prometheus
+    profiles: ["observability"]
+    restart: unless-stopped
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=15d"
+      - "--web.enable-lifecycle"
+    ports:
+      - "${PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - kakao_promdata:/prometheus
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:9090/-/ready >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    depends_on:
+      - otel-collector
+    networks:
+      - kakao-nexus-net
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    container_name: kakao-grafana
+    profiles: ["observability"]
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-dev_only_grafana_pass}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      TZ: ${TZ:-America/Guayaquil}
+    ports:
+      - "${GRAFANA_PORT:-3002}:3000"
+    volumes:
+      - kakao_grafanadata:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    depends_on:
+      - prometheus
+      - loki
+      - tempo
+    networks:
+      - kakao-nexus-net
+
+  # ----------------------------------------------------------------------------
+  # Perfil: bi (Metabase OSS conectado al esquema analytics.*)
+  # ----------------------------------------------------------------------------
+  metabase:
+    image: metabase/metabase:latest
+    container_name: kakao-metabase
+    profiles: ["bi"]
+    restart: unless-stopped
+    environment:
+      MB_DB_FILE: /metabase-data/metabase.db
+      JAVA_TIMEZONE: ${METABASE_JAVA_TIMEZONE:-America/Guayaquil}
+    ports:
+      - "${METABASE_PORT:-3001}:3000"
+    volumes:
+      - kakao_metabasedata:/metabase-data
+    depends_on:
+      postgres-timescale:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:3000/api/health >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 45s
+    networks:
+      - kakao-nexus-net
+
+networks:
+  kakao-nexus-net:
+    name: kakao-nexus-net
+    driver: bridge
+
+volumes:
+  kakao_pgdata:
+  kakao_redisdata:
+  kakao_mqdata:
+  kakao_tempodata:
+  kakao_lokidata:
+  kakao_promdata:
+  kakao_grafanadata:
+  kakao_metabasedata:
