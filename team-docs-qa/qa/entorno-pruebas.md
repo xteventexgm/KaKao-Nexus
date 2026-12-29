@@ -36,4 +36,4 @@ Si hay HTTPS, usar la URL proporcionada y validar certificado; no desactivar ver
 | IA | asistente operativo, logs/fuentes, usuario de sede restringida |
 | Restore | base temporal, backup de prueba y responsable Auto 2 |
 
-Resultado de preflight local: Git, Python y Node 24 disponibles; Playwright pendiente de instalar, k6 y Docker no detectados en PATH. La conectividad al sistema continúa PENDIENTE. Ver [preparación local](preparacion-local.md). Las pruebas de ejecución no se han iniciado.
+Resultado de preflight local: Git, Python y Node 24 disponibles; Playwright y Chromium instalados; listado de 3 escenarios y smoke local OK. k6 y Docker no detectados en PATH. La conectividad al sistema continúa PENDIENTE. Ver [preparación local](preparacion-local.md). Las pruebas de ejecución no se han iniciado.

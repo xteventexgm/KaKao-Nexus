@@ -33,3 +33,8 @@ Comandos reproducibles desde raíz: python team-docs-qa/qa/validar-documentacion
 | Entrega | Todos + QA | Guía visual con capturas reales, incidentes cerrados o declarados, defensa ensayada y checklist completo |
 
 Antes de actualizar documentación desde un nuevo main, revisar diff de API, migraciones, UI, contratos y Compose. No modificar carpetas ajenas. El líder revisa y decide el merge. Cualquier bloqueo se registra con responsable y evidencia; no inventar pruebas o porcentajes de cumplimiento.
+
+
+## Adenda de verificación local (29/12/2026)
+
+El integrante instaló Playwright desde su PowerShell normal y reportó descarga de Chromium y listado de 3 tests. QA comprobó lockfile (Playwright 1.66.1), reejecutó el listado y lanzó Chromium 161.0.8219.4 apuntando exclusivamente en la sesión de prueba a la caché de navegador ya instalada por el usuario. Una página HTML local respondió correctamente: smoke local OK. No se accedió a KAKAO NEXUS ni se ejecutaron los tres flujos E2E.

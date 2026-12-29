@@ -51,3 +51,8 @@ Por cada ejecución: ID, requisito, ambiente, commit, hora, datos demo, resultad
 - Cuatro exportaciones PNG de arquitectura/despliegue, revisadas visualmente, y generador local reproducible. Ver [arquitectura](../architecture/README.md).
 - Revisión estructural automatizada: cuatro BPMN, ocho PNG, seis ADR y enlaces locales revisados; resultado OK. No equivale a la aprobación del modelador ni a pruebas funcionales.
 - Preflight local ejecutado sin consultar sistema: Git/Node/npm/Python disponibles, Playwright no instalado y k6/Docker no detectados. Registro npm inaccesible desde esta sesión (DNS); instrucción de instalación en PowerShell normal. Ver [acta](acta-revision-documental.md).
+
+## Actualización de herramientas QA (29/12/2026)
+
+- Playwright 1.66.1 y Chromium 161.0.8219.4 instalados, lockfile y descubrimiento de tres flujos confirmados. Smoke de navegador con HTML local: OK. No se ejecutó ningún flujo del SIG; estado funcional continúa pendiente de integración.
+- k6 aún no detectado; instalar herramienta y verificar versión sin ejecutar carga.

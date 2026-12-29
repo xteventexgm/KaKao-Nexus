@@ -42,3 +42,8 @@ No escribir literalmente los marcadores. Confirmar primero que el ambiente y los
 6. Registrar evidencia y retest, actualizar matriz de 15 entregables; no marcar PASS sin evidencia.
 
 No instalar ni ejecutar suites contra producción. Consultar [plan QA](plan-pruebas.md), [precondiciones](entorno-pruebas.md) y [registro de evidencias](evidence/README.md).
+
+
+## Actualización posterior — Playwright listo localmente
+
+Instalación desde PowerShell normal completada y corroborada en el repositorio: Playwright 1.66.1, Chromium 161.0.8219.4, tres casos descubiertos y apertura local del navegador verificada. package-lock.json conservado para npm ci. No actualizar npm solo por el aviso de versión; mantener la instalación funcional para el proyecto. Siguiente herramienta: k6, siguiendo la documentación de Grafana (https://grafana.com/docs/k6/latest/set-up/install-k6/). En PowerShell normal ejecutar winget install k6 --source winget y luego k6 version. Si WinGet ofrece varios candidatos, seleccionar el paquete oficial de Grafana o detenerse y verificar. No ejecutar k6 run hasta contar con permiso, fixture y URL de pruebas.

@@ -29,3 +29,10 @@ npm test -- --grep QA-03
 QA-01 emite venta en UI y revisa 201, saldo y movimiento. QA-02 espera acción de Auto 1 (publicar excursión real MQTT) y comprueba estado UI/API, intento de venta 409 y stock igual. QA-03 espera firma física de Auto 1, verifica caso específico pendiente→aprobada, método y decider, UI. No simula huella ni emite evento interno artificial. Completar alerta/sugerencia SCM, evento MQTT y audit log mediante evidencia coordinada (no quedan automatizados en esta primera suite); inspeccionar trace_id, hora y origen físico. Las pruebas son de integración híbrida: disparadores externos manuales, aserciones automatizadas.
 
 No ejecutar en paralelo; no repetir automáticamente mutaciones. Cada ejecución usa fixtures nuevos o restaurados por dueño. El reporte JSON local puede contener información sensible en fallos; revisar/redactar antes de subir a evidence. Trazas, capturas y videos automáticos deshabilitados para evitar credenciales; capturar únicamente pantallas autorizadas tras login. Verificar selectores y contratos contra versión de integración; no adjudicar PASS a prueba no ejecutada.
+
+
+## Instalación local verificada — 29/12/2026
+
+Kevin instaló las dependencias y Chromium; npm reportó 3 paquetes añadidos y 0 vulnerabilidades en esa instalación. QA verificó package-lock y reejecutó el listado de 3 casos. Versión fijada por lockfile: Playwright 1.66.1. Chromium 161.0.8219.4 abrió correctamente y verificó un elemento H1 local (sin acceso al sistema). En terminal normal una comprobación rápida se puede repetir con npm run smoke. Para reinstalación reproducible usar npm ci y npx playwright install chromium. No confundir el smoke local ni el listado con PASS de los casos QA-01 a QA-03.
+
+La sesión restringida tiene una caché de navegador distinta; si falla por ruta, ejecutar smoke en PowerShell normal donde ya se instaló Chromium, sin cambiar ruta global ni reinstalar innecesariamente.
