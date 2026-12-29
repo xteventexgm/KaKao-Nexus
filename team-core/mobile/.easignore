@@ -1,0 +1,19 @@
+# Dependencies & caches
+node_modules/
+.expo/
+coverage/
+
+# Local native folders (let EAS run clean CNG prebuild)
+android/
+ios/
+
+# Build outputs
+dist/
+web-build/
+
+# Secrets & signing
+*.jks
+*.keystore
+.env
+.env.*
+!.env.example
