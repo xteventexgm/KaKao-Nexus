@@ -1,0 +1,23 @@
+# Plan inicial de QA
+
+**Corte:** 29/12/2026. Estados iniciales: no ejecutado, excepto resultados previos explícitamente reportados por terceros.
+
+| ID | Tipo / alcance | Preparación y criterio de aprobación | Evidencia |
+|---|---|---|---|
+| QA-01 | E2E venta web | Stock demo; venta válida en UI; verificar stock/kardex y venta | Captura, respuesta, consulta posterior |
+| QA-02 | E2E excursión IoT | Sensor demo; evento MQTT fuera de umbral; alerta y lote CUARENTENA_CALIDAD; despacho/venta bloqueado; sugerencia SCM | Payload sin secretos, logs, UI, estado API |
+| QA-03 | E2E OC crítica | OC >2000; usuario creador distinto del aprobador; firma bio-01 con equipo IoT, OC aprobada y audit log | Registro físico autorizado y estados |
+| QA-04 | k6 concurrencia | Fixture aislado de 5 unidades; exactamente 30 intentos simultáneos de 1 unidad con claves idempotentes distintas; 5×201, 25×409, stock=0; p95 reportado | Resumen k6 + API/DB posterior |
+| QA-05 | Negativa sede | Gerente Quito intenta recurso de Machala; 403 y auditoría | HTTP y trace_id |
+| QA-06 | Negativa auditor | POST autorizado solo a rol de escritura; auditor recibe 403 | HTTP y auditoría |
+| QA-07 | Negativa SoD | Creador intenta aprobar propia OC; 403 y estado sin cambiar | HTTP y aprobación |
+| QA-08 | Negativa IA | Intento explícito de consulta de sede ajena desde rol restringido; sin fuga de datos, bloqueo verificable | Respuesta y logs sin secretos |
+| QA-09 | MQTT | Pub/sub, QoS 0/1/2, ACL ajena denegada, LWT y reconexión/buffer | Logs broker y cliente |
+| QA-10 | Backup/restore | Auto 2 respalda y restaura en BD temporal; comparar conteos y consultas | Logs y conteos antes/después |
+| QA-11 | Unit/integración | Revisar resultados Jest/Supertest; repetir si hay cambios | Backend reporta 15/15 y 6/6; sin reejecución QA |
+| QA-12 | Dependencias / secretos | Auto 2 ejecuta Gitleaks, npm audit/Trivy; registrar hallazgos/resolución | Logs CI versionados |
+
+**Precondiciones:** URL de pruebas, versión fija, usuarios demo autorizados, disponibilidad hardware, datos reproducibles y aprobación del responsable del ambiente. Prohibido ejecutar carga, borrado o fallos sobre producción. No usar resultados de 20 intentos del backend como sustituto del escenario k6 de 30.
+
+## Formato de incidentes
+ID | fecha | requisito | pasos reproducibles | esperado/observado | severidad | evidencia | responsable | commit de corrección | retest. Registrar solo incidentes reales.
