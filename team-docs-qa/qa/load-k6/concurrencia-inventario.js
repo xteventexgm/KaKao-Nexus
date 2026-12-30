@@ -25,6 +25,7 @@ const attempts = new Counter('sale_attempts');
 const created = new Counter('sales_201');
 const conflict = new Counter('sales_409');
 const unexpected = new Counter('sales_unexpected');
+const stockConflict = new Counter('stock_conflicts');
 const finalStock = new Rate('final_stock_zero');
 const saleLatency = new Trend('sale_latency_ms', true);
 
@@ -41,6 +42,7 @@ export const options = {
     sale_attempts: ['count==30'],
     sales_201: ['count==5'],
     sales_409: ['count==25'],
+    stock_conflicts: ['count==25'],
     sales_unexpected: ['count==0'],
     final_stock_zero: ['rate==1'],
   },
@@ -84,6 +86,11 @@ export default function () {
   saleLatency.add(res.timings.duration);
   created.add(res.status === 201 ? 1 : 0);
   conflict.add(res.status === 409 ? 1 : 0);
+  let stockReason = false;
+  if (res.status === 409) {
+    try { stockReason = /stock insuficiente/i.test(String(res.json('message'))); } catch (_) {}
+  }
+  stockConflict.add(stockReason ? 1 : 0);
   unexpected.add([201, 409].includes(res.status) ? 0 : 1);
   check(res, { 'venta o conflicto esperados': r => [201, 409].includes(r.status) });
 }

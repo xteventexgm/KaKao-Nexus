@@ -8,7 +8,7 @@
 | Integración | Reportadas por Dev 1 | 6/6 mismo reporte, revisar OC, cuarentena y transacción |
 | E2E Playwright | Pendiente | Venta, excursión y OC biométrica en entorno demo |
 | MQTT | Pendiente | QoS, ACL, LWT, buffer / reconexión con Auto 1 |
-| Carga | Script preparado | [k6](../qa/load-k6/README.md); 30 -> 5/25 y p95, stock final cero |
+| Carga | PASS en backend local | [QA-04 k6](../qa/load-k6/README.md); 30 intentos, 5/25, stock final 0, p95 225.26 ms; falta regresion integrada |
 | Negativa | Parcialmente ejecutada en API local | [RBAC/SoD](../qa/negative-auth/README.md); chat injection aparte |
 | Escaneo | Pendiente | Gitleaks, npm audit y Trivy final |
 | Backup/restore | Pendiente | Comparar conteos y consultas en BD temporal; solicitar salida Auto 2 |
@@ -32,3 +32,25 @@ Backend Core 34fbf16, Docker QA local con datos demo. [Resultado negativo](../qa
 [Consulta de auditoria](../qa/evidence/audit-access-denied-2026-12-29.json): 8/8 rechazos de las dos ejecuciones tienen un registro ACCESS_DENIED con HTTP 403. Tres se correlacionan por trace ID, endpoint y hora; cinco solo por endpoint y ventana temporal (traceId=unknown). Esto constituye la incidencia de trazabilidad H-07, no una falla del control de acceso. No prueba inmutabilidad de la tabla ni observabilidad integrada. H-04: retest PASS para QR/kardex propios y cruzados, incluyendo registros auditables; repetir en version final.
 
 Acumulado: 19 aserciones HTTP de smoke y negativa (15+4, con dos escenarios repetidos) y 8 verificaciones de registros auditados. No representar como 27 casos funcionales distintos. Sin fallos de autorizacion en los casos ejecutados; una incidencia de correlacion. Pendientes carga, E2E, MQTT, BI/IA, hardware, escaneo y restore.
+
+
+## QA-04 - Carga y concurrencia (29/12/2026 21:19:53 - 21:20:55 UTC-05:00)
+
+Responsable: Docs/QA. Backend Core 34fbf16dbd44eddd1c26395abf89669e78ef8ccc, Docker local aislado, k6 2.4.0, lote QR-DEMO-CONC-001, bodega BOD-MCH-A, sede SEDE-MCH, cliente demo CLI-B2B-001, gerente de sede. Run ID 8e4ba0c4-0c56-428a-b3e3-65d4338d26b1. Preflight: 5 unidades disponibles, bodega desbloqueada, cero ventas y cero movimientos del lote. 30 usuarios virtuales, una iteracion por usuario, claves idempotentes distintas.
+
+| Indicador | Esperado | Observado |
+|---|---:|---:|
+| Intentos de venta | 30 | 30 |
+| Ventas HTTP 201 | 5 | 5 |
+| Conflictos HTTP 409 por stock insuficiente | 25 | 25 |
+| Respuestas inesperadas | 0 | 0 |
+| Stock final | 0 | 0 |
+| Ventas persistidas del run | 5 | 5 |
+| Salidas de kardex vinculadas a ventas distintas | 5 | 5 |
+| Facturas emitidas vinculadas | 5 (verificacion adicional) | 5 |
+
+Latencia de POST ventas: promedio 207.37 ms, mediana 215.69 ms, p95 225.26 ms, maximo 226.85 ms. Las 30 aserciones HTTP y los seis umbrales de k6 pasaron; exit code 0. Los conflictos esperados se consideran respuestas correctas, no errores inesperados. No existe aun SLA de latencia acordado; se reporta el valor medido, sin afirmar cumplimiento de SLA ni capacidad de produccion.
+
+El comprobador de postcondiciones original marco FAIL porque solo aceptaba CONFIRMADA; el consumidor de facturas (src/infra/rabbitmq/invoice.consumer.ts) cambia el estado a FACTURADA al emitir la factura. Se conserva el reporte inicial, se corrige el comprobador para admitir ambos estados validos y se realiza una nueva consulta de solo lectura (sin repetir carga ni mutar el fixture). Retest independiente: 10/10 comprobaciones PASS, cinco ventas FACTURADA, cinco facturas EMITIDA, cinco movimientos SALIDA_VENTA de -1 vinculados uno a uno a las ventas y saldos 4,3,2,1,0 (conjunto observado). **Resultado funcional QA-04: PASS en esta version local**. El fallo inicial corresponde al comprobador QA, no al backend. El lote quedo agotado; no repetir sin fixture nuevo/restaurado de forma controlada.
+
+Evidencias: [resumen k6 original](../qa/evidence/k6-concurrencia-8e4ba0c4-0c56-428a-b3e3-65d4338d26b1.json), [postcondiciones originales](../qa/evidence/k6-postconditions-8e4ba0c4-0c56-428a-b3e3-65d4338d26b1.json), [retest de solo lectura](../qa/evidence/k6-readonly-retest-8e4ba0c4-0c56-428a-b3e3-65d4338d26b1.json). La prueba no acredita web, MQTT, hardware, ni capacidad sostenida; repetir sobre la version integrada. No sumar los 30 intentos como 30 casos funcionales independientes.

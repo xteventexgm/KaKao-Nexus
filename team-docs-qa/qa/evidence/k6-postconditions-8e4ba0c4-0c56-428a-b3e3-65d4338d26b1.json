@@ -1,0 +1,108 @@
+{
+  "runId": "8e4ba0c4-0c56-428a-b3e3-65d4338d26b1",
+  "start": "2026-12-30T02:19:53.595Z",
+  "end": "2026-12-30T02:19:57.385Z",
+  "commit": "34fbf16dbd44eddd1c26395abf89669e78ef8ccc",
+  "environment": "isolated local demo, loopback",
+  "fixture": {
+    "site": "SEDE-MCH",
+    "warehouse": "BOD-MCH-A",
+    "qr": "QR-DEMO-CONC-001",
+    "customer": "CLI-B2B-001"
+  },
+  "before": {
+    "qty": 5,
+    "status": "DISPONIBLE",
+    "blocked": false,
+    "sales": 0,
+    "kardex": 0
+  },
+  "k6ExitCode": 0,
+  "summaryFile": "k6-concurrencia-8e4ba0c4-0c56-428a-b3e3-65d4338d26b1.json",
+  "after": {
+    "qty": 0,
+    "salesForRun": 5,
+    "salesTotal": 5,
+    "kardexTotal": 5,
+    "matchedMovements": 5,
+    "distinctSaleReferences": 5,
+    "deltas": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+    ],
+    "balances": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "types": [
+      "SALIDA_VENTA",
+      "SALIDA_VENTA",
+      "SALIDA_VENTA",
+      "SALIDA_VENTA",
+      "SALIDA_VENTA"
+    ],
+    "confirmedSales": 0
+  },
+  "postconditionsPassed": false,
+  "metrics": {
+    "sale_attempts": {
+      "rate": 63.75738868438116,
+      "count": 30,
+      "thresholds": {
+        "count==30": false
+      }
+    },
+    "sales_201": {
+      "count": 5,
+      "rate": 10.62623144739686,
+      "thresholds": {
+        "count==5": false
+      }
+    },
+    "sales_409": {
+      "count": 25,
+      "rate": 53.1311572369843,
+      "thresholds": {
+        "count==25": false
+      }
+    },
+    "stock_conflicts": {
+      "count": 25,
+      "rate": 53.1311572369843,
+      "thresholds": {
+        "count==25": false
+      }
+    },
+    "sales_unexpected": {
+      "count": 0,
+      "rate": 0,
+      "thresholds": {
+        "count==0": false
+      }
+    },
+    "final_stock_zero": {
+      "passes": 1,
+      "fails": 0,
+      "thresholds": {
+        "rate==1": false
+      },
+      "value": 1
+    },
+    "sale_latency_ms": {
+      "p(95)": 225.257025,
+      "p(99)": 226.527682,
+      "avg": 207.36504999999994,
+      "min": 97.4865,
+      "med": 215.6904,
+      "max": 226.8479,
+      "p(90)": 224.17503000000002
+    }
+  },
+  "result": "FAIL"
+}

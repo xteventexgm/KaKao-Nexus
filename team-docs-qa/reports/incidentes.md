@@ -41,3 +41,8 @@ Se verificó la existencia de la rama de actualización `feat/core-frontend-prop
 - Estado: ABIERTO. Commit de correccion y retest pendientes. Criterio: rechazos conservan 403, cada evento tiene ID unico y coincide con respuesta; validar integracion OTel despues.
 
 H-04: el criterio de QR/kardex de sede propia (200) y ajena (403) con auditoria queda satisfecho en 34fbf16 para estos recursos. No cerrar globalmente hasta regresion de version integrada.
+
+
+## Nota de control de calidad del propio comprobador - 29/12/2026 21:20:55 UTC-05:00
+
+En QA-04 la asercion original exigia cinco ventas CONFIRMADA; la facturacion asincrona ya habia avanzado las cinco a FACTURADA. El backend produjo 5/25 y stock cero. El retest de solo lectura confirmo cinco facturas EMITIDA y las otras postcondiciones (10/10 PASS). Se corrige el comprobador y se conservan los resultados originales. No se contabiliza como bug de negocio de Core ni como incidencia H-07; es una correccion de instrumentacion QA. Ver informe QA-04.

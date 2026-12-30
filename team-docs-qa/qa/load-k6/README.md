@@ -24,3 +24,10 @@ k6 run concurrencia-inventario.js
 ## Verificación local del entorno (29/12/2026)
 
 Instalación oficial vía WinGet, GrafanaLabs.k6 2.4.0. Se verificó el ejecutable instalado en Program Files y se ejecutó k6 inspect (solo inicialización/validación de configuración, con identificadores ficticios y URL loopback no operativa). Resultado: 30 VU × 1 iteración, umbrales 30 intentos/5 HTTP 201/25 HTTP 409/0 inesperadas/stock final cero y p95 en resumen. No se ejecutó k6 run ni se enviaron transacciones. Si la terminal anterior a la instalación no reconoce k6, abrir PowerShell nuevo o usar el ejecutable instalado por ruta absoluta.
+
+
+## Ejecucion QA-04 - 29/12/2026 21:19:53 UTC-05:00
+
+Ejecutada en Core 34fbf16, entorno loopback aislado, k6 2.4.0. 30 intentos, 5 ventas, 25 conflictos por stock insuficiente, cero inesperadas, stock final cero; p95 225.26 ms. Cinco ventas, cinco movimientos de kardex y cinco facturas emitidas verificados. Resultado funcional PASS tras corregir una asercion demasiado restrictiva (CONFIRMADA frente a FACTURADA) y retest de solo lectura. Consultar [informe y tres evidencias](../../reports/informe-pruebas.md).
+
+El script ahora exige tambien verificar la causa de los 25 conflictos. El lanzador local run-local.mjs se limita a loopback y exige ambiente autorizado, commit desplegado, contrasena demo en variable de proceso y fixture inicial sin ventas ni movimientos. Usa QA_K6_EXE si k6 no esta en PATH. Genera resumen y postcondiciones con run ID unico, sin guardar tokens. verify-existing-run.mjs permite comprobar un run previamente ejecutado sin nuevas ventas, con los mismos requisitos de ambiente y commit. No ejecutar otra vez run-local.mjs sobre esta base consumida; el stock del lote quedo en cero. No se ha probado la ejecucion completa del lanzador corregido sobre un segundo fixture; la correccion fue validada mediante consulta independiente.

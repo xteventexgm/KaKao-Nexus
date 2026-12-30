@@ -59,3 +59,6 @@ Por cada ejecución: ID, requisito, ambiente, commit, hora, datos demo, resultad
 
 
 - Adenda: k6 2.4.0 instalado y versión comprobada por ruta absoluta; inspección local de configuración QA-04 exitosa. No hay carga ejecutada ni evidencia de 5/25 ventas.
+
+
+- Actualizacion 29/12/2026 21:20:55 UTC-05:00: QA-04 k6 ejecutado y verificado en backend local Core 34fbf16, PASS funcional 30/5/25, stock final cero, p95 225.26 ms, kardex y facturas verificadas. Evidencias originales y retest en qa/evidence; informe de pruebas sigue parcial por los demas tipos requeridos.

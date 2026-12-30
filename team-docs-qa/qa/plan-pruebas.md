@@ -21,3 +21,6 @@
 
 ## Formato de incidentes
 ID | fecha | requisito | pasos reproducibles | esperado/observado | severidad | evidencia | responsable | commit de corrección | retest. Registrar solo incidentes reales.
+
+
+Actualizacion 29/12/2026 21:20:55 UTC-05:00: QA-04 PASS funcional sobre Core 34fbf16 local, tras retest de solo lectura de postcondiciones. 30/5/25, stock cero, cinco salidas y cinco facturas; p95 225.26 ms. [Informe](../reports/informe-pruebas.md). Regresion pendiente en ambiente integrado.

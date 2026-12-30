@@ -54,3 +54,6 @@ Actualización 29/12/2026 21:05:55 UTC-05:00: cuatro contenedores healthy y smok
 
 
 Actualizacion posterior: 29/12/2026 21:14:13 UTC-05:00: pruebas negativas 4/4 PASS, audit ACCESS_DENIED 8/8 presentes; cinco sin trace ID unico. H-07 abierto; H-04 retest positivo para QR/kardex y auditoria en backend 34fbf16. Quedan pendientes pruebas integradas; no se han ejecutado pruebas de carga.
+
+
+Actualizacion 29/12/2026 21:20:55 UTC-05:00: QA-04 concurrencia k6 PASS funcional en backend local 34fbf16, 5/30 ventas aceptadas, 25/30 rechazadas correctamente, stock final cero, cinco movimientos y facturas, p95 225.26 ms. El fixture de concurrencia queda consumido; reservar uno nuevo para regresion. Continuan pendientes web/movil, MQTT, BI/IA y demas pruebas integradas.
