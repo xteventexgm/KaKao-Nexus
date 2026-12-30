@@ -1,0 +1,36 @@
+# Retest independiente de QA - Backend 159c724
+
+Fecha de preparacion: 2026-12-29 22:12:15 -05:00 (Ecuador). Responsable: Docs/QA.
+Referencia: feat/core-frontend-proposals, 159c724d1f1d2af3692e16bf08e9cd09e3885a74.
+Referencia previa: 34fbf16. Fuente Core: team-core/backend/docs/PROPUESTAS_A_OTROS_EQUIPOS.md, seccion 7.
+Estado: PREPARADO, NO EJECUTADO. Los resultados positivos comunicados por Core (23/23 unit, 8/8 Supertest, 4/4 healthy) no son resultados independientes de QA.
+
+## Entorno local aislado
+
+Copia Git archive fuera del repo: entorno QA backend 159c724. Se conservo el entorno 34fbf16 con sus datos y evidencias. Compose local adaptado solo en nombres y puertos de host, loopback, nueva base/volumen de proyecto, credenciales aleatorias no versionadas. Configuracion validada por docker compose config --quiet. Backend 4001, Postgres 15433, Redis 16379, RabbitMQ 5673/15673. Sin collector Ops en esta copia; REQUIRE_RECEPTION_DOCUMENT=false por defecto para continuidad de pruebas. No ejecutar reset en la base original ni publicar .env.
+
+Desde la carpeta externa:
+
+```powershell
+docker compose -p kakao-qa-159c724 --env-file team-core/backend/.env -f team-core/backend/docker-compose.qa-local.yml up -d --build
+docker compose -p kakao-qa-159c724 --env-file team-core/backend/.env -f team-core/backend/docker-compose.qa-local.yml ps
+Invoke-RestMethod http://127.0.0.1:4001/api/v1/health/live
+Invoke-RestMethod http://127.0.0.1:4001/api/v1/health/ready | ConvertTo-Json -Depth 5
+```
+
+## Casos y puertas de cierre
+
+| Caso | Criterio | Estado |
+|---|---|---|
+| Smoke API | Repetir 15 casos contra 4001, sin alterar los informes previos | Pendiente |
+| H-07 / REQ-QA-04 | Repetir rechazos RBAC/SoD: 403, ID valido y unico, header X-Trace-Id = body.trace_id = audit_logs.traceId en cada rechazo; sin unknown | Pendiente |
+| CORS dev | Origin http://127.0.0.1:3000 permitido sin 500; probar origin no autorizado | Pendiente |
+| QA-01 / REQ-QA-02 | Lote QR-MCH-WEB-001 disponible, 50 inicial, venta web, stock/kardex/factura concordantes; configurar web al puerto 4001 | Pendiente |
+| H-06 / REQ-QA-06 | QR-MCH-QUAR-001 en cuarentena (25); solicitud, SoD, aprobacion autorizada, disponibilidad; distinguir backend de huella fisica | Pendiente |
+| H-05 / REQ-QA-05 | Confirmar politica con lider; si se activa flag, rechazo sin documento y recepcion con documento valido en entorno de prueba | Pendiente |
+| QA-04 / REQ-QA-13 | Lote dedicado 5 unidades, 30 intentos, 5 exitos, 25 conflictos, stock 0; reset solo autorizado y en fixture local | Pendiente |
+| IoT deduplicacion | Repetir mismo message_id, comprobar ausencia de alertas/reposiciones duplicadas en entorno integrado | Dependencia Auto 1 |
+| REQ-QA-09/10 | Compose Ops sin duplicados y evidencia correlacionada en Tempo/Prometheus/Loki | Dependencia Ops |
+| H-08 / QA-12 | Nueva auditoria del lockfile e imagen, escaneo secretos, clasificacion y retest | Pendiente |
+
+H-02 sigue abierto en Web, que no cambia en el commit backend. Mantener informes de versiones anteriores, fecha/UTC-05, SHA y evidencias nuevas sanitizadas. No declarar aprobado en conjunto por resultados de Core ni por salud de contenedores.
