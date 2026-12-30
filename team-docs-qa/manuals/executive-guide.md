@@ -34,3 +34,22 @@ Formular pregunta concreta (sede, período, indicador), solicitar fuente y times
 
 ## Evidencia visual pendiente
 Para versión final capturar, con datos demo y rol pertinente: dashboard con período/fecha; drill-down; twin alerta; aprobación pendiente y estado después de huella; QR/recepción móvil; chat con fuentes y degradación. Referencia inicial: capturas facilitadas por Dev 2, no certifican funcionamiento. Añadir únicamente imágenes actuales y redactadas, con pie de figura y commit.
+
+
+## Versión local comprobada — 2026-12-30 12:43:57 -05:00
+
+Core c6f2361 + Web d2111b4 (mismo árbol Web). Imagen real del centro gerencial, sede Machala, datos ficticios tras las pruebas; no refleja cifras de negocio reales. Los diez indicadores cargan. Si el indicador está ámbar y la UI muestra cero sin muestra, consultar la fuente antes de interpretar: KPI-05/06/07/09/10 tenían hasData=false y denominador=0, pero se mostraba 0 o 0 h (H-02 pendiente). No interpretar como desempeño real.
+
+![Diez KPI en el tablero demo](../qa/evidence/web-dashboard-c6f2361-kpis.png)
+
+**Cómo verificar una cuarentena:** abrir ERP, Lotes QR y Stock; localizar el lote, revisar estado y cantidad. En el ejemplo GYE, el lote QR-GYE-COB-001 queda en cuarentena con 120 unidades. La vista del gemelo digital refleja la alerta; SCM muestra sugerencia de reposición; el certificado explicita la regla y el pico de temperatura. Ante un rechazo de venta, no insistir ni intentar despachar por otra vía: revisar el estado del lote y solicitar liberación autorizada.
+
+![Lote en cuarentena](../qa/evidence/QA-02-web-c6f2361-erp.png)
+
+![Alerta del gemelo digital](../qa/evidence/QA-02-web-followup-c6f2361-alerta.png)
+
+![Certificado con motivo](../qa/evidence/QA-02-web-followup-c6f2361-certificado.png)
+
+![Rechazo de venta](../qa/evidence/QA-02-web-sale-denied-c6f2361.png)
+
+[Prueba visual](../qa/retest-iot-c6f2361.md) y [tablero](../qa/evidence/web-dashboard-c6f2361.json). La secuencia se verificó con sensor simulado; no equivale a lectura física, ni confirma APK, IA o Metabase. Las instrucciones de dichos módulos son orientativas hasta que el equipo aporte evidencia.

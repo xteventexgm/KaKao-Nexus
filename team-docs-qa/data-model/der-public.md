@@ -1,6 +1,6 @@
 # DER — esquema public
 
-Fuente: `team-core/backend/prisma/schema.prisma`, commit `d2111b42`. Borrador de relaciones FK explícitas. Referencias polimórficas y códigos sin FK no se representan. Pendiente incorporar DDL IoT y BI.
+Fuente: `team-core/backend/prisma/schema.prisma`, commit `c6f2361` (revisión 30/12/2026). Borrador de relaciones FK explícitas. Referencias polimórficas y códigos sin FK no se representan. Pendiente incorporar DDL IoT y BI.
 
 ```mermaid
 erDiagram
@@ -15,6 +15,11 @@ erDiagram
         String id PK
         String email UK
         String site_id FK
+    }
+    UserPushToken {
+        String id PK
+        String user_id FK
+        String expo_push_token UK
     }
     UserBiometric {
         String id PK
@@ -152,6 +157,7 @@ erDiagram
     Site ||--o{ Warehouse : "siteId"
     Site o|--o{ User : "siteId"
     User ||--o| UserBiometric : "userId"
+    User ||--o{ UserPushToken : "userId"
     Site ||--o{ Customer : "siteId"
     Site ||--o{ Lead : "siteId"
     Customer ||--o{ Opportunity : "customerId"
@@ -194,6 +200,6 @@ erDiagram
 ## Alcance de integración
 
 - `public`: modelos Prisma definidos por Equipo 1.
-- `iot`: confirmar hypertables/DDL con Auto 1.
+- `iot`: DDL versionado incorporado en [modelo IoT](esquemas-iot-analytics.md); contraste de ejecución mediante restore local.
 - `analytics`: confirmar modelo estrella/DDL y ETL con Auto 2.
 - Validar constraints SQL fuera de Prisma: stock no negativo, SoD, importe de OC, índice parcial Outbox, y planes EXPLAIN.

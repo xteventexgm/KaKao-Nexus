@@ -1,0 +1,64 @@
+{
+  "timestamp": "2026-12-30T11:14:44.4806193-05:00",
+  "commit": "c6f2361301fbd0c768e5b82469f2a2610675c2d8",
+  "scope": "Local integrado. Login 201 y rechazo 403; venta 201 no ejecutada",
+  "traceAndLogs": [
+    {
+      "id": "LOGIN",
+      "http": 201,
+      "traceId": "a1013965762aec3abbdd2f8248a1fd1c",
+      "tempoMatches": 1,
+      "lokiMatches": 1,
+      "lokiHttpStatuses": [
+        "201"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "H07-CROSS-SITE",
+      "http": 403,
+      "traceId": "f86b2f562ebad87ef5261a52a95704f8",
+      "tempoMatches": 1,
+      "lokiMatches": 1,
+      "lokiHttpStatuses": [
+        "403"
+      ],
+      "status": "PASS"
+    }
+  ],
+  "prometheusCollector": [
+    {
+      "job": "otel-collector-apps",
+      "health": "up"
+    }
+  ],
+  "httpCounter": [
+    {
+      "method": "GET",
+      "status": "200",
+      "count": 29.0
+    },
+    {
+      "method": "GET",
+      "status": "403",
+      "count": 1.0
+    },
+    {
+      "method": "POST",
+      "status": "201",
+      "count": 1.0
+    }
+  ],
+  "grafanaDatabase": "ok",
+  "readiness": [
+    {
+      "service": "Loki",
+      "readinessHttp": 200
+    },
+    {
+      "service": "Tempo",
+      "readinessHttp": 200
+    }
+  ],
+  "limitation": "No evidencia de paneles Grafana ni correlacion de venta. En sondeo inicial /ready de Tempo y Loki devolvieron 503; en el retest posterior ambos devolvieron 200, consultas verificadas."
+}

@@ -1,0 +1,102 @@
+{
+  "commitCore": "c6f2361",
+  "commitWeb": "d2111b4 (mismo arbol versionado web que c6f2361)",
+  "at": "2026-12-30T17:25:12.160Z",
+  "scope": "Validacion visual posterior a cuarentena real MQTT. Sin ventas, sin publicar eventos, sin modificar stock.",
+  "checks": [
+    {
+      "name": "LOGIN_WEB",
+      "status": "PASS",
+      "actual": {
+        "http": 201
+      }
+    },
+    {
+      "name": "CERTIFICADO_QR_NOTA_COMPLETA",
+      "status": "PASS",
+      "actual": {
+        "rule": true,
+        "peak30": true,
+        "visibleText": "Nota de cuarentena: R-CLIM-01: Pico termico critico 30 C > 25 C (HR 55%)"
+      }
+    },
+    {
+      "name": "TWIN_ALERTA_PERSISTENTE_REINGRESO",
+      "status": "PASS",
+      "actual": {
+        "rule": true,
+        "warehouse": true,
+        "peak30": true,
+        "alertsEndpointRequested": false,
+        "biometricAlertsEndpointRequested": true
+      }
+    }
+  ],
+  "responses": [
+    {
+      "path": "/api/v1/ai-tools/biometric-alerts",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/dashboard/drilldown/shrinkage",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/dashboard/drilldown/sales",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/users/me",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/ai-tools/biometric-alerts",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/dashboard/drilldown/shrinkage",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/erp/batches/QR-GYE-COB-001",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/dashboard/drilldown/shrinkage",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/ai-tools/biometric-alerts",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/users/me",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/ai-tools/biometric-alerts",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/dashboard/drilldown/shrinkage",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/sites",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/erp/batches",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/ai-tools/biometric-alerts",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/dashboard/drilldown/shrinkage",
+      "http": 200
+    }
+  ],
+  "result": "PASS"
+}

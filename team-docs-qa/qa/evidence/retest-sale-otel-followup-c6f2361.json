@@ -1,0 +1,25 @@
+{
+  "timestamp": "2026-12-30T11:20:58.3147093-05:00",
+  "commit": "c6f2361301fbd0c768e5b82469f2a2610675c2d8",
+  "scope": "Consulta posterior sin repetir venta; facturacion y correlacion OTLP",
+  "traceId": "2f23dcba8aa6c9f66b75f8f9057dba8d",
+  "orderNumber": "VTA-2026-596152",
+  "saleStatus": null,
+  "invoiceStatus": null,
+  "tempoMatches": 1,
+  "lokiMatches": 1,
+  "lokiHttpStatus": [
+    "201"
+  ],
+  "status": "PASS",
+  "readOnlyVerification": {
+    "checkedAt": "2026-12-30T16:21:12.321Z",
+    "salesHttp": 200,
+    "invoicesHttp": 200,
+    "saleFound": true,
+    "invoiceFound": true,
+    "saleStatus": "FACTURADA",
+    "invoiceStatus": "EMITIDA",
+    "note": "La primera consulta PowerShell no expandio correctamente la lista; el retest Node leyo ambos endpoints sin reiniciar ni emitir otra venta. El chequeo inmediato vio estado CONFIRMADA, antes de la facturacion asincrona."
+  }
+}

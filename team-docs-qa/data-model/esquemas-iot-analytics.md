@@ -48,3 +48,19 @@ En `qa/evidence/backend-explain-analyze.md` Dev 1 reportó planes de índice par
 ## Dependencia Auto 2 - 2026-12-29 22:57:17 -05:00
 
 Ops 42d6b92 requiere confirmacion KPI antes de congelar vistas. Se publico [catalogo de reconciliacion Core 159c724](catalogo-kpi.md), diez formulas y metas observadas, denominador, semaforo y decisiones pendientes. Para ETL usar granos definidos arriba como propuesta; precisar fuentes adicionales de inventory_stocks, approval_requests, opportunities y productos/costos para cubrir KPI03/04/06/07/08. No congelar DDL/semantica hasta acordar discrepancias con lider y Auto 2. Mientras no exista iot.telemetry_climate, representar sin datos, no fabricar filas.
+
+
+## DDL IoT disponible, actualización 2026-12-30 12:43:57 -05:00
+
+Fuente versionada: `team-automation/iot-ingestion-svc/sql/01_init_iot_hypertables.sql` (c6f2361). Tipos/restricciones siguientes corresponden al DDL, no a supuestos del modelo anterior. El restore confirma 4 tablas y 6 filas IoT; no implica inspección runtime de cada índice.
+
+| Tabla | Columnas y tipos exactos | Restricciones e índices DDL |
+|---|---|---|
+| telemetry_climate | ts TIMESTAMPTZ, device_id/site_id/warehouse_id TEXT, temperature_c/humidity_pct DOUBLE PRECISION, message_id UUID, battery_pct DOUBLE PRECISION nullable, replayed/is_late BOOLEAN DEFAULT FALSE, ingested_at TIMESTAMPTZ DEFAULT NOW() | Hypertable ts; únicos (message_id, ts); índices (device_id, ts DESC), (site_id, ts DESC), (warehouse_id, ts DESC); temperatura -10 a 60, HR 0 a 100 |
+| telemetry_door_stock | ts TIMESTAMPTZ, message_id UUID, device_id/site_id/warehouse_id/event_type TEXT, door_open_seconds/hopper_level_pct DOUBLE PRECISION nullable, replayed/is_late BOOLEAN DEFAULT FALSE, ingested_at TIMESTAMPTZ DEFAULT NOW() | Hypertable ts; único (message_id, ts); índices dispositivo/ts y sede/ts; tipo DOOR_OPEN/DOOR_CLOSE/HOPPER_LEVEL; tolva 0 a 100 o NULL |
+| biometric_events | ts TIMESTAMPTZ, message_id UUID, device_id/site_id/warehouse_id/event_type/mode TEXT, employee_code/approval_id TEXT nullable, confidence INTEGER, consecutive_failures INTEGER DEFAULT 0, replayed/is_late BOOLEAN DEFAULT FALSE, ingested_at TIMESTAMPTZ DEFAULT NOW() | Hypertable ts; único (message_id, ts); índices dispositivo/ts y sede/ts; tipo FINGERPRINT_MATCH/FINGERPRINT_DENIED/TAMPER; modo ACCESS/APPROVAL_SIGN; confianza 0 a 100 |
+| iot_dead_letter | id BIGSERIAL PK, received_at TIMESTAMPTZ DEFAULT NOW(), topic/reason TEXT, device_id TEXT nullable, sanitized_payload JSONB nullable, trace_id TEXT nullable | índice received_at DESC; contenido sanitizado |
+
+Campos no marcados nullable son NOT NULL. Las tres hypertables no declaran PK ni FK inter-esquema; el único compuesto no equivale por sí solo a deduplicación global de message_id. No hay política de compresión declarada en este SQL. No almacenar material biométrico crudo en documentación.
+
+[Restore integrado](../qa/evidence/QA-10-local-restore-dbeb70288d5648fcb3105b71b0d16df7.json): 4 lecturas clima, 2 dead letters, 0 eventos biométricos y 0 puerta/tolva. El esquema analytics existe sin tablas; el modelo estrella anterior sigue siendo objetivo, no implementado en c6f2361. Pendiente evidencia Auto 2 según DOC-04.

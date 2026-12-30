@@ -13,7 +13,7 @@
 
 Fuentes: `team-core/backend/src/modules/iot-bridge/dashboard.service.ts`; módulos ERP, SCM y approvals; DOC-03/04. Para cualquier discrepancia registrar fecha, versión, precondición, pasos, esperado, observado, evidencia, severidad revisada, causa raíz confirmada, responsable, commit fix y retest. No marcar PASS sin ejecución ni contabilizar hipótesis como bugs confirmados.
 
-## Incidentes reproducidos en ambiente integrado
+## Incidentes reproducidos en ambiente integrado (registro inicial del 29/12; ver actualizaciones y matriz vigente al final)
 Aún no hay registros reejecutados por QA. Crear entradas únicamente al observarlos, enlazando evidencia. No eliminar hallazgos descartados; indicar razón, versión y evidencia de descarte.
 
 
@@ -80,3 +80,27 @@ API backend local 159c724: 12/12 PASS (fixture cuarentena 25, solicitud pendient
 ## H-02 ampliacion y KPI06 - 2026-12-29 22:57:17 -05:00
 
 API Core 159c724, SEDE-MCH tras H-06, 200: KPI01 value=0, hasData=false, denominator=0, status=ROJO, ausencia de note; contradice descripcion general §7.4 (AMBAR con nota sin datos). Solicitar a Core/lider aclarar y mantener UI Sin datos. KPI06 incluye una aprobacion de liberacion de cuarentena (denominator=1) aunque ninguna OC fue decidida; el codigo no filtra approvalType. Solicitar definicion y ajuste si debe medir solo OC. [Evidencia](../qa/evidence/kpi-contract-159c724.json). No se modifica codigo Core ni se declara defecto definitivo de formula hasta criterio gerencial. Ver [catalogo](../data-model/catalogo-kpi.md).
+
+
+## Retest de seguridad H-08 — 2026-12-30 11:18:42 -05:00
+
+Trivy 0.77.0, imagen integrada c6f2361 (Alpine 3.25.1): 16 registros frente a 512 (reduccion 96,88%), 0 criticos, 3 altos (un mismo CVE en tres paquetes BusyBox, versiones corregidas disponibles segun escaner), 10 medios, 3 bajos. Node: cuatro registros medios y cero altos/criticos. Se verifica mitigacion significativa; no es certificacion de seguridad ni ausencia de vulnerabilidades. H-08 backend: retest de mitigacion conforme, riesgo residual para revision del lider; no bloqueante por si solo para demo local, pendiente decision de equipo. H-08 Web/Movil permanece pendiente. Avisos Trivy sobre lista EOL y severidad de proveedores, sin interpretar como fin de soporte. [Evidencia minimizada](../qa/evidence/trivy-backend-c6f2361-minimized.json). No modificar imagen o dependencias desde QA; actualizacion compatible de paquetes como propuesta, no requisito adicional.
+
+
+## Retest H-02 — 2026-12-30 12:43:57 -05:00
+
+Web d2111b4 y Core c6f2361, gerente de Machala, tablero 10/10 tarjetas y login PASS. Cinco KPI sin muestra (05, 06, 07, 09, 10; hasData=false, denominator=0, AMBAR) todavía se dibujan como 0 %/0 h, sin texto sin datos. El hallazgo existente H-02 se confirma, no se abren cinco incidentes ni se solicita alterar fórmulas/tecnología. [JSON](../qa/evidence/web-dashboard-c6f2361.json) y [captura](../qa/evidence/web-dashboard-c6f2361-kpis.png). Pendiente de Dev 2, previamente comunicado; revalidar cuando haya cambio. Ejemplo Machala, no evaluar GYE con esta captura.
+
+
+## Matriz de incidentes reproducidos para DOC-04 - 2026-12-30 16:03:33 -0500
+
+Resumen de observaciones ya comunicadas o corregidas, no solicitudes nuevas. Se conservan los registros originales y los identificadores existentes; la severidad es orientativa y el cierre definitivo corresponde al equipo.
+
+| Referencia | Defecto observado y severidad | Causa respaldada por evidencia | Correccion / retest independiente | Estado al corte |
+|---|---|---|---|---|
+| H-02 (Web) | KPI sin denominador se dibuja como cero. Media: interpretacion gerencial incorrecta. d2111b4, 29/12 y 30/12. | dashboard-view.tsx presenta value/status sin considerar hasData; [captura y API](../qa/evidence/web-dashboard-c6f2361.json) reproducen cinco tarjetas. | Sin commit nuevo Dev 2 en ramas consultadas. [Captura](../qa/evidence/web-dashboard-c6f2361-kpis.png). Retest solo tras cambio. | Abierto, defecto UI confirmado. |
+| H-07 (Core) | Cinco de ocho rechazos carecian de identificador util de traza. Media: diagnostico/auditoria. 34fbf16, 29/12. | Guards ejecutaban rechazo antes de asignacion de trace_id; [auditoria](../qa/evidence/audit-access-denied-2026-12-29.json). | 159c724 agrega middleware antes de guards. [8/8 retest](../qa/evidence/retest-h07-159c724.json), [403 correlacionado en c6f2361](../qa/evidence/retest-otel-c6f2361.json). | Corregido y revalidado localmente. |
+| KPI-06 / ciclo OC | Incluia decisiones que no eran orden de compra. Media: indicador de aprobacion. 159c724, 29/12. | Consulta approvalRequest filtraba solo decidedAt, no approvalType; [API anterior](../qa/evidence/kpi-contract-159c724.json). DOC-04 define tiempo ciclo OC. | 11ad161 agrega filtro ORDEN_COMPRA. [Retest diferencial](../qa/evidence/retest-kpi06-diferencial-c6f2361.json) con 1 decision de otro tipo, 0 OC decididas, n=0 AMBAR. | Corregido para escenario negativo; falta caso positivo OC real con QA-03. |
+| Obs. Grafana (REQ-QA-10) | Tres paneles con consultas sin series aun cuando existen metricas de OTel. Baja/media: visibilidad operativa. c6f2361, 30/12. | Consultas con sufijo _total no coinciden con nombre observado en Prometheus; [diagnostico](../qa/evidence/retest-grafana-c6f2361.json) demuestra series al usar nombre disponible. | Sin commit posterior de Ops comprobado. Consulta alternativa funciona localmente; no se modifico configuracion. Retest tras cambio de Ops, incluido render de panel. | Observado en stack local; no bloquea venta ni prueba por si solo fallo Cloud. |
+
+Caso relacionado de ausencia de datos: KPI-01 devolvia ROJO con n=0 en 159c724; 11ad161 corrige estado AMBAR y nota, [PASS integrado](../qa/evidence/retest-kpi-c6f2361.json). Se mantiene asociado al tratamiento de semantica sin datos, sin duplicar H-02 como cinco bugs. H-08 es hallazgo de dependencias con mitigacion y riesgo residual, no explotacion ni fallo funcional. H-04 fue descartado para QR/kardex observados; H-05 requiere acuerdo de politica, H-01/H-03 precisan definicion y conciliacion; H-06 tiene ciclo API verificado, no firma fisica. No se asignan nuevos IDs ni se contabilizan hipotesis. Hay cuatro comportamientos diferenciados con reproduccion, dos con correccion/retest local; aun faltan cierres y aprobacion de la rubrica.

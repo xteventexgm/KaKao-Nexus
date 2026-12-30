@@ -48,3 +48,25 @@ Semaforo restante rojo. Redondeo habitual a 2 decimales, KPI03/04 denominador 3 
 - Periodo de KPI02/07 y metas por sede/global: confirmar con lider/BI. Para BI integrado agregar fuente, fecha de corte, denominador, hasData y evidencia por cada KPI, tres drill-downs y prueba de aislamiento por sede.
 
 Consulta independiente 200: [diez KPIs reales del fixture local MCH](../qa/evidence/kpi-contract-159c724.json), posterior a H-06, con 80 unidades de stock y una aprobacion decidida. Es evidencia de contrato y discrepancias, no reconciliacion de numeros BI ni aprobacion definitiva.
+
+
+## Propuesta de definiciones para acuerdo con lider y BI (DOC-03 p. 6) - 2026-12-30 16:09:37 -0500
+
+Referencia normativa: DOC-03 seccion 5.2, p. 6, y DOC-04 matriz P1/P2. Candidato c6f2361 (Core 11ad161). Este cuadro responde al pendiente de Auto 2 de aprobar el catalogo. No es una instruccion de reescritura de backend, ni una aprobacion de criterios en nombre del lider. Priorizar la formula de la guia para BI; si no hay la fuente necesaria en la demo, exponer proxy identificado o "Sin datos", no fabricar mediciones.
+
+| KPI | Formula propuesta a partir de DOC-03 y meta | Acuerdo pendiente / reconciliacion |
+|---|---|---|
+| 01 Ingresos | Suma de ventas facturadas no anuladas por mes y sede, >= USD 85.000/mes | Core acumula ventas excluyendo anuladas/compensadas sin filtro mensual comprobado; BI documenta ventana mensual y estados de facturacion. |
+| 02 Margen bruto | 100*(ventas-costo lote)/ventas, >=38% | Mismo universo de ventas y periodo que 01, denominador ingresos >0. |
+| 03 Exactitud | 100*(1-abs(stock fisico-stock logico)/total), >=98% | Acordar total de unidades y fuente conteo fisico; Core usa proxy basado en merma. Sin conteo real, declarar aproximacion o sin datos. |
+| 04 Merma/cuarentena | 100*kg en cuarentena/kg almacenados, <=2.5% | Interpretar como cuarentena, no perdida definitiva. Confirmar unidad y conversion a kg cuando corresponda; reconciliar snapshot de stock. |
+| 05 OTIF | 100*OC recibidas completas y a tiempo/total OC elegibles, >=92% | Acordar universo (p. ej. OC cuyo plazo vence en el periodo) y consolidar recepciones parciales por OC. Core usa grano recepcion. |
+| 06 Ciclo aprobacion OC | Promedio de horas entre created_at y decided_at de solicitudes ORDEN_COMPRA decididas, <=4 h | Filtro OC ya aplicado en 11ad161 y retest negativo diferencial PASS. Confirmar periodo y conjunto de decisiones, caso positivo real con QA-03. |
+| 07 Conversion | 100*oportunidades ganadas/oportunidades cerradas, >=28% | Acordar periodo de cierre con BI; no incluir abiertas en denominador. |
+| 08 Rotacion | Costo de ventas del periodo anual/valor promedio del inventario del mismo periodo, >=4x/anio | Acordar promedio y ventana anual; Core usa costo acumulado/valor del stock actual, etiquetar proxy si se conserva. |
+| 09 Integridad climatica | 100*lecturas dentro de 16-22 C y 50-65% HR/total de lecturas, >=98.5% | Rangos inclusivos del catalogo DOC-03; la regla operativa configurable de alerta no equivale al KPI salvo acuerdo explicito. |
+| 10 Cumplimiento biometrico | 100*(aprobaciones criticas con firma fisica + accesos validos)/total de eventos u operaciones elegibles, >=95% | Acordar denominador sin doble conteo y fuente de firmas/accesos; Core cuenta FINGERPRINT_MATCH/total eventos. No sustituir firma real por simulacion. |
+
+Criterios comunes propuestos: filtros de sede autorizados y ventana visible; sin denominador valido o fuente disponible, mostrar Sin datos (no cero medido), con nota y estado de ausencia; conservar cero autentico cuando n>0. Aplicar metas de DOC-03. Los umbrales ambar intermedios existentes de Core se pueden mantener para demo si el equipo los acuerda; no son metas adicionales.
+
+Cambios comprobados de Core 11ad161: KPI-01 n=0 AMBAR con nota; KPI-06 filtra ORDEN_COMPRA. [Retest inicial](../qa/evidence/retest-kpi-c6f2361.json), [diferencial](../qa/evidence/retest-kpi06-diferencial-c6f2361.json). Web sigue con H-02 (sin datos mostrado como cero). No hay tablas analytics en el snapshot local, por lo que la conciliacion SQL final no se declara ejecutada. Auto 2 puede desarrollar ETL/Metabase sin esperar cambios de tecnologia ni reabrir los casos aprobados; documentar diferencias de grano/periodo y obtener acuerdo puntual antes de cerrar catalogo. Estado: PROPUESTO, pendiente de confirmacion lider/BI.

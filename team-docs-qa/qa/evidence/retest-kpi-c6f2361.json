@@ -1,0 +1,73 @@
+{
+  "runId": "3d35bec8-5f7c-4a07-a7a0-97ae6fed31a1",
+  "timestamp": "2026-12-30T16:13:21.297Z",
+  "commit": "c6f2361301fbd0c768e5b82469f2a2610675c2d8",
+  "environment": "http://127.0.0.1:4002/api/v1",
+  "scope": "QA local integrado, lectura y login demo; sin mutaciones de negocio",
+  "results": [
+    {
+      "id": "INTEGRATED-HEALTH",
+      "status": "PASS",
+      "liveHttp": 200,
+      "readyHttp": 200,
+      "checks": {
+        "postgres": {
+          "status": "up"
+        },
+        "redis": {
+          "status": "up"
+        },
+        "rabbitmq": {
+          "status": "up"
+        }
+      }
+    },
+    {
+      "id": "LOGIN",
+      "status": "PASS",
+      "http": 201,
+      "traceId": "a1013965762aec3abbdd2f8248a1fd1c"
+    },
+    {
+      "id": "KPI-01-NO-SALES",
+      "status": "PASS",
+      "http": 200,
+      "card": {
+        "code": "KPI-01",
+        "value": 0,
+        "status": "AMBAR",
+        "hasData": false,
+        "denominator": 0,
+        "note": "Sin ventas facturadas/confirmadas"
+      },
+      "traceId": "e5d756f0f0bc18b8dc9d0aa64319e2bf"
+    },
+    {
+      "id": "KPI-06-OC",
+      "status": "PASS",
+      "http": 200,
+      "approvalsHttp": 200,
+      "card": {
+        "code": "KPI-06",
+        "value": 0,
+        "status": "AMBAR",
+        "hasData": false,
+        "denominator": 0,
+        "note": "Sin aprobaciones decididas aún"
+      },
+      "totalApprovals": 1,
+      "decidedOC": 0,
+      "decidedOther": 0,
+      "expectedHours": 0,
+      "discriminationExercised": false,
+      "limitation": "No hay decisiones de otro tipo en fixture inicial; no demuestra filtro diferencial."
+    },
+    {
+      "id": "H07-CROSS-SITE",
+      "status": "PASS",
+      "http": 403,
+      "traceId": "f86b2f562ebad87ef5261a52a95704f8",
+      "bodyTraceMatches": true
+    }
+  ]
+}
