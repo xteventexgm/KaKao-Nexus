@@ -12,7 +12,7 @@
 | 5 | Modelo y diccionario de datos | Docs/QA, Dev 1, Auto 1/2 | Borrador | DER, tablas y tipos de tres esquemas; índices; EXPLAIN ANALYZE trazable |
 | 6 | C4 contexto/contenedores/componentes | Docs/QA | Borrador | C4 niveles 1–3 en Markdown y PNG; revisión de servicios e integración pendientes |
 | 7 | Despliegue | Docs/QA, Auto 2 | Borrador | Diagrama Markdown y PNG LAN/VPN y objetivo HTTPS; nodos/puertos/red/configuración final por confirmar |
-| 8 | BPMN AS-IS/TO-BE | Docs/QA | Borrador | 4 archivos BPMN y PNG; matriz causal preparada; revisión en modelador y con equipos pendiente |
+| 8 | BPMN AS-IS/TO-BE | Docs/QA | Validado en Bizagi; aprobación funcional pendiente | 4 BPMN y PNG; matriz causal; Validar todo sin errores, advertencias ni sugerencias (29/12/2026); evidencia en qa/evidence. Pendiente cotejo con equipos. |
 | 9 | BI y KPI | Auto 2, Docs/QA | Parcial | ≥8 KPI, ≥1 IoT; objetivo 10/2; 3 drill-downs; modelo predictivo evaluado |
 | 10 | Informe técnico IoT | Auto 1, Docs/QA | Borrador | Dispositivos, tópicos, QoS, ACL/TLS, reglas y telemetría real |
 | 11 | Arquitectura, ADR, seguridad, resiliencia, OTel | Docs/QA, Auto 2 | Borrador | 6 ADR, controles OWASP, fallos degradados y trazas verificables |

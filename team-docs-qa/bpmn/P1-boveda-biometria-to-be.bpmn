@@ -2,6 +2,7 @@
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Defs_P1" targetNamespace="https://kakao-nexus.example/bpmn">
   <bpmn:message id="Message_Climate" name="Telemetría clima" />
   <bpmn:message id="Message_Bio" name="Evento biométrico" />
+  <bpmn:message id="Message_Dispatch" name="Solicitud de despacho" />
   <bpmn:process id="Process_P1" name="P1. Almacenamiento climatizado, control biométrico y despacho" isExecutable="false">
     <bpmn:documentation>Modelo objetivo no ejecutable. Fuentes: DOC-04 §3, DOC-01, DOC-02/03 y revisión estática del Core main d2111b42. No constituye evidencia de integración real.</bpmn:documentation>
     <bpmn:laneSet id="LaneSet">
@@ -93,6 +94,7 @@
     </bpmn:endEvent>
     <bpmn:startEvent id="Dispatch" name="Solicitud de despacho">
       <bpmn:outgoing>f12</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MED_Dispatch" messageRef="Message_Dispatch" />
     </bpmn:startEvent>
     <bpmn:userTask id="AskDispatch" name="Solicitar venta / despacho de lote">
       <bpmn:incoming>f12</bpmn:incoming>

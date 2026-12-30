@@ -43,6 +43,8 @@ def bpmn(path):
     require(process is not None,path.name+": proceso ausente")
     if process is None:return
     def local(x): return x.tag.rsplit("}",1)[-1]
+    none_starts = [x for x in process.findall("b:startEvent", NS) if not any(local(c).endswith("EventDefinition") or local(c)=="eventDefinitionRef" for c in x)]
+    require(len(none_starts)<=1, path.name+": Bizagi permite un solo evento de inicio simple por proceso")
     nodes={x.get("id"):local(x) for x in process if x.get("id") and
            (local(x).endswith(("Task","Event","Gateway")) or local(x)=="task")}
     fwd=defaultdict(list); rev=defaultdict(list)
