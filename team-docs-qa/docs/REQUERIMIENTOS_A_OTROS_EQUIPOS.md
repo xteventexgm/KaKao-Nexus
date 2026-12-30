@@ -1,0 +1,48 @@
+# Requerimientos y dependencias del Equipo 3 — Arquitectura, Documentación, BPMN y QA
+
+**Responsable:** Kevin Joel Román Cabrera (Equipo 3)  
+**Fecha y hora de emisión:** 2026-12-29 20:49:36 -05:00 (America/Guayaquil)  
+**Versión:** 1.0  
+**Rama:** `docs/qa-kevin`  
+**Entrega:** 06/01/2027; objetivo interno QA: 04/01/2027, 18:00, condicionado a disponibilidad del sistema.
+
+## 1. Integración y control de versiones
+
+El líder revisa cada rama localmente y decide su incorporación a main. Equipo 3 no modifica código de otros equipos ni hace merge a main. Cada cambio debe comunicarse indicando rama, SHA, fecha/hora, archivos afectados, cambios de contrato y pasos para reproducir. Referencias revisadas: Core `feat/core-frontend-proposals` (`34fbf16`), Ops `feat/ai-bi-ops-cortex` (`6f9b28b`), main `d2111b4`. Core comunicó una actualización; confirmar SHA de cambios posteriores. Las correcciones reportadas no se consideran verificadas hasta realizar retest QA.
+
+## 2. Solicitudes y criterios de aceptación
+
+P0: bloquea pruebas críticas/aceptación. P1: necesaria para evidencia o cierre documental. Los pendientes no son bugs confirmados.
+
+| ID | Prioridad | Responsable sugerido | Requerimiento de Docs/QA | Criterio de aceptación / evidencia | Estado inicial |
+|---|---|---|---|---|---|
+| REQ-QA-01 | P0 | Líder / Core / Ops | Versión candidata y ambiente de pruebas local/LAN/VPN; URLs API, web y APK | SHA, procedimiento de arranque, health live/ready OK, acceso autorizado, fecha de disponibilidad | Pendiente |
+| REQ-QA-02 | P0 | Core | Usuarios demo por rol/sede, fixtures reiniciables, OpenAPI, migraciones y seed | Login confirmado; lote de cinco unidades, OC crítica y lote en cuarentena identificables; credenciales por canal privado, no Git | Pendiente |
+| REQ-QA-03 | P0 | Core / BI / Web | H-01–H-03: KPI-03, KPI-08 y datos ausentes | Fórmula, unidad, período, fuente y denominador acordados; fixture conocido; UI distingue hasData=false; retest | Correcciones reportadas; retest pendiente |
+| REQ-QA-04 | P0 | Core / Web / Móvil | H-04: aislamiento de sede, RBAC y SoD | Acceso ajeno rechazado sin fuga, control positivo, bloqueo de autoaprobación y evidencia auditable | Corrección reportada; retest pendiente |
+| REQ-QA-05 | P0 | Core / Web / Móvil / líder | H-05: política REQUIRE_RECEPTION_DOCUMENT para demo | Decidir si es obligatorio; recepción con documento y SHA-256; caso sin evidencia conforme a política; auditoría | Decisión pendiente; flag false por defecto |
+| REQ-QA-06 | P0 | Core / Web / Móvil / IoT | H-06: liberación de cuarentena | Solicitud request-release, rol/sede, separación de funciones, firma según política, transición y auditoría | Implementación reportada; E2E pendiente |
+| REQ-QA-07 | P0 | Web / Móvil | Flujos venta, kardex, OC > USD 2.000, QR, alertas, documentos y APK | URL/build y pasos vigentes; verificar web y móvil; informar estado de registro y push | Pendiente |
+| REQ-QA-08 | P0 | IoT / Biometría | Contratos MQTT, telemetría, excursión térmica, deduplicación, bio-01 y firma | Payload sanitizado, fecha/hora, cuarentena y bloqueo, firma física autorizada, auditoría; distinguir simulación de hardware | Pendiente |
+| REQ-QA-09 | P0 | Core / Ops | Integrar Docker en kakao-nexus-net, dependencias y puertos | Compose integrado u override, sin duplicar BD/volúmenes/puertos; health checks y arranque reproducible; mantener Compose dev aislado | Pendiente |
+| REQ-QA-10 | P1 | Core / Ops | Trazas, métricas y logs correlacionados vía OpenTelemetry | Configurar endpoint efectivo del Collector; evidencias Tempo, Prometheus, Loki y Grafana con servicio y trace_id; acordar mecanismo de métricas (OTLP o scrape directo /metrics, sin duplicar series), logs OTLP o alternativa acordada | Trazas implementadas en código; integración y señales restantes pendientes |
+| REQ-QA-11 | P1 | BI / Ops | ETL, analytics.*, dashboards, diez KPI y métrica predictiva | DDL/diccionario, cálculo/fuente, captura Metabase y reconciliación con datos transaccionales | Pendiente |
+| REQ-QA-12 | P1 | IA / Ops / Core | Servicio IA, contratos, fuentes, autorización y degradación | Respuesta con fuentes, respeto rol/sede, consulta ajena bloqueada y fallback medible; sin credenciales administrativas ni biometría | Pendiente |
+| REQ-QA-13 | P0 | Core / Ops | Ambiente de carga aislado y fixture reiniciable | Autorizar k6: 30 intentos independientes sobre lote de cinco unidades, 5 ventas exitosas, 25 conflictos y stock final cero; métricas y consulta posterior. No producción | Pendiente |
+| REQ-QA-14 | P1 | Ops | Backup/restore, despliegue y seguridad | Restore en BD temporal, evidencia antes/después, CI, escaneos de dependencias/secretos/contenedores y HTTPS de demo si aplica | Pendiente |
+| REQ-QA-15 | P1 | Todos | Documentar cambios y resultados reproducibles | Fecha/hora/zona, rama, SHA, precondiciones, pasos, esperado/observado, evidencia sanitizada y responsable | Actualización continua |
+
+## 3. Entregables y compromisos del Equipo 3
+
+- Cuatro BPMN AS-IS/TO-BE y PNG; validación global exitosa en Bizagi el 29/12/2026 (sin errores, advertencias ni sugerencias); cotejo funcional aún pendiente.
+- C4, despliegue, ADR, DER/diccionario, catálogo KPI, informes IoT/seguridad/IA, manuales y defensa: revisar contra versión integrada.
+- Plan y scripts Playwright, k6, negativos; ejecutar pruebas autorizadas, documentar resultados reales, incidencias y retests.
+- Consulte [seguimiento backend](../reports/revision-backend-2026-12-29.md), [incidentes](../reports/incidentes.md), [plan QA](../qa/plan-pruebas.md), [rúbrica](../planning/control-rubrica.md) y [validación BPMN](../bpmn/validacion-modelos.md).
+
+## 4. Historial de comunicaciones y respuestas
+
+| Fecha y hora (UTC-05:00) | Versión / responsable | Cambio o comunicación | Estado |
+|---|---|---|---|
+| 2026-12-29 20:49:36 -05:00 | v1.0 / Equipo 3 | Emisión de requerimientos; líder indicó revisión local de ramas antes de integrar a main; Core informó actualización; SHA posterior a 34fbf16 por confirmar | Retests no ejecutados |
+
+Para responder: añadir fila con fecha/hora/zona, ID REQ-QA, equipo, rama/SHA, solución o evidencia y estado (recibido / en curso / corregido reportado / verificado QA / bloqueado). Conservar historial; si cambia el criterio, indicar versión y motivo. No publicar claves, contraseñas, JWT, datos privados, plantillas/imágenes de huella o dumps reales.

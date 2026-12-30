@@ -2,6 +2,10 @@
 
 Guía completa: [DOC-04 — Guía Equipo Documentación, BPMN & QA (PDF)](./planning/04_Guia_Equipo_Documentacion_Arquitectura_BPM_QA.pdf)
 
+## Coordinación con equipos
+
+[Requerimientos a otros equipos, criterios e historial](docs/REQUERIMIENTOS_A_OTROS_EQUIPOS.md). Documento vivo de solicitudes de QA.
+
 ## Estructura
 - **`planning/`:** Los 4 documentos PDF maestros del proyecto (`DOC-01` a `DOC-04`).
 - **`architecture/`:** Diagramas C4 (Contexto, Contenedores, Componentes), Diagrama de Despliegue y `adr/` (ADR-001 a ADR-006).

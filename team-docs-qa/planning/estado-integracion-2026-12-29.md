@@ -44,3 +44,6 @@ Registrar como incidente técnico únicamente si se reproduce en un ambiente aut
 Se obtuvo la rama `feat/core-frontend-proposals` commit `34fbf16`. Se preparó fuera del repositorio una copia aislada del backend y contratos, con Compose local restringido a loopback y credenciales aleatorias. Se verificó Node 24.15.0; WSL y Docker no están instalados. Pendiente instalación con reinicio si corresponde, validación de Compose y arranque. No se han ejecutado pruebas de integración ni de carga. Ver [seguimiento de correcciones](../reports/revision-backend-2026-12-29.md).
 
 WSL 3.0.5 y VirtualMachinePlatform instalados según salida de PowerShell del responsable; reinicio pendiente. Instalación de Docker Desktop detenida en la solicitud de aceptación de condiciones del origen msstore. Todavía no hay motor Docker verificado.
+
+
+Actualización 2026-12-29 20:49:36 -05:00: usuario reinició Windows; WSL 3.0.5 confirmado y Docker Desktop 4.103.0 instalado según Winget. CLI Docker 29.10.2 y Compose 5.8.1 comprobados; acceso al motor denegado desde la sesión del asistente, pendiente verificar en PowerShell normal tras la bienvenida. Requerimientos emitidos en [documento de equipos](../docs/REQUERIMIENTOS_A_OTROS_EQUIPOS.md).
