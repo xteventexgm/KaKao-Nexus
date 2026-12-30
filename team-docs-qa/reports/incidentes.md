@@ -15,3 +15,8 @@ Fuentes: `team-core/backend/src/modules/iot-bridge/dashboard.service.ts`; módul
 
 ## Incidentes reproducidos en ambiente integrado
 Aún no hay registros reejecutados por QA. Crear entradas únicamente al observarlos, enlazando evidencia. No eliminar hallazgos descartados; indicar razón, versión y evidencia de descarte.
+
+
+## Actualización recibida de Core — 29/12/2026
+
+Se verificó la existencia de la rama de actualización `feat/core-frontend-proposals` (commit `34fbf16`). El equipo Core reporta ajustes a H-01–H-06. H-05 requiere además una decisión de política de evidencia. No se cierran los hallazgos: todos requieren retest independiente; se conserva el baseline histórico de la tabla. Véase [matriz de respuesta y retest](revision-backend-2026-12-29.md).
