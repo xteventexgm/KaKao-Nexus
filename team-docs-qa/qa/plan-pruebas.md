@@ -47,3 +47,10 @@ Actualizacion 2026-12-30 12:33:05 -05:00 : QA-01 Web d2111b4 + Core c6f2361: Pla
 
 
 Actualizacion 2026-12-30 12:37:29 -05:00 : QA-10 PASS local integrado c6f2361: 8/8 etapas, 5/5 comparaciones, 36 tablas y 142 filas (public 32/136, iot 4/6: 4 muestras clima y 2 dead letters), tres esquemas, extensiones pgcrypto 1.4 y TimescaleDB 2.32.3. Dump completo 117175 bytes, duracion 20,97 s (local); 7 ventas, 7 facturas, 33 registros auditoria, stock agregado 193, movimientos -7 y una aprobacion pendiente coinciden; fuente estable segun checks, base y archivo temporales eliminados. Advertencia de FK circular continuous_agg no bloqueante en esta corrida, sin desactivar constraints. El esquema analytics existe pero no tiene tablas en esta captura; no se certifica restauracion de datos ETL ni recuperacion de toda la infraestructura. No es RTO/RPO productivo. [Evidencia](evidence/QA-10-local-restore-dbeb70288d5648fcb3105b71b0d16df7.json).
+
+
+## Preparacion de pruebas finales sin repetir mutaciones - 2026-12-30 16:17:32 -0500
+
+Se actualizo la suite Playwright QA-02 para distinguir el rechazo por cuarentena de un 409 generico y permitir el caso de gerente general autorizado sin sede fija para fixture GYE (opcional y exclusivo de QA-02); QA-03 comprueba tambien el estado de la OC vinculada, antes y despues de la firma fisica. Sintaxis y descubrimiento de tres tests correctos; no ejecutados en esta revision. Ver [README suite](e2e-playwright/README.md). Los resultados anteriores permanecen con su alcance original; no declarar tercer E2E PASS sin sesion fisica, ni dos E2E completamente automatizados por la evidencia secuencial de QA-02.
+
+Orden de cierre cuando los responsables confirmen candidato: 1) revisar solo cambios nuevos y health con ambiente autorizado; 2) QA-03 fisico, QA-08 conversacional y APK/recepcion segun equipo; 3) BI/IA, Grafana y restore Ops sobre entorno final; 4) retest focalizado de incidencias corregidas y flujos afectados; 5) ensayo y verificacion de 15 entregables. No repetir casos PASS sin necesidad ni cambiar tecnologias.

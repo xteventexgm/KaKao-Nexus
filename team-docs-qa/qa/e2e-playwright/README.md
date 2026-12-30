@@ -58,3 +58,14 @@ Web snapshot d2111b4 (servidor local 127.0.0.1:3003, NEXT_PUBLIC_API_URL=127.0.0
 ## Regresion QA-01 integrada - 2026-12-30 12:33:05 -05:00
 
 Playwright 1/1 PASS (3727 ms, sin reintentos), Web d2111b4 y Core c6f2361; stock QR-MCH-WEB-001 50->49, una venta facturada, factura emitida, kardex -1 y 7/7 postcondiciones verificadas en consulta posterior. [Evidencia minimizada](../evidence/QA-01-web-sale-c6f2361.json). Un primer intento de leer el reporte JSON uso una ruta de suite incorrecta; se corrigio en la consulta de solo lectura, no hubo segunda venta. Fixture consumido en una unidad; no repetir con expectativa inicial 50. QA-02 visual y funcional local documentado en ../retest-iot-c6f2361.md; QA-03 pendiente de lector real.
+
+
+## Preparacion de la suite para el cierre conjunto (sin ejecucion funcional nueva) - 2026-12-30 16:17:32 -0500
+
+Candidato de referencia c6f2361 y Web d2111b4. QA-01 conserva el caso ya verificado. QA-02 local previo fue secuencial, no una ejecucion completa del test Playwright; QA-03 fisico no ejecutado. Se ajustaron exclusivamente aserciones QA:
+
+- QA-02 admite un perfil demo separado mediante QA_CLIMATE_SELLER_EMAIL / QA_CLIMATE_SELLER_PASSWORD (ambas presentes si se usa), o el perfil QA_SELLER existente. Si la sede del lote no dispone de vendedor/gerente de sede y el lider autoriza gerente general sin sede fija, habilitar ademas QA_CLIMATE_GLOBAL_MANAGER=YES para ese caso. El test exige que la bodega pertenezca a la sede del fixture. No usar esta excepcion para QA-01 ni con credenciales reales. Se comprueba conflicto 409 especificamente por CUARENTENA_CALIDAD, aviso visible, estado y stock intactos, y sin movimientos nuevos. Captura MQTT, alerta persistente y sugerencia SCM siguen como evidencia coordinada.
+- QA-03 confirma que la solicitud se refiere a una OC >2000, estado PENDIENTE_APROBACION antes de la firma, sede y SoD; tras firma fisica espera aprobacion BIOMETRIC_PHYSICAL, identidad del aprobador y OC APROBADA a traves de GET /scm/purchase-orders. No invoca el endpoint de decision ni publica un evento biometrico falso. Fuente fisica y auditoria deben ser entregadas por Auto 1 con evidencia autorizada.
+- No ejecutar sin lote nuevo disponible para QA-02 y OC critica nueva pendiente para QA-03. El lote anterior GYE sigue en cuarentena. Coordinar el disparo externo cuando consola muestra LISTO; si falla la precondicion no forzar evento. Verificar resultado y redactar el reporte antes de publicarlo.
+
+Verificacion offline: node --check de tests/flows.spec.mjs OK; npm run list descubre 3 pruebas QA-01/02/03, sin ejecutar ninguna. El ajuste esta contrastado contra el codigo de referencia; su comportamiento en un stack nuevo requiere retest coordinado. No se modifica Core, Web, IoT ni configuracion operativa.

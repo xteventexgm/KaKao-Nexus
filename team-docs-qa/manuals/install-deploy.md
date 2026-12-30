@@ -93,3 +93,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\team-docs-qa\qa\backup-res
 ```
 
 [Resultado](../qa/evidence/QA-10-local-restore-dbeb70288d5648fcb3105b71b0d16df7.json): 8/8 etapas, 36 tablas/142 filas, limpieza temporal y fuente estable; el esquema analytics no tenía tablas. No sustituye el procedimiento Ops de backup.sh/restore-test.sh ni demuestra Cloud HTTPS. Pendiente validar con responsables el despliegue final, el APK, la conexión de bio-01 y los scripts finales. No iniciar el entorno antiguo junto al integrado ni borrar volúmenes.
+
+
+## Reanudacion segura para el ensayo en el entorno local conservado - 2026-12-30 16:17:32 -0500
+
+Si se utiliza el snapshot local c6f2361 ya verificado, no volver a ejecutar los comandos de clonacion, seed o migracion por rutina. Primero comprobar contenedores existentes y su estado (docker ps -a); iniciar exclusivamente el entorno solicitado con archivos locales y secretos privados conservados. Evitar arrancar stacks anteriores simultaneamente. Los comandos de desarrollo del inicio de este manual son una alternativa preliminar; el procedimiento Cloud final se validara con Ops cuando publique URL y configuracion. [Punto de reanudacion](../planning/reanudacion-2026-12-30.md).
+
+En la coordinacion: reservar lote nuevo para excursiones, OC pendiente independiente para firma, usuario autorizados y ventana; no restablecer los fixtures ya consumidos ni exponer endpoints administrativos. Ejecutar solo pruebas afectadas por nuevas versiones. Para detener usar stop, nunca down -v ni prune.

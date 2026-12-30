@@ -130,3 +130,8 @@ Se cotejo DOC-04 pp. 2-7 (estructura, insumos, BPMN, ADR, manuales, nueve prueba
 ## Informe de incidentes y arquitectura consolidado - 2026-12-30 16:03:33 -0500
 
 [Incidentes](../reports/incidentes.md): cuatro comportamientos diferenciados reproducidos (H-02, H-07, KPI-06 y observacion Grafana) con evidencia, causa y retest/cierre local cuando existe correccion; H-08 se mantiene como hallazgo de seguridad, no bug explotado. [Arquitectura/seguridad/OTel](../reports/arquitectura-seguridad-otel.md) y [gobernanza IA](../reports/gobernanza-ia.md) distinguen controles comprobados y pendientes de equipo. No se declara aceptacion final de 11/12 ni una nueva ejecucion. Documentacion revisable adelantada respecto a 01/01.
+
+
+## Preparacion final de lo que depende de QA - 2026-12-30 16:17:32 -0500
+
+Sin cambios de funcionalidades ajenas y con material documental publicado 8bf2de4, se prepara retest de los dos escenarios conjuntos: QA-02 completa aserciones de rechazo/stock y QA-03 verifica OC vinculada y firma. Sintaxis y listado de tres casos verificados, no hay ejecucion adicional. [Detalle](../qa/e2e-playwright/README.md). No se completa la cuota de tres E2E funcionales hasta que las pruebas restantes se ejecuten en ambiente autorizado. Se requiere coordinacion real Auto 1/Dev 2/Auto 2 para cerrar versiones finales.

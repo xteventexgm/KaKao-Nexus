@@ -113,3 +113,22 @@ Core 159c724, QA-04 PASS 30/5/25 y QA-01 Web d2111b4 PASS con fixture QR-MCH-WEB
 Base main c6f2361 (Core 11ad161, Ops e IoT integrados). Core: H-08 retest de mitigacion Trivy 512->16 registros, 1->0 criticos, 119->3 altos (un CVE de BusyBox en tres paquetes); riesgo residual para acuerdo del lider, no exigir nueva migracion. KPI-01 sin ventas PASS; KPI-06 excluye liberacion de cuarentena PASS; H-06 12/12 y H-07 403 PASS en entorno local. Venta API 201 facturada y correlacionada Tempo/Loki. No hay peticion adicional a Dev 1 por estos casos.
 
 Ops (Auto 2): consulta de paneles Grafana muestra tres paneles sin series de contador interno OTEL por sufijo `_total`; nombres reales `otelcol_receiver_accepted_spans`, `otelcol_receiver_accepted_log_records`, `otelcol_exporter_sent_spans` (sin sufijo), con datos al consultar variantes. Revisar tambien paneles con fallback a cero. Ajuste de consultas propuesto, sin cambio de infraestructura. [Evidencia](../qa/evidence/retest-grafana-c6f2361.json). RPS y p95 tienen series; logs y trazas de venta 201 y 403 verificadas. Resto de dependencias mantiene prioridad academica; Auto 1: coordinar MQTT/lector fisico, sin simular firma como evidencia real.
+
+## Corte de dependencias para cierre y revision del lider - 2026-12-30 16:09:37 -0500
+
+Referencia remota docs/qa-kevin 8bf2de4, main c6f2361, Core 11ad161, IoT b717d8d, Ops 1f5db07. Ocho ramas sin cambios respecto al corte anterior; PR #3 integrado con versiones anteriores, no hay PR abierto. QA-01/02/04/09/10 local cubiertos; no repetirlos desde cero. El actual paquete publicado esta listo para revision documental; al comparar cambios desde ancestro comun no hay archivos modificados simultaneamente por main y la rama Docs/QA (esto no reemplaza el check de un PR).
+
+| Responsable | Insumo necesario para cerrar segun guias | Momento / respuesta minima |
+|---|---|---|
+| Lider | Revisar paquete 8bf2de4 y coordinar nuevo PR a main; aprobar politica recepcion H-05, catalogo KPI con BI, version y ambiente final. | Confirmar decisiones y programar pruebas; no merge unilateral de QA. |
+| Dev 1 | Confirmar version final de OpenAPI/Prisma, matriz RBAC y planes EXPLAIN (evidencia actual existente); apoyar OC critica y politica foto. | Solo informar cambios respecto a 11ad161 y fixture/flujo para demo. H-07, KPI-01/06 y H-06 API ya retesteados; seguridad backend mitigada, no exigir migracion. |
+| Dev 2 | APK ejecutable conectado al candidato, QR/recepcion con foto y flujo movil, evidencia de UI; confirmar H-02 ya comunicado (sin datos) y estado de hallazgos de dependencias Web/Movil. | Facilitar build, URL, commit, prueba o pendiente. No pedir nueva funcionalidad fuera de DOC-04. |
+| Auto 1 | Coordinar QA-03 con lector real bio-01, OC >2000, SoD, evidencia de firma y tres fallos; logs/fotos autorizados, pruebas restantes de puerta/tolva. | Segun entrega oficial de hardware e IoT. QA-02 sensor simulado y QA-09 local ya ejecutados. |
+| Auto 2 | DDL/ETL analytics, Metabase con 3 drill-downs y catalogo 10 KPI; ML MAE/RMSE/MAPE; IA con fuentes/uso y prueba QA-08 negativa; Grafana/OTel, backup/restore Ops y HTTPS final. | Respetar fechas de DOC-04; compartir commits y evidencias a medida que queden listos, no exigir todo hoy. Ver propuesta KPI en [catalogo](../data-model/catalogo-kpi.md). |
+
+Se leera nuevamente PENDIENTES_Y_DEPENDENCIAS.md de Auto 2 cuando cambie su rama. QA ya entrego TO-BE, C4, catalogo versionado, retest Trivy y correlacion local Core. Lo pendiente de definiciones KPI se propone para acuerdo con lider/BI, no se ordenan cambios de tecnologia. Ensayo y retests de version final se coordinan con los cinco integrantes. Evidencias con fecha, hora, rama/commit y sin credenciales; no asumir comunicacion enviada hasta confirmacion de Kevin.
+
+
+## Comunicacion confirmada y avance QA propio - 2026-12-30 16:17:32 -0500
+
+Kevin confirma que envio al grupo el aviso de disponibilidad de la rama 8bf2de4 y las dependencias restantes. No se han recibido respuestas nuevas en esta revision; esperar commits/evidencias y no reiterar solicitudes ya comunicadas. QA prepara las aserciones del test del lector fisico y de la excursión (sin ejecutar), y mantiene catalogo propuesto sujeto a aprobacion lider/BI. Para el próximo retest coordinado se necesita solo confirmacion de fixture/usuario/fecha y commit/version; no pedir cambio de tecnologia ni duplicar trabajo.
