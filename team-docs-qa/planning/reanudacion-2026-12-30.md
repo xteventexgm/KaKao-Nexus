@@ -30,3 +30,8 @@ Apagado: detener contenedores de proyectos locales identificados por etiqueta co
 Reanudar: abrir Docker, consultar docker ps -a, iniciar solo los contenedores existentes del integrado en orden Ops, EMQX, Core, ingesta, verificar health y puertos 4002/4012/18084; si falta contenedor consultar antes de recrear. Solo si se requiere Web, arrancar snapshot d2111b4 en 3003 con API 4002. No iniciar los dos entornos antiguos junto al integrado. Revisar git status y referencia de rama; cotejar nuevos commits de los equipos sin merge/pull indiscriminado.
 
 Proximos pasos: actualizar diagramas C4 y despliegue (MD + PNG) con estado real y objetivo separado; consolidar manuales y defensa, control oficial DOC-04; retestear H-02 solo ante cambio Dev 2 y coordinar QA-03 lector real. BI/IA, APK, HTTPS y resto de evidencias se incorporan cuando los responsables las entreguen, sin ampliar alcance. Cronograma: 30-31 diciembre documentacion; 1 enero revision; feature freeze 3 enero 20:00; meta personal 4 enero 18:00, cierre oficial 6 enero 11:30 antes de defensa 13:30.
+
+
+## Reanudacion de la tarde - 2026-12-30 15:56:09 -0500
+
+Checkpoint publicado 924c168 confirmado al retomar. C4 contexto, contenedores, componentes y despliegue local/objetivo actualizados con cuatro PNG. No se cambia el candidato ni se tocan datos, servicios o ramas ajenas. Siguiente bloque: consolidacion de defensa, manuales y evidencias contra DOC-04; retests solo cuando exista actualizacion o coordinacion. Mantener fecha interna 4 de enero y alcance universitario.

@@ -115,3 +115,18 @@ Referencia DOC-04 pp. 6–7 y DOC-01 p. 9; Día 3 del cronograma. Candidato inte
 | 15 | Defensa | Guion 20 min y evidencia inicial | Presentación/ensayo cronometrado, demo final | Todos |
 
 Prioridad: completar documentación que depende de QA sin esperar todo el equipo. No exigir cambios de tecnología, no etiquetar observaciones como bloqueantes sin acuerdo. La ausencia de tablas analytics en c6f2361 es una dependencia de avance, no un incidente nuevo. No declarar 15/15 hasta comprobar todos los criterios.
+
+
+## Actualizacion C4 y despliegue (entregables 6 y 7) - 2026-12-30 15:56:09 -0500
+
+C4 niveles 1-3 y despliegue actualizados a c6f2361 en Markdown/Mermaid y cuatro PNG regenerados. Se distingue codigo identificado, evidencia QA local (Web, Core, EMQX, ingesta, PostgreSQL y OTel Core) y objetivo pendiente (APK, hardware, BI/IA, Cloud HTTPS). [Arquitectura](../architecture/README.md). Entregable 6 documental disponible para revision; 7 local documentado y final pendiente de Ops/lider. Sin nuevas exigencias ni cambios a otros equipos.
+
+
+## Auditoria de cierre documental - 2026-12-30 16:00:30 -0500
+
+Se cotejo DOC-04 pp. 2-7 (estructura, insumos, BPMN, ADR, manuales, nueve pruebas y defensa). Se consolido [indice de nueve tipos de pruebas](../qa/evidence/README.md) y [guion de defensa/ensayo](guion-defensa.md). No declarar 15/15: entregables 6 y 8 disponen de artefactos para revision; 5, 7, 10-14 dependen parcialmente de evidencia final; 15 tiene guion, no ensayo; 1-4 y 9 son entregas grupales. Restan QA-03 fisico, QA-08 conversacional, evidencia de otros responsables (segun plazos DOC-04), validacion final y ensayo. La prueba local QA-10 no reemplaza scripts Ops. El registro de incidentes no debe contabilizar hipotesis como bugs confirmados. No introducir nuevos criterios ni repetir pruebas de mutacion sin cambios y fixtures nuevos.
+
+
+## Informe de incidentes y arquitectura consolidado - 2026-12-30 16:03:33 -0500
+
+[Incidentes](../reports/incidentes.md): cuatro comportamientos diferenciados reproducidos (H-02, H-07, KPI-06 y observacion Grafana) con evidencia, causa y retest/cierre local cuando existe correccion; H-08 se mantiene como hallazgo de seguridad, no bug explotado. [Arquitectura/seguridad/OTel](../reports/arquitectura-seguridad-otel.md) y [gobernanza IA](../reports/gobernanza-ia.md) distinguen controles comprobados y pendientes de equipo. No se declara aceptacion final de 11/12 ni una nueva ejecucion. Documentacion revisable adelantada respecto a 01/01.

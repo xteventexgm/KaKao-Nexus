@@ -79,3 +79,13 @@ QA-10 PASS local integrado c6f2361: 8/8 etapas, 5/5 comparaciones, 36 tablas y 1
 ## Revisión de documentación y tablero — 2026-12-30 12:44:40 -05:00
 
 Manual ejecutivo con capturas del tablero, ERP/SCM, gemelo/certificado y rechazo; manual instalación actualizado con entorno de pruebas y restore. DDL IoT y UserPushToken documentados a partir de c6f2361. [Control actualizado](control-rubrica.md). H-02 continúa reproducible: 5 indicadores sin muestra se muestran como cero; [captura](../qa/evidence/web-dashboard-c6f2361-kpis.png). No es fallo nuevo ni cambio de alcance; Dev 2 ya tiene solicitud. Analytics/IA y lector físico conservan dependencias de la guía.
+
+
+## Arquitectura y despliegue - 2026-12-30 15:56:09 -0500
+
+Retomado desde docs/qa-kevin 924c168. Referencias consultadas: main c6f2361, Core 11ad161, IoT b717d8d, Ops 1f5db07. Sin cambios respecto al checkpoint segun consulta de ramas. Diagramas C4 y de despliegue actualizados y PNG regenerados [ver arquitectura](../architecture/README.md). Se mantienen evidencias locales previas; no se arrancaron servicios ni se repitieron pruebas.
+
+
+## Verificacion remota y consolidation - 2026-12-30 16:00:30 -0500
+
+Consulta GitHub de ocho ramas: main c6f2361, develop 83f2b6f, docs/qa-kevin 924c168, feat/ai-bi-ops-cortex 1f5db07, feat/core-complete 5bf4d5a, feat/core-foundation ec9d169, feat/core-frontend-proposals 11ad161, feat/iot-biometric-platform b717d8d. Las ocho comparaciones fueron identical, sin commits nuevos respecto de referencias locales. PR #3 ya fue integrado en main con revision anterior 936016f; no hay PR abierto en consulta. docs/qa-kevin publicado difiere de main (5 commits propios por delante, 12 por detras; 53 archivos del alcance team-docs-qa). Agrupar cambios de arquitectura y cierre documental antes de solicitar nuevo PR; revisar con lider, no mergear de forma unilateral. El CI de un futuro PR no esta comprobado. No repetir pruebas ni iniciar Docker en esta revision.
