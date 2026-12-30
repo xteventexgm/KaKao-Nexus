@@ -57,3 +57,12 @@ Backend local 34fbf16: 15/15 smoke y 4/4 negativas HTTP PASS. Auditoria 8/8 rech
 Frontend (Dev 2) / BI: H-02 reproducido en web d2111b4 + backend 34fbf16; los KPI-05/09/10 indican hasData=false, denominator=0 en API pero UI muestra 0 % AMBAR sin "Sin datos". Ajustar renderizado para distinguir ausencia de muestras de medicion real; confirmar criterio con BI, informar commit de correccion para retest. Ver [registro](../reports/incidentes.md).
 
 QA-04 k6 PASS funcional local (5 de 30 ventas, 25 conflictos de stock, stock 0, p95 225.26 ms, cinco movimientos y facturas). Solicitar fixture independiente de venta web (lote disponible y stock >=1, cliente de misma sede) para QA-01 en version integrada. No reutilizar lote agotado ni resetear evidencias. Smoke web: 4/4 PASS; E2E completos pendientes.
+
+
+## Actualizacion QA - 29/12/2026 21:44:08 (UTC-05:00)
+
+QA-01 PASS: venta desde la web, stock 2 -> 1, kardex -1, factura EMITIDA, Playwright 1/1 (4954 ms). Core 34fbf16 / web d2111b4. No se requiere correccion de este flujo en la version probada; repetir tras integrar.
+
+H-05 (Core, Frontend movil y lider): fixture de recepcion SIMULADA sin foto aceptado HTTP 201 en el entorno local. Acordar politica REQUIRE_RECEPTION_DOCUMENT=true en entrega si es obligatoria la evidencia fotografica; compartir version y fixture con documento valido para retest. No afirmar que se valido foto real.
+
+Pendientes de comunicacion: H-02 (Frontend/BI, mostrar "Sin datos" cuando hasData=false), H-07 (Core/Ops, trace ID unico antes de guards), H-05 (politica documento). Para QA-02/03, Auto 1/Lider: confirmar broker MQTT, salida de eventos y terminal bio-01 fisica, disponibilidad para pruebas coordinadas y commit de integracion. No simular los disparadores y reportarlos como reales.

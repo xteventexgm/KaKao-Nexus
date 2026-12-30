@@ -6,7 +6,7 @@
 |---|---|---|
 | Unitarias | Reportadas por Dev 1 | 15/15 según [reporte de backend](../qa/evidence/backend-test-results.md); repetir en versión final, cubrir umbrales |
 | Integración | Reportadas por Dev 1 | 6/6 mismo reporte, revisar OC, cuarentena y transacción |
-| E2E Playwright | Pendiente | Venta, excursión y OC biométrica en entorno demo |
+| E2E Playwright | 1/3 PASS local | QA-01 venta web aprobada; excursión y OC biométrica en entorno demo |
 | MQTT | Pendiente | QoS, ACL, LWT, buffer / reconexión con Auto 1 |
 | Carga | PASS en backend local | [QA-04 k6](../qa/load-k6/README.md); 30 intentos, 5/25, stock final 0, p95 225.26 ms; falta regresion integrada |
 | Negativa | Parcialmente ejecutada en API local | [RBAC/SoD](../qa/negative-auth/README.md); chat injection aparte |
@@ -63,3 +63,20 @@ Frontend web d2111b4 (sin diferencias en team-core/web respecto de Core 34fbf16)
 Playwright Chromium: 4/4 comprobaciones smoke PASS (pagina de login 200, login real 201, navegacion a Centro Gerencial, diez KPI API 200 y diez tarjetas visibles). Tres comprobaciones especificas de presentacion H-02 FAIL: KPI-05, KPI-09 y KPI-10 tienen hasData=false, denominator=0, value=0 y status AMBAR en API, pero las tarjetas muestran 0 % y AMBAR sin texto "Sin datos" ni equivalente. El backend ya distingue ausencia de muestras; la UI baseline no lo comunica. No se modificaron datos de negocio.
 
 Evidencia [JSON](../qa/evidence/web-smoke-2026-12-29.json) y [captura de las tarjetas](../qa/evidence/web-smoke-2026-12-29-kpis.png) (solo datos demo). El smoke no equivale a QA-01, QA-02 ni QA-03. QA-01 necesita un nuevo lote demo con stock, porque el fixture de carga quedo agotado; no resetear la base indiscriminadamente. QA-02 y QA-03 siguen pendientes de MQTT y lector fisico.
+
+
+## QA-01 - Venta web, stock y kardex - 29/12/2026 21:44:08 UTC-05:00
+
+Responsable: Docs/QA. Frontend d2111b4, backend 34fbf16, entorno Docker aislado, Playwright Chromium. Nuevo fixture QR-QA-WEB-13F6F19D, sede MCH, bodega BOD-MCH-A y cliente demo CLI-B2B-001. Preparado mediante creacion de lote, OC demo OC-2026-3925 por USD 2 y recepcion simulada completa de 2 unidades; sin foto fisica (politica local permite documento opcional). No es prueba de recepcion real. Se conserva el lote de k6 agotado.
+
+| Asercion | Esperado | Observado |
+|---|---|---|
+| Inicio de sesion real e identidad de sede | Valido | PASS |
+| Venta por formulario web | HTTP 201 | PASS |
+| Stock inicial / final | 2 / 1 | 2 / 1 |
+| Movimiento asociado a venta | SALIDA_VENTA, -1 | PASS; saldo 1 |
+| Confirmacion en interfaz | Numero de orden visible | PASS |
+| Factura emitida (consulta posterior) | Factura EMITIDA | PASS; venta FACTURADA |
+| Lote de carga anterior | Stock 0 intacto | 0 |
+
+Playwright: 1 passed, duracion del caso 4954 ms, 0 reintentos. Orden VTA-2026-804594. **QA-01 PASS local**, primer caso E2E obligatorio; QA-02 y QA-03 siguen no ejecutados. El tiempo del caso no es una medicion de latencia API. [Fixture](../qa/evidence/web-sale-fixture-13f6f19d-2540-411e-a2e5-558fbbb8618f.json) y [reporte sanitizado + consulta posterior](../qa/evidence/QA-01-web-sale-2026-12-29.json). H-05: se observo una recepcion simulada HTTP 201 sin documento en la configuracion local; no demuestra cumplimiento de la politica de evidencia fisica. Se requiere decidir si REQUIRE_RECEPTION_DOCUMENT=true en la version de entrega.

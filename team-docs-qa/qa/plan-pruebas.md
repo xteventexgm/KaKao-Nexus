@@ -24,3 +24,6 @@ ID | fecha | requisito | pasos reproducibles | esperado/observado | severidad | 
 
 
 Actualizacion 29/12/2026 21:20:55 UTC-05:00: QA-04 PASS funcional sobre Core 34fbf16 local, tras retest de solo lectura de postcondiciones. 30/5/25, stock cero, cinco salidas y cinco facturas; p95 225.26 ms. [Informe](../reports/informe-pruebas.md). Regresion pendiente en ambiente integrado.
+
+
+Actualizacion 29/12/2026 21:44:08 UTC-05:00: QA-01 PASS (Playwright 1/1, caso 4954 ms, web d2111b4 y Core 34fbf16), venta, stock y kardex verificados junto con factura posterior. QA-02/03 pendientes de MQTT/firma fisica. [Informe](../reports/informe-pruebas.md).

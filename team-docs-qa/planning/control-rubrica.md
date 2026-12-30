@@ -62,3 +62,6 @@ Por cada ejecución: ID, requisito, ambiente, commit, hora, datos demo, resultad
 
 
 - Actualizacion 29/12/2026 21:20:55 UTC-05:00: QA-04 k6 ejecutado y verificado en backend local Core 34fbf16, PASS funcional 30/5/25, stock final cero, p95 225.26 ms, kardex y facturas verificadas. Evidencias originales y retest en qa/evidence; informe de pruebas sigue parcial por los demas tipos requeridos.
+
+
+- Actualizacion 29/12/2026 21:44:08 UTC-05:00: QA-01 E2E web PASS (1/3 casos obligatorios, Core 34fbf16 + web d2111b4). Stock 2 -> 1, venta, kardex y factura verificados. QA-02/03 requieren automatizacion y lector fisico. Informe sigue parcial.

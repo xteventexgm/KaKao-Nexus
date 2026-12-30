@@ -60,3 +60,6 @@ Actualizacion 29/12/2026 21:20:55 UTC-05:00: QA-04 concurrencia k6 PASS funciona
 
 
 Actualizacion 29/12/2026 21:31:32 UTC-05:00: frontend exportado de d2111b4 a copia local separada, npm ci completado (553 paquetes), Next.js 16.5.3 activo en localhost:3000 con API local :4000. Smoke navegador 4/4 PASS; H-02 UI 3/3 FAIL (no distingue sin datos). QA-01 necesita fixture nuevo, QA-02/03 hardware/automatizacion pendientes. No se ha fusionado otra rama ni probado despliegue integrado.
+
+
+Actualizacion 29/12/2026 21:44:08 UTC-05:00: QA-01 E2E PASS en entorno local, venta real demo con lote separado, stock 2 -> 1, kardex y factura emitida. H-05: recepcion simulada sin foto aceptada en configuracion local; decision de politica pendiente. Restan QA-02 y QA-03, escaneo, restore e integracion.

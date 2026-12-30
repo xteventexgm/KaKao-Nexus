@@ -51,3 +51,8 @@ En QA-04 la asercion original exigia cinco ventas CONFIRMADA; la facturacion asi
 ## H-02 - Retest de interfaz reproducido, 29/12/2026 21:31:32 UTC-05:00
 
 Web d2111b4 + backend 34fbf16, entorno local. Entrar con gerente demo MCH y abrir Centro Gerencial. API HTTP 200: KPI-05, KPI-09, KPI-10 con hasData=false, denominator=0, value=0, status AMBAR. Esperado: distinguir "Sin datos" de 0 % medido; observado: las tres tarjetas presentan 0 % y AMBAR sin indicacion de ausencia de muestras. Inspeccion: dashboard-view.tsx pinta value/status sin usar hasData. Correccion solicitada a Frontend: presentar estado explicito sin datos, no interpretar el valor sentinela como medicion; confirmar comportamiento con BI y distinguir de un cero valido. Severidad preliminar media/alta por interpretacion gerencial. Evidencia [JSON](../qa/evidence/web-smoke-2026-12-29.json) y [PNG](../qa/evidence/web-smoke-2026-12-29-kpis.png). El backend pasa el criterio de ausencia de muestras observado; H-02 permanece abierto por interfaz. Commit correctivo y retest pendientes.
+
+
+## H-05 - Comportamiento observado en fixture QA-01, 29/12/2026 21:43:27 UTC-05:00
+
+Core 34fbf16 local, recepcion simulada de OC demo de USD 2, sin documentId: HTTP 201, RECIBIDA_TOTAL, stock de lote nuevo 2. [Evidencia](../qa/evidence/web-sale-fixture-13f6f19d-2540-411e-a2e5-558fbbb8618f.json). Confirma que la configuracion local admite recepcion sin foto; no es una recepcion fisica ni necesariamente bug (regla configurable). Solicitar al lider/Core confirmacion de politica, activar REQUIRE_RECEPTION_DOCUMENT si la guia exige foto obligatoria y verificar rechazo sin evidencia y recepcion con documento valido. H-05 sigue abierto por decision de requisito.

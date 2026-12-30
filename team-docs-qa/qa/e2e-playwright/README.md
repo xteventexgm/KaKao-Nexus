@@ -43,3 +43,8 @@ La sesión restringida tiene una caché de navegador distinta; si falla por ruta
 Copia web d2111b4 fuera del repositorio: entorno QA web d2111b4/team-core/web. Instalacion npm ci con lockfile; .env.local copia de .env.example (no versionada); arrancar npm run dev -- --hostname 127.0.0.1 y navegar http://localhost:3000 (origen CORS permitido). Backend Core 34fbf16 local en :4000, sin reiniciar contenedores.
 
 El script smoke-web-qa.mjs prueba login real, dashboard y visualizacion de KPI-05/09/10 sin datos (solo lectura de negocio). Requiere QA_TEST_CONFIRM=FIXTURE_DEMO_AUTORIZADO y QA_DEMO_PASSWORD en variables de proceso, opcional QA_EVIDENCE_PREFIX unico; el navegador instalado puede requerir PLAYWRIGHT_BROWSERS_PATH de la sesion normal. Evidencia: 4 smoke PASS y 3 indicadores FAIL de H-02. No ejecuta los tres casos E2E obligatorios. Captura solo grid KPI, no credenciales/tokens. No ejecutar QA-01 contra QR-DEMO-CONC-001 agotado por k6.
+
+
+## QA-01 ejecutado - 29/12/2026 21:44:08
+
+1/1 PASS, Chromium headless (QA_HEADLESS=YES), sin reintentos, duracion 4954 ms. Fixture nuevo generado por prepare-sale-fixture.mjs (solo loopback, exige confirmacion demo; muta unicamente el entorno demo; no ejecutar en produccion). Crea lote unico, OC de USD 2 y recepcion simulada sin foto con 2 unidades; verificar politica H-05 antes de extrapolar. La prueba QA-01 existente hizo venta de una unidad por interfaz (HTTP 201), verifico stock y kardex, confirmacion visible; consulta posterior confirmo factura. Ver [reporte](../evidence/QA-01-web-sale-2026-12-29.json) y [fixture](../evidence/web-sale-fixture-13f6f19d-2540-411e-a2e5-558fbbb8618f.json). No repetir en fixture ya utilizado sin reservar uno nuevo; QA-02/03 no ejecutados.
