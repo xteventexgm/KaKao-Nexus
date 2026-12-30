@@ -4,7 +4,7 @@
   "tags": ["kakao-nexus", "otel", "ops"],
   "timezone": "America/Guayaquil",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "refresh": "15s",
   "panels": [
     {
@@ -100,6 +100,78 @@
       "targets": [
         { "expr": "sum(rate(otelcol_receiver_accepted_spans_total[1m]))", "legendFormat": "Aceptados/s", "refId": "A" },
         { "expr": "sum(rate(otelcol_exporter_sent_spans_total[1m]))", "legendFormat": "Exportados/s", "refId": "B" }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Puntos métrica OTLP aceptados / min",
+      "gridPos": { "h": 4, "w": 8, "x": 0, "y": 12 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "sum(rate(otelcol_receiver_accepted_metric_points_total[1m])) * 60 or vector(0)", "refId": "A" }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "short", "decimals": 1 },
+        "overrides": []
+      }
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "Series de aplicaciones (kakao_nexus_*)",
+      "gridPos": { "h": 4, "w": 8, "x": 8, "y": 12 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "count({__name__=~\"kakao_nexus_.*\"}) or vector(0)", "refId": "A" }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "short", "decimals": 0 },
+        "overrides": []
+      }
+    },
+    {
+      "id": 9,
+      "type": "stat",
+      "title": "Logs / métricas rechazados (OTel)",
+      "gridPos": { "h": 4, "w": 8, "x": 16, "y": 12 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "(sum(otelcol_receiver_refused_log_records_total) or vector(0)) + (sum(otelcol_receiver_refused_metric_points_total) or vector(0))", "refId": "A" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 1 }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Ingesta OTLP de aplicaciones (métricas y logs / s)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "sum(rate(otelcol_receiver_accepted_metric_points_total[1m])) or vector(0)", "legendFormat": "Metric points/s", "refId": "A" },
+        { "expr": "sum(rate(otelcol_receiver_accepted_log_records_total[1m])) or vector(0)", "legendFormat": "Log records/s", "refId": "B" }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Series kakao_nexus_* por servicio (OTLP)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "count by (service_name) ({__name__=~\"kakao_nexus_.*\"})", "legendFormat": "{{service_name}}", "refId": "A" }
       ]
     }
   ]

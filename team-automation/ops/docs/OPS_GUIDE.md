@@ -2,7 +2,8 @@
 
 > **Autor / Responsable:** Equipo 2 — Automatizador 2 (BI, IA, DevOps & Cloud)  
 > **Rama:** `feat/ai-bi-ops-cortex`  
-> **Fecha de verificación en vivo:** 28 de diciembre de 2026  
+> **Última actualización documental:** 29 de diciembre de 2026 (alineado con `origin/main` `d2111b4`, `origin/feat/core-frontend-proposals` `159c724` y `origin/docs/qa-kevin` `82b4830`)  
+> **Última verificación en vivo del stack:** 28 de diciembre de 2026  
 > **Ámbito:** Aislado completamente dentro de `team-automation/ops/` (sin modificar archivos de Equipo 1, Auto 1, Equipo 3 ni `packages/contracts/`).
 
 Esta guía responde de forma directa las 4 preguntas clave sobre todo lo que se ha construido en `ops/`: **qué tiene**, **qué recibe**, **qué da** y **cómo funciona por dentro**.
@@ -19,12 +20,12 @@ Esta guía responde de forma directa las 4 preguntas clave sobre todo lo que se 
 | `.env.example` | Plantilla de entorno | Variables de puertos, credenciales dev y zona horaria (`America/Guayaquil`). *Nunca se sube `.env` real* |
 | `postgres/init-schemas.sql` | SQL idempotente | Activa `timescaledb` y `pgcrypto`, y crea los esquemas `iot` y `analytics` (alineado con `team-core/backend`) |
 | `otel/otel-collector-config.yaml` | Config OTel Collector | Pipelines OTLP para trazas, métricas y logs + extensión `health_check` + métricas internas en `0.0.0.0:8888` |
-| `prometheus/prometheus.yml` | Config Prometheus | Scrape cada `15 s` de Prometheus, OTel Collector (`:8889` y `:8888`), Tempo y Loki (+ placeholders comentados para futuros servicios) |
+| `prometheus/prometheus.yml` | Config Prometheus | Scrape cada `15 s` de Prometheus, OTel Collector (`:8889` y `:8888`), Tempo y Loki. Documenta estrategia **OTLP push sin doble scrape** (`REQ-QA-10`) |
 | `loki/loki-config.yaml` | Config Loki 3.3 | Almacenamiento local TSDB v13, retención `168 h` (7 días), soporte `allow_structured_metadata: true` e ingesta OTLP |
 | `tempo/tempo.yaml` | Config Tempo 2.6 | Receptores OTLP gRPC (`:4317`) y HTTP (`:4318`), almacenamiento local, retención `168 h` (7 días) |
 | `grafana/provisioning/datasources/datasources.yml` | Provisioning Grafana | Registra automáticamente `Prometheus` (default), `Tempo` y `Loki` con correlación cruzada por `trace_id` |
 | `grafana/provisioning/dashboards/dashboards.yml` | Provisioning Grafana | Apunta Grafana a `/var/lib/grafana/dashboards` dentro de la carpeta **KAKAO NEXUS** |
-| `grafana/dashboards/kakao-nexus-overview.json` | Dashboard Grafana | Tablero inicial **KAKAO NEXUS — Salud & OpenTelemetry** (`uid: kakao-nexus-overview`) |
+| `grafana/dashboards/kakao-nexus-overview.json` | Dashboard Grafana | Tablero **KAKAO NEXUS — Salud & OpenTelemetry** (`uid: kakao-nexus-overview`, `version: 2`, 11 paneles: salud OTel + métricas `kakao_nexus_*` por servicio) |
 | `scripts/backup.sh` | Script Bash | Respaldo binario `pg_dump -Fc` hacia `./backups/` (sin flag `-t` para no corromper el binario) |
 | `scripts/restore-test.sh` | Script Bash | Restaura un `.dump` en base temporal, valida esquemas y compara conteos de filas antes de borrarla |
 | `README.md` | Guía rápida | Comandos de arranque, tabla de puertos y conexión OTel del backend |
@@ -89,7 +90,7 @@ Esta guía responde de forma directa las 4 preguntas clave sobre todo lo que se 
 - **Correlación automática en Grafana:**
   - `Loki → Tempo`: `derivedFields` extrae `trace_id` / `traceId` (16–32 hex o UUID 36 chars) desde los logs y enlaza a la traza en Tempo.
   - `Tempo → Loki` y `Tempo → Prometheus`: `tracesToLogsV2` y `tracesToMetrics` configurados automáticamente.
-- **Tablero base en Grafana (`uid: kakao-nexus-overview`):** 6 paneles con estado de targets (`up`), spans aceptados/exportados por minuto, logs aceptados por minuto y spans rechazados.
+- **Tablero en Grafana (`uid: kakao-nexus-overview`, `version: 2`):** 11 paneles con estado de targets (`up`), spans/logs/metric points aceptados y rechazados, tasa de ingesta OTLP de aplicaciones y conteo de series `kakao_nexus_*` por `service_name`.
 
 ---
 
@@ -140,13 +141,18 @@ flowchart LR
    - `metabase` espera a que `postgres-timescale` pase su healthcheck (`condition: service_healthy`) antes de arrancar.
 2. **Bootstrap autónomo de PostgreSQL (`init-schemas.sql`):**
    - Al crearse el volumen `kakao_pgdata` por primera vez, PostgreSQL ejecuta `01-init-schemas.sql`, habilita `timescaledb` y `pgcrypto`, y crea los esquemas `iot` y `analytics`. Así `ops/` no depende de que `feat/core-complete` esté mergeado.
-3. **Pipeline OpenTelemetry:**
+3. **Pipeline OpenTelemetry (alineado con `REQ-QA-10` y Core `159c724`):**
    - Todos los datos pasan por `memory_limiter` (`256 MiB`, spike `64 MiB`) y `batch` (`timeout: 2s`, `send_batch_size: 512`) antes de exportarse.
+   - **Estrategia de métricas sin duplicidad:** `team-core/backend/src/instrumentation.ts` (en `159c724`) envía **trazas (`/v1/traces`), métricas (`/v1/metrics` cada `15 s`) y logs (`/v1/logs` con `emitOtelAuditLog`)** vía OTLP HTTP hacia `http://otel-collector:4318`. Por ello, `prometheus.yml` **no** realiza scrape directo `/metrics` contra `backend:4000`, evitando series duplicadas con `otel-collector:8889`.
    - **Ajuste aplicado en `0.114.0`:** por defecto `otelcol-contrib` enlazaba sus métricas internas (`:8888`) solo a `localhost`, impidiendo el scrape desde Prometheus. Se fijó `service.telemetry.metrics.address: "0.0.0.0:8888"`, dejando `5/5` targets en `up`.
-4. **Respaldo y Restauración (`backup.sh` / `restore-test.sh`):**
+4. **Integración sin duplicados con Core (`REQ-QA-09`) y regla PostgreSQL 18:**
+   - Core publicó `team-core/backend/docker-compose.ops-integration.yml` (en `159c724`), que se une a la red externa `kakao-nexus-net` sin duplicar PostgreSQL, Redis, RabbitMQ ni volúmenes.
+   - Nuestro volumen de `timescale/timescaledb:latest-pg18` se monta en `/var/lib/postgresql` (cumpliendo el requisito de PostgreSQL 18 confirmado por Core).
+5. **Respaldo y Restauración (`backup.sh` / `restore-test.sh`):**
    - `backup.sh` ejecuta `docker exec` **sin** `-t` (pseudo-TTY) para evitar que se corrompa el stream binario de `pg_dump -Fc`.
    - `restore-test.sh` crea una base temporal (`kakao_restore_check_<epoch>`), restaura con `pg_restore`, comprueba que existan los esquemas `public`, `iot` y `analytics`, y compara conteos de `public.sales_orders`, `public.batches` e `iot.telemetry_climate` solo si ya fueron creadas (no falla antes de las migraciones). Al salir ejecuta `DROP DATABASE` mediante `trap cleanup EXIT`.
    - Ambos scripts usan saltos de línea `LF` para ejecutarse sin problemas en Linux, WSL o Git Bash.
+   - **Nota de QA (`QA-10`, 29 Dic 2026):** en la prueba local de restauración de Equipo 3 (`32` tablas, `129` filas), `pg_dump` emitió una advertencia **no bloqueante** por restricciones circulares en `continuous_agg` de TimescaleDB; el dump completo y `pg_restore --exit-on-error` terminaron correctamente. Conservar esta observación para el retest integrado.
 
 ### 4.3 Evidencia de Verificación en Vivo (28 Dic 2026)
 
