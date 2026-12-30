@@ -66,3 +66,12 @@ Deteccion automatica npm audit, no explotacion: backend 34fbf16 tiene 10 depende
 ## Retest H-07 - 2026-12-29 22:24:02 -05:00
 
 Core 159c724: CERRADO PARA BACKEND LOCAL, 8/8 rechazos HTTP 403 con X-Trace-Id valido y unico, body.trace_id igual y 8/8 eventos ACCESS_DENIED correlacionados univocamente; solicitud SoD sigue pendiente. CORS desarrollo 4/4 PASS. [Evidencia](../qa/evidence/retest-h07-159c724.json). No se valida aun correlacion con Tempo/Loki ni se cierra H-04 global. H-02, H-05, H-08 continúan abiertos.
+
+
+## H-08 ampliacion - 2026-12-29 22:39:31 -05:00
+
+Trivy 0.77.0 sobre imagen backend 159c724 reporta 512 registros (1 critica, 119 altas, 199 medias, 181 bajas, 12 desconocidas). Critica y 90 altas en Debian; 29 altas en Node (6 aplicacion, 23 npm global). No representan 512 CVE unicos ni pruebas de explotacion. Core y Ops: clasificar aplicabilidad, revisar zlib1g CVE-2023-45853, base/npm, dependencias de aplicacion y justificar excepciones; reconstruir y reescanear. [Detalle](../qa/security/README.md). No se modificaron dependencias ni Dockerfile. H-08 abierto.
+
+## H-06 retest - 2026-12-29 22:39:31 -05:00
+
+API backend local 159c724: 12/12 PASS (fixture cuarentena 25, solicitud pendiente, autoaprobacion 403 con auditoria, gerente general aprueba, lote DISPONIBLE con 25, fixtures web 50 y concurrencia 5 sin cambios). [Evidencia](../qa/evidence/retest-h06-159c724.json). Cierre del ciclo API local; interfaz web/movil y firma biometrica fisica pendientes. No se hizo reset ni se altero entorno 34fbf16.

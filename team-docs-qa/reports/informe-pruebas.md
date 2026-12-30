@@ -98,3 +98,8 @@ Kevin (Docs/QA) ejecuto en PowerShell normal el verificador sobre PostgreSQL/Tim
 ## Regresion backend corregido - 2026-12-29 22:24:02 -05:00
 
 Snapshot 159c724, 4001, stack nuevo y anterior saludables segun consola de Kevin; smoke independiente 15/15 PASS, H-07 8/8 PASS en HTTP y auditoria, CORS 4/4 PASS. Ver [plan y evidencia](../qa/retest-core-159c724.md). Escaneo Gitleaks 8.30.1 exit 0, cero hallazgos Git local --all; Trivy instalado y pendiente de ejecucion. No se certifica seguridad integral ni regresion E2E completa.
+
+
+## Avance QA-12 y H-06 - 2026-12-29 22:39:31 -05:00
+
+Trivy imagen 159c724: 512 registros, 1 critica y 119 altas (OS 91 critico/alto y Node 29 altas); H-08 abierto. [Detalle](../qa/security/README.md). H-06 API local 12/12 PASS y fixtures independientes 50/5 intactas, liberacion demo con stock 25; [evidencia](../qa/evidence/retest-h06-159c724.json). Se espera UI/movil y hardware para validar el proceso integral. No equivale a QA-01 E2E ni QA-03 fisico.

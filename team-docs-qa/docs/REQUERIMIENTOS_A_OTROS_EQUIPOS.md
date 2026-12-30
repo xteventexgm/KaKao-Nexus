@@ -86,3 +86,10 @@ Fuente: team-core/backend/docs/PROPUESTAS_A_OTROS_EQUIPOS.md, seccion 7 de la re
 ## Respuesta QA independiente - 2026-12-29 22:24:02 -05:00
 
 Backend 159c724: H-07 corregido y verificado QA (8/8 rechazos con trazabilidad exacta), CORS 4/4, smoke 15/15. [Evidencia y pendientes](../qa/retest-core-159c724.md). No hay nuevas incidencias en estos casos. H-02 visual Dev 2/BI, H-05 politica de evidencia y H-08 tratamiento de dependencias continúan abiertos; integracion Ops/IoT pendiente.
+
+
+## QA - respuesta y solicitud de seguridad - 2026-12-29 22:39:31 -05:00
+
+H-06 / REQ-QA-06: ciclo API local 159c724 12/12 PASS, stock 25 conservado. Pendiente UI/movil y biometria fisica. Fixture web 50 y concurrencia 5 verificados intactos.
+
+H-08 / REQ-QA-14: Trivy imagen backend 159c724, 1 critica/119 altas en 512 registros. Solicitar a Core revisar seis altas en dependencias propias (OpenTelemetry, deepmerge-ts, effect) y junto con Ops base Debian/npm global (1 critica y 90 altas Debian, 23 altas npm); valorar versiones compatibles, aplicabilidad y excepciones justificadas. Entregar commit, nueva imagen identificada por digest, retest migracion/seed, OTLP, regresion y nuevo reporte. No aplicar cambios forzados ni atribuir explotacion sin evidencia. [Detalle de seguridad](../qa/security/README.md).

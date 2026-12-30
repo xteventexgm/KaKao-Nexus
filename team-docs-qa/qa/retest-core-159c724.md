@@ -43,3 +43,8 @@ Kevin reporto build Docker exitoso (225.9 s), 4/4 servicios del nuevo proyecto h
 - CORS: 4/4 PASS (GET/OPTIONS loopback permite origen; origen no autorizado sin Access-Control-Allow-Origin, GET 200 y OPTIONS 404, ninguno 500). No equivale a control de autenticacion.
 - Gitleaks 8.30.1: exit 0, cero hallazgos en historial de referencias Git locales --all, reporte minimizado [JSON](evidence/gitleaks-local-2026-12-29.json). Trivy 0.77.0 instalado; escaneo de imagen pendiente.
 - Venta web, liberacion cuarentena, k6, IoT, biometria y OTel integrado pendientes en esta referencia. No se reseteo ningun entorno.
+
+
+## Segundo retest - 2026-12-29 22:39:31 -05:00
+
+H-06 API local 12/12 PASS, cuarentena a disponible con stock 25, solicitud SoD y auditoria comprobadas; web 50 y concurrencia 5 permanecen intactas. [JSON](evidence/retest-h06-159c724.json). No resetear para conservar evidencia. El ciclo UI y firma fisica siguen pendientes. Trivy imagen ejecutado por Kevin, 1 critica y 119 altas; [detalle](security/README.md), pendiente tratamiento y reescaneo. QA-01 web y carga nueva ref pendientes.
