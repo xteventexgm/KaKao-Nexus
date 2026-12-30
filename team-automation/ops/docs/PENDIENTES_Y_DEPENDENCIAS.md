@@ -1,7 +1,7 @@
 # Pendientes y Dependencias entre Equipos — Vista Auto 2 (`ops/` / BI / IA)
 
 > **Alcance de este documento:** cubre **constancia del bloque Día 1–2 (28–29 Dic)** —incluyendo lo que ya se completó— y **únicamente el siguiente bloque Día 3–4 (30–31 Dic)**.  
-> **Última revisión:** 29 de diciembre de 2026 (ramas revisadas: `origin/main` `f5d8e0e`, `origin/develop` `83f2b6f`, `origin/feat/ai-bi-ops-cortex`, `origin/feat/core-frontend-proposals` `11ad161`, `origin/docs/qa-kevin` `bee29d2`).
+> **Última revisión:** 30 de diciembre de 2026 (ramas revisadas: `origin/main` `90accd0`, `origin/develop` `83f2b6f`, `origin/feat/ai-bi-ops-cortex`, `origin/docs/qa-kevin` `bee29d2`).
 
 ---
 
@@ -15,13 +15,13 @@
 |---|---|---|---|---|
 | **Estructura del monorepo** | Base / Todos | ✅ Completado | `main` y `develop` (`83f2b6f`), CI `structure-check` + Gitleaks | Nada — disponible en todas las ramas |
 | **Docker base + OpenTelemetry base** | **Equipo 2 / Auto 2** *(nosotros)* | ✅ Completado en `main` | PR #1 (`4ae03b1`) y PR #4 (`f5d8e0e`, `42d6b92`) en `origin/main`; endurecimiento sin defaults (GitGuardian) + Grafana `v3` en `feat/ai-bi-ops-cortex` | Pendiente PR/merge del ajuste actual y prueba integrada en vivo (`retest-ops-42d6b92.md`) |
-| **Contratos API / MQTT congelados** | Equipo 1 (Core) | ✅ Completado en `main` | PR #2 en `origin/main` (`packages/contracts/`); ampliado a **63 rutas** + `alert.acknowledged` en `origin/feat/core-frontend-proposals` (`11ad161`) | Pendiente merge de `feat/core-frontend-proposals` (`11ad161`) → `main` |
+| **Contratos API / MQTT congelados** | Equipo 1 (Core) | ✅ Completado en `main` | PR #2 y PR #6 (`90accd0`) en `origin/main` (`packages/contracts/`, **63 rutas** + `alert.acknowledged`) | Nada — ya está en `main` |
 | **Prueba de huella física `bio-01`** | Equipo 2 / Auto 1 | ❌ Pendiente | `team-automation/iot-biometric-device/` sigue solo con `.gitkeep` en todas las ramas | Auto 1 debe elegir Camino A (ESP32+UART) o Camino B (USB/Serial) y subir evidencia + payload `sha256:` (sin imágenes crudas) |
 | **BPMN AS-IS** | Equipo 3 (Docs/QA) | ✅ Completado en `main` | PR #3 (`5f1727f`) en `origin/main`: `P1-boveda-biometria-as-is.bpmn` y `P2-abastecimiento-aprobacion-as-is.bpmn` validados en Bizagi | Nada — ya está en `main` |
 | **C4 Contexto / Contenedores** | Equipo 3 (Docs/QA) | ✅ Completado en `main` | PR #3 (`5f1727f`) en `origin/main`: `c4-01-context`, `c4-02-containers`, `c4-03-components` y despliegue | Nada — ya está en `main` |
 
 ### Resumen de dependencias pendientes del Día 1–2
-- **De Equipo 1 (Core) / Líder:** mergear `feat/core-frontend-proposals` (`11ad161`) → `main` (y definir si se sincroniza o retira `origin/develop`, que sigue en `83f2b6f`).
+- **De Equipo 1 (Core) / Líder:** definir si se sincroniza o retira `origin/develop` (que sigue en `83f2b6f`, ya que los PR #1, #2, #3, #4 y #6 se integraron directo a `main`).
 - **De Equipo 2 / Auto 1:** entregar la primera prueba real del lector de huella física `bio-01`.
 
 ---
@@ -44,8 +44,7 @@
 ### 2. Qué necesitamos de los otros grupos para cerrar Día 3–4
 
 #### De Equipo 1 — Core Software (`Dev 1` Backend + `Dev 2` Web/Móvil)
-- **Backend (`11ad161` en `origin/feat/core-frontend-proposals`):** incluye Dockerfile `node:24-alpine` sin `npm` global (`H-08`), limpieza GitGuardian en Compose/`.env.example`, `KPI-01` sin datos (`AMBAR`+`note`), `KPI-06` filtrado a `ORDEN_COMPRA`, métricas OTLP `http_server_*` y logs `201`/`403` en `res.on('finish')`. **Necesitamos:**
-  - Merge de `11ad161` → `main` para ejecutar la sesión integrada `retest-ops-42d6b92.md` y el ETL sobre la rama principal.
+- **Backend (`11ad161`, ya en `origin/main` `90accd0` vía PR #6):** incluye Dockerfile `node:24-alpine` sin `npm` global (`H-08`), limpieza GitGuardian en Compose/`.env.example`, `KPI-01` sin datos (`AMBAR`+`note`), `KPI-06` filtrado a `ORDEN_COMPRA`, métricas OTLP `http_server_*` y logs `201`/`403` en `res.on('finish')`. **Necesitamos:**
   - Confirmar con líder/QA la política de **`H-05`** (`REQUIRE_RECEPTION_DOCUMENT`: `false` vs `true` en demo).
 - **Web (`7ccef7a`) y Móvil (`d2111b4`):** ya están en `main`. **Necesitamos:**
   - Corrección de **`H-02`** en Web (`dashboard-view.tsx`: distinguir *"Sin datos"* cuando `hasData === false`).

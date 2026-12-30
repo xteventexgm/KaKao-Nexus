@@ -2,7 +2,7 @@
 
 > **Autor / Responsable:** Equipo 2 — Automatizador 2 (BI, IA, DevOps & Cloud)  
 > **Rama:** `feat/ai-bi-ops-cortex`  
-> **Última actualización documental:** 29 de diciembre de 2026 (alineado con `origin/main` `f5d8e0e`, `origin/feat/core-frontend-proposals` `11ad161` y `origin/docs/qa-kevin` `bee29d2`)  
+> **Última actualización documental:** 30 de diciembre de 2026 (alineado con `origin/main` `90accd0`: incluye PR #1, #2, #3, #4 y #6)  
 > **Última verificación en vivo del stack:** 28 de diciembre de 2026  
 > **Ámbito:** Aislado completamente dentro de `team-automation/ops/` (sin modificar archivos de Equipo 1, Auto 1, Equipo 3 ni `packages/contracts/`).
 
@@ -141,7 +141,7 @@ flowchart LR
    - `metabase` espera a que `postgres-timescale` pase su healthcheck (`condition: service_healthy`) antes de arrancar.
 2. **Bootstrap autónomo de PostgreSQL (`init-schemas.sql`):**
    - Al crearse el volumen `kakao_pgdata` por primera vez, PostgreSQL ejecuta `01-init-schemas.sql`, habilita `timescaledb` y `pgcrypto`, y crea los esquemas `iot` y `analytics`. Así `ops/` no depende de que `feat/core-complete` esté mergeado.
-3. **Pipeline OpenTelemetry (alineado con `REQ-QA-10`, Core `11ad161` y protocolo `retest-ops-42d6b92.md`):**
+3. **Pipeline OpenTelemetry (alineado con `REQ-QA-10`, Core `11ad161` en `main` `90accd0` y protocolo `retest-ops-42d6b92.md`):**
    - Todos los datos pasan por `memory_limiter` (`256 MiB`, spike `64 MiB`) y `batch` (`timeout: 2s`, `send_batch_size: 512`) antes de exportarse.
    - **Estrategia de métricas sin duplicidad:** `team-core/backend/src/instrumentation.ts` (en `11ad161`) envía **trazas (`/v1/traces`), métricas de baja cardinalidad (`/v1/metrics` cada `15 s`: `http_server_requests_total` y `http_server_request_duration_ms`, sin `trace_id` en labels) y logs sanitizados (`/v1/logs` en `res.on('finish')` para `201`/`403` + `emitOtelAuditLog`)** vía OTLP HTTP hacia `http://otel-collector:4318`. Por ello, `prometheus.yml` **no** realiza scrape directo `/metrics` contra `backend:4000`, evitando series duplicadas con `otel-collector:8889`.
    - **Ajuste aplicado en `0.114.0`:** por defecto `otelcol-contrib` enlazaba sus métricas internas (`:8888`) solo a `localhost`, impidiendo el scrape desde Prometheus. Se fijó `service.telemetry.metrics.address: "0.0.0.0:8888"`, dejando `5/5` targets en `up`.

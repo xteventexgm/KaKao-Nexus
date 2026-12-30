@@ -39,7 +39,7 @@ docker compose --env-file team-automation/ops/.env -f team-automation/ops/docker
 
 ## Conectar `team-core/backend` (Arranque Integrado `REQ-QA-09` + OTel `REQ-QA-10`)
 
-El backend NestJS (desde `origin/feat/core-frontend-proposals` `11ad161`, imagen `node:24-alpine` con healthcheck `fetch`) incluye `team-core/backend/docker-compose.ops-integration.yml` para unirse a `kakao-nexus-net` **sin duplicar** PostgreSQL, Redis, RabbitMQ ni volúmenes:
+El backend NestJS (ya en `origin/main` `90accd0`, PR #6 / Core `11ad161`, imagen `node:24-alpine` con healthcheck `fetch`) incluye `team-core/backend/docker-compose.ops-integration.yml` para unirse a `kakao-nexus-net` **sin duplicar** PostgreSQL, Redis, RabbitMQ ni volúmenes:
 
 ```powershell
 # 1. Levantar stack base + observabilidad de Ops (crea red kakao-nexus-net)
