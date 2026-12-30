@@ -2,7 +2,7 @@
 
 > **Autor / Responsable:** Equipo 2 — Automatizador 2 (BI, IA, DevOps & Cloud)  
 > **Rama:** `feat/ai-bi-ops-cortex`  
-> **Última actualización documental:** 30 de diciembre de 2026 (alineado con `origin/main` `90accd0`: incluye PR #1, #2, #3, #4 y #6)  
+> **Última actualización documental:** 30 de diciembre de 2026 (alineado con `origin/main` `c6f2361`: PR #1–#4, #6, #7 y #8; y `origin/docs/qa-kevin` `4de33cb`)  
 > **Última verificación en vivo del stack:** 28 de diciembre de 2026  
 > **Ámbito:** Aislado completamente dentro de `team-automation/ops/` (sin modificar archivos de Equipo 1, Auto 1, Equipo 3 ni `packages/contracts/`).
 
@@ -25,7 +25,7 @@ Esta guía responde de forma directa las 4 preguntas clave sobre todo lo que se 
 | `tempo/tempo.yaml` | Config Tempo 2.6 | Receptores OTLP gRPC (`:4317`) y HTTP (`:4318`), almacenamiento local, retención `168 h` (7 días) |
 | `grafana/provisioning/datasources/datasources.yml` | Provisioning Grafana | Registra automáticamente `Prometheus` (default), `Tempo` y `Loki` con correlación cruzada por `trace_id` |
 | `grafana/provisioning/dashboards/dashboards.yml` | Provisioning Grafana | Apunta Grafana a `/var/lib/grafana/dashboards` dentro de la carpeta **KAKAO NEXUS** |
-| `grafana/dashboards/kakao-nexus-overview.json` | Dashboard Grafana | Tablero **KAKAO NEXUS — Salud & OpenTelemetry** (`uid: kakao-nexus-overview`, `version: 3`, 13 paneles: salud OTel + `kakao_nexus_*` + HTTP requests/s y latencia p95) |
+| `grafana/dashboards/kakao-nexus-overview.json` | Dashboard Grafana | Tablero **KAKAO NEXUS — Salud & OpenTelemetry** (`uid: kakao-nexus-overview`, `version: 4`, 18 paneles: queries `otelcol_*` sin `_total`, HTTP RPS/p95 y pipeline IoT `kakao_nexus_iot_*`) |
 | `scripts/backup.sh` | Script Bash | Respaldo binario `pg_dump -Fc` hacia `./backups/` (sin flag `-t` para no corromper el binario) |
 | `scripts/restore-test.sh` | Script Bash | Restaura un `.dump` en base temporal, valida esquemas y compara conteos de filas antes de borrarla |
 | `README.md` | Guía rápida | Comandos de arranque, tabla de puertos y conexión OTel del backend |
@@ -70,9 +70,9 @@ Esta guía responde de forma directa las 4 preguntas clave sobre todo lo que se 
 
 | Servicio | Host / URL | Propósito / Acceso |
 |---|---|---|
-| PostgreSQL 18 + TimescaleDB | `localhost:5432` | `postgresql://kakao_app:<POSTGRES_PASSWORD>@localhost:5432/kakao_nexus` *(desde `.env`)* |
-| Redis 7 | `localhost:6379` | `redis://:<REDIS_PASSWORD>@localhost:6379` *(desde `.env`)* |
-| RabbitMQ AMQP | `localhost:5672` | `amqp://kakao_mq:<RABBITMQ_PASSWORD>@localhost:5672` *(desde `.env`)* |
+| PostgreSQL 18 + TimescaleDB | `localhost:5432` | `postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@localhost:5432/kakao_nexus` *(desde `.env`)* |
+| Redis 7 | `localhost:6379` | `redis://:${REDIS_PASSWORD}@localhost:6379` *(desde `.env`)* |
+| RabbitMQ AMQP | `localhost:5672` | `amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@localhost:5672` *(desde `.env`)* |
 | RabbitMQ Management UI | `http://localhost:15672` | Inspección de exchanges, colas y DLQ (`RABBITMQ_USER` / `RABBITMQ_PASSWORD` en `.env`) |
 | OTel Collector (gRPC / HTTP) | `localhost:4317` / `localhost:4318` | Ingesta OTLP (en red interna usar `http://otel-collector:4318`) |
 | OTel Collector (Métricas app) | `http://localhost:8889/metrics` | Métricas de aplicaciones convertidas con namespace `kakao_nexus` |
@@ -90,7 +90,7 @@ Esta guía responde de forma directa las 4 preguntas clave sobre todo lo que se 
 - **Correlación automática en Grafana:**
   - `Loki → Tempo`: `derivedFields` extrae `trace_id` / `traceId` (16–32 hex o UUID 36 chars) desde los logs y enlaza a la traza en Tempo.
   - `Tempo → Loki` y `Tempo → Prometheus`: `tracesToLogsV2` y `tracesToMetrics` configurados automáticamente.
-- **Tablero en Grafana (`uid: kakao-nexus-overview`, `version: 3`):** 13 paneles con estado de targets (`up`), spans/logs/metric points aceptados y rechazados, tasa de ingesta OTLP de aplicaciones, conteo de series `kakao_nexus_*` por `service_name`, **HTTP requests/s por método y código** y **latencia HTTP p95 (ms)**.
+- **Tablero en Grafana (`uid: kakao-nexus-overview`, `version: 4`):** 18 paneles con estado de targets (`up`), métricas internas `otelcol_*` corregidas (sin sufijo `_total`), tasa de ingesta OTLP de aplicaciones, conteo de series `kakao_nexus_*` por `service_name`, **HTTP requests/s y latencia p95 (ms)** y **5 métricas del pipeline IoT (`kakao_nexus_iot_*`)**.
 
 ---
 
@@ -144,6 +144,8 @@ flowchart LR
 3. **Pipeline OpenTelemetry (alineado con `REQ-QA-10`, Core `11ad161` en `main` `90accd0` y protocolo `retest-ops-42d6b92.md`):**
    - Todos los datos pasan por `memory_limiter` (`256 MiB`, spike `64 MiB`) y `batch` (`timeout: 2s`, `send_batch_size: 512`) antes de exportarse.
    - **Estrategia de métricas sin duplicidad:** `team-core/backend/src/instrumentation.ts` (en `11ad161`) envía **trazas (`/v1/traces`), métricas de baja cardinalidad (`/v1/metrics` cada `15 s`: `http_server_requests_total` y `http_server_request_duration_ms`, sin `trace_id` en labels) y logs sanitizados (`/v1/logs` en `res.on('finish')` para `201`/`403` + `emitOtelAuditLog`)** vía OTLP HTTP hacia `http://otel-collector:4318`. Por ello, `prometheus.yml` **no** realiza scrape directo `/metrics` contra `backend:4000`, evitando series duplicadas con `otel-collector:8889`.
+   - **Corrección `otelcol_*` en `0.114.0` (detectada por QA en `retest-grafana-c6f2361.json`):** en `otelcol-contrib:0.114.0`, las métricas internas del colector no incluyen el sufijo `_total` (`otelcol_receiver_accepted_spans`, `otelcol_receiver_accepted_log_records`, `otelcol_exporter_sent_spans`, `otelcol_receiver_accepted_metric_points`, `otelcol_receiver_refused_*`). Se corrigieron los 7 paneles afectados en `v4` y se retiró `or vector(0)` de los contadores de *ingesta* para distinguir ausencia real de datos vs cero medido.
+   - **Observabilidad IoT (Auto 1 / PR #8):** `team-automation/iot-ingestion-svc/src/instrumentation.ts` emite `iot_messages_ingested_total`, `iot_duplicate_total`, `iot_dead_letter_total`, `iot_rules_triggered_total` e `iot_late_messages_total` por OTLP HTTP hacia `:4318`; `v4` incluye 5 paneles específicos con prefijo `kakao_nexus_`.
    - **Ajuste aplicado en `0.114.0`:** por defecto `otelcol-contrib` enlazaba sus métricas internas (`:8888`) solo a `localhost`, impidiendo el scrape desde Prometheus. Se fijó `service.telemetry.metrics.address: "0.0.0.0:8888"`, dejando `5/5` targets en `up`.
 4. **Integración sin duplicados con Core (`REQ-QA-09`), limpieza GitGuardian y regla PostgreSQL 18:**
    - Core publicó `team-core/backend/docker-compose.ops-integration.yml` (actualizado en `11ad161` a `node:24-alpine` con healthcheck `fetch` nativo), que se une a la red externa `kakao-nexus-net` sin duplicar PostgreSQL, Redis, RabbitMQ ni volúmenes.
