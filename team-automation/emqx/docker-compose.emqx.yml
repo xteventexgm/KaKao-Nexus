@@ -1,0 +1,48 @@
+# ==============================================================================
+# KAKAO NEXUS — EMQX 5.8 LTS (MQTT 5.0 / MQTTS / ACL) unido a `kakao-nexus-net`
+#
+# Preparacion previa (genera bootstrap_users.json y certificados TLS locales):
+#   Copy-Item team-automation\emqx\.env.example team-automation\emqx\.env
+#   powershell -ExecutionPolicy Bypass -File team-automation/emqx/scripts/bootstrap-emqx.ps1
+#
+# Arranque integrado sobre la red de Ops (`kakao-nexus-net`):
+#   docker compose --env-file team-automation/emqx/.env -f team-automation/emqx/docker-compose.emqx.yml up -d
+# ==============================================================================
+
+services:
+  emqx:
+    image: emqx/emqx:5.8.4
+    container_name: kakao-emqx
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-America/Guayaquil}
+      EMQX_NODE__NAME: emqx@emqx
+      EMQX_NODE__COOKIE: ${EMQX_NODE_COOKIE:?Defina EMQX_NODE_COOKIE en team-automation/emqx/.env}
+      EMQX_DASHBOARD__DEFAULT_USERNAME: ${EMQX_DASHBOARD_USER:-admin}
+      EMQX_DASHBOARD__DEFAULT_PASSWORD: ${EMQX_DASHBOARD_PASSWORD:?Defina EMQX_DASHBOARD_PASSWORD en team-automation/emqx/.env}
+    ports:
+      - "${EMQX_MQTT_PORT:-1883}:1883"
+      - "${EMQX_MQTTS_PORT:-8883}:8883"
+      - "${EMQX_DASHBOARD_PORT:-18083}:18083"
+    volumes:
+      - ./emqx.conf:/opt/emqx/etc/emqx.conf:ro
+      - ./acl.conf:/opt/emqx/etc/acl.conf:ro
+      - ./bootstrap_users.json:/opt/emqx/etc/bootstrap_users.json:ro
+      - ./certs:/opt/emqx/etc/certs:ro
+      - kakao_emqx_data:/opt/emqx/data
+    healthcheck:
+      test: ["CMD", "/opt/emqx/bin/emqx", "ctl", "status"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - kakao-nexus-net
+
+networks:
+  kakao-nexus-net:
+    external: true
+    name: kakao-nexus-net
+
+volumes:
+  kakao_emqx_data:
