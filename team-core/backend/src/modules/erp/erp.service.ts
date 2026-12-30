@@ -83,7 +83,7 @@ export class ErpService {
     });
   }
 
-  async getBatchByQr(qrCode: string) {
+  async getBatchByQr(qrCode: string, user: AuthUser) {
     const batch = await this.prisma.batch.findUnique({
       where: { qrCode },
       include: {
@@ -99,6 +99,16 @@ export class ErpService {
     });
     if (!batch) {
       throw new NotFoundException(`Lote con QR ${qrCode} no encontrado`);
+    }
+
+    // H-04: aislamiento estricto de sede para roles no globales
+    if (!GLOBAL_SCOPE_ROLES.has(user.role) && batch.inventoryStocks.length > 0) {
+      const belongsToSite = batch.inventoryStocks.some((s) => s.warehouse.siteId === user.siteId);
+      if (!belongsToSite) {
+        throw new ForbiddenException(
+          `Acceso cross-sede denegado: el lote ${qrCode} no pertenece a tu sede ${user.siteId}`,
+        );
+      }
     }
 
     let climateHistory: unknown[] = [];
@@ -118,6 +128,130 @@ export class ErpService {
     }
 
     return { ...batch, climateHistory };
+  }
+
+  async getPublicBatchByQr(qrCode: string) {
+    const batch = await this.prisma.batch.findUnique({
+      where: { qrCode },
+      select: {
+        qrCode: true,
+        originFarm: true,
+        harvestDate: true,
+        expiryDate: true,
+        status: true,
+        product: { select: { name: true, sku: true } },
+        inventoryStocks: { select: { warehouseId: true }, take: 5 },
+      },
+    });
+    if (!batch) {
+      throw new NotFoundException(`Lote con QR ${qrCode} no encontrado`);
+    }
+
+    let avgTempC: number | null = null;
+    let avgHumidityPct: number | null = null;
+    let samplesCount = 0;
+    const warehouseId = batch.inventoryStocks[0]?.warehouseId;
+    if (warehouseId) {
+      try {
+        const rows = await this.prisma.$queryRaw<
+          Array<{ avg_temp: number | null; avg_hum: number | null; cnt: bigint }>
+        >`
+          SELECT AVG(temperature_c)::double precision AS avg_temp,
+                 AVG(humidity_pct)::double precision AS avg_hum,
+                 COUNT(*)::bigint AS cnt
+          FROM iot.telemetry_climate
+          WHERE warehouse_id = ${warehouseId}
+        `;
+        samplesCount = Number(rows[0]?.cnt ?? 0);
+        if (samplesCount > 0) {
+          avgTempC = rows[0].avg_temp !== null ? Number(rows[0].avg_temp.toFixed(2)) : null;
+          avgHumidityPct = rows[0].avg_hum !== null ? Number(rows[0].avg_hum.toFixed(2)) : null;
+        }
+      } catch {
+        samplesCount = 0;
+      }
+    }
+
+    return {
+      qrCode: batch.qrCode,
+      productName: batch.product.name,
+      sku: batch.product.sku,
+      originFarm: batch.originFarm,
+      harvestDate: batch.harvestDate,
+      expiryDate: batch.expiryDate,
+      status: batch.status,
+      climateSummary: { avgTempC, avgHumidityPct, samplesCount },
+    };
+  }
+
+  async requestQuarantineRelease(
+    qrOrId: string,
+    reason: string,
+    actor: AuthUser,
+    ip?: string,
+    traceId?: string,
+  ) {
+    const batch = await this.prisma.batch.findFirst({
+      where: { OR: [{ qrCode: qrOrId }, { id: qrOrId }] },
+      include: { inventoryStocks: { include: { warehouse: true } } },
+    });
+    if (!batch) {
+      throw new NotFoundException(`Lote ${qrOrId} no encontrado`);
+    }
+    if (batch.status !== BatchStatus.CUARENTENA_CALIDAD) {
+      throw new ConflictException(
+        `Solo se puede solicitar liberación de lotes en CUARENTENA_CALIDAD (actual: ${batch.status})`,
+      );
+    }
+
+    const siteId = batch.inventoryStocks[0]?.warehouse.siteId ?? actor.siteId ?? 'SEDE-MCH';
+    if (!GLOBAL_SCOPE_ROLES.has(actor.role) && actor.siteId !== siteId) {
+      throw new ForbiddenException(`Acceso cross-sede denegado a ${siteId}`);
+    }
+
+    const existingPending = await this.prisma.approvalRequest.findFirst({
+      where: {
+        approvalType: ApprovalType.LIBERACION_CUARENTENA,
+        entityType: 'batches',
+        entityId: batch.id,
+        status: ApprovalStatus.PENDIENTE,
+      },
+    });
+    if (existingPending) {
+      throw new ConflictException(
+        `Ya existe una solicitud pendiente de liberación (${existingPending.approvalCode})`,
+      );
+    }
+
+    const approvalCode = `APR-${new Date().getFullYear()}-${String(randomInt(1000, 9999))}`;
+    const approval = await this.prisma.approvalRequest.create({
+      data: {
+        approvalCode,
+        siteId,
+        approvalType: ApprovalType.LIBERACION_CUARENTENA,
+        entityType: 'batches',
+        entityId: batch.id,
+        reason,
+        requestedBy: actor.sub,
+        status: ApprovalStatus.PENDIENTE,
+      },
+    });
+
+    await this.prisma.auditLog.create({
+      data: {
+        actorId: actor.sub,
+        role: actor.role,
+        siteId,
+        action: 'QUARANTINE_RELEASE_REQUESTED',
+        entityType: 'approval_requests',
+        entityId: approval.id,
+        afterJson: { approvalCode, batchQr: batch.qrCode, reason },
+        ip: ip ?? null,
+        traceId: traceId ?? null,
+      },
+    });
+
+    return approval;
   }
 
   async createSale(
@@ -462,12 +596,23 @@ export class ErpService {
     });
   }
 
-  async getKardex(warehouseId?: string, batchId?: string, limit = 50, offset = 0) {
+  async getKardex(user: AuthUser, warehouseId?: string, batchId?: string, limit = 50, offset = 0) {
+    // H-04: aislamiento estricto de sede para roles no globales
+    if (!GLOBAL_SCOPE_ROLES.has(user.role) && warehouseId) {
+      const wh = await this.prisma.warehouse.findUnique({ where: { id: warehouseId } });
+      if (wh && wh.siteId !== user.siteId) {
+        throw new ForbiddenException(`Acceso cross-sede denegado a la bóveda ${warehouseId}`);
+      }
+    }
+
     const take = Math.min(Math.max(limit, 1), 200);
     const skip = Math.max(offset, 0);
     const where = {
       ...(warehouseId ? { warehouseId } : {}),
       ...(batchId ? { batchId } : {}),
+      ...(!GLOBAL_SCOPE_ROLES.has(user.role)
+        ? { warehouse: { siteId: user.siteId ?? '__none__' } }
+        : {}),
     };
 
     const [items, total] = await this.prisma.$transaction([

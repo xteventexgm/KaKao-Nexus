@@ -1,10 +1,12 @@
 import { randomInt } from 'crypto';
 import {
+  BadRequestException,
   ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { EnvService } from '../../config/env.service';
 import {
   ApprovalStatus,
   ApprovalType,
@@ -24,6 +26,7 @@ export class ScmService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly idempotency: IdempotencyService,
+    private readonly env: EnvService,
   ) {}
 
   async listSuppliers() {
@@ -173,6 +176,12 @@ export class ScmService {
       );
     }
 
+    if (this.env.requireReceptionDocument && !dto.documentId) {
+      throw new BadRequestException(
+        'documentId de evidencia fotográfica SHA-256 es obligatorio según política REQUIRE_RECEPTION_DOCUMENT',
+      );
+    }
+
     if (dto.documentId) {
       const doc = await this.prisma.document.findUnique({ where: { id: dto.documentId } });
       if (!doc) {
@@ -271,7 +280,14 @@ export class ScmService {
           action: 'SCM_RECEPTION_RECORDED',
           entityType: 'receptions',
           entityId: reception.id,
-          afterJson: { poNumber: po.poNumber, nextStatus, isComplete, isOnTime, documentId: dto.documentId ?? null },
+          afterJson: {
+            poNumber: po.poNumber,
+            nextStatus,
+            isComplete,
+            isOnTime,
+            documentId: dto.documentId ?? null,
+            hasEvidenceDocument: Boolean(dto.documentId),
+          },
           ip: ip ?? null,
           traceId: traceId ?? null,
         },

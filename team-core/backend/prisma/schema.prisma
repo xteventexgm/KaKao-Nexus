@@ -214,9 +214,24 @@ model User {
   receptions         Reception[]
   documents          Document[]
   interactions       CustomerInteraction[]
+  pushTokens         UserPushToken[]
 
   @@index([siteId, role])
   @@map("users")
+}
+
+model UserPushToken {
+  id            String   @id @default(cuid())
+  userId        String   @map("user_id")
+  expoPushToken String   @unique @map("expo_push_token")
+  platform      String   // android | ios
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("user_push_tokens")
 }
 
 model UserBiometric {

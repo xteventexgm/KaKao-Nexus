@@ -128,3 +128,10 @@ export class CreateAdjustmentDto {
   @MinLength(3)
   reason!: string;
 }
+
+export class RequestReleaseDto {
+  @ApiProperty({ example: 'Inspección de calidad aprobada: lote apto para despacho' })
+  @IsString()
+  @MinLength(5)
+  reason!: string;
+}

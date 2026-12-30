@@ -18,6 +18,7 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate:deploy": "prisma migrate deploy",
     "seed": "tsx --env-file-if-exists=.env prisma/seed.ts",
+    "seed:reset-qa-fixtures": "tsx --env-file-if-exists=.env prisma/reset-qa-fixtures.ts",
     "openapi:export": "ts-node src/scripts/export-openapi.ts"
   },
   "dependencies": {
@@ -31,9 +32,15 @@
     "@nestjs/swagger": "^11.0.5",
     "@nestjs/throttler": "^6.4.0",
     "@nestjs/websockets": "^11.0.10",
-    "@opentelemetry/auto-instrumentations-node": "^0.56.0",
-    "@opentelemetry/exporter-trace-otlp-http": "^0.57.0",
-    "@opentelemetry/sdk-node": "^0.57.0",
+    "@opentelemetry/api": "^1.10.0",
+    "@opentelemetry/api-logs": "0.223.0",
+    "@opentelemetry/auto-instrumentations-node": "0.85.0",
+    "@opentelemetry/exporter-logs-otlp-http": "0.303.0",
+    "@opentelemetry/exporter-metrics-otlp-http": "0.303.0",
+    "@opentelemetry/exporter-trace-otlp-http": "0.303.0",
+    "@opentelemetry/sdk-logs": "3.2.0",
+    "@opentelemetry/sdk-metrics": "3.2.0",
+    "@opentelemetry/sdk-node": "0.303.0",
     "@prisma/client": "^6.6.0",
     "amqplib": "^0.10.5",
     "bcryptjs": "^2.4.3",
@@ -67,5 +74,9 @@
     "ts-node": "^10.9.2",
     "tsx": "^4.19.3",
     "typescript": "^5.7.3"
+  },
+  "overrides": {
+    "deepmerge-ts": "8.0.3",
+    "effect": "3.22.6"
   }
 }

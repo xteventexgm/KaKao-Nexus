@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto';
 import {
   ArgumentsHost,
   Catch,
@@ -9,6 +10,8 @@ import {
 import { Request, Response } from 'express';
 import { AuditService } from '../../modules/audit/audit.service';
 import { AuthUser } from '../types/auth-user.interface';
+import { sanitizeTraceId } from '../middleware/trace-id.middleware';
+import { emitOtelAuditLog } from '../../instrumentation';
 
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
@@ -36,7 +39,14 @@ export class AllExceptionsFilter implements ExceptionFilter {
           ? (rawResponse as { message: unknown }).message
           : 'Error inesperado';
 
-    const traceId = req.traceId ?? (req.headers['x-trace-id'] as string | undefined) ?? 'unknown';
+    const traceId =
+      sanitizeTraceId(req.traceId) ??
+      sanitizeTraceId(req.headers['x-trace-id']) ??
+      randomUUID();
+    req.traceId = traceId;
+    if (!res.headersSent) {
+      res.setHeader('X-Trace-Id', traceId);
+    }
 
     if (status === HttpStatus.FORBIDDEN) {
       void this.auditService
@@ -54,6 +64,16 @@ export class AllExceptionsFilter implements ExceptionFilter {
         .catch((err) => {
           this.logger.warn(`No se pudo registrar auditoría 403: ${String(err)}`);
         });
+
+      emitOtelAuditLog('WARN', `ACCESS_DENIED ${req.method} ${req.originalUrl}`, {
+        trace_id: traceId,
+        user_id: req.user?.sub,
+        role: req.user?.role,
+        site_id: req.user?.siteId ?? undefined,
+        http_status: status,
+        http_method: req.method,
+        http_path: req.originalUrl,
+      });
     }
 
     if (status >= 500) {
@@ -61,6 +81,14 @@ export class AllExceptionsFilter implements ExceptionFilter {
         `Unhandled error [${traceId}] ${req.method} ${req.originalUrl}`,
         exception instanceof Error ? exception.stack : String(exception),
       );
+      emitOtelAuditLog('ERROR', `UNHANDLED_ERROR ${req.method} ${req.originalUrl}`, {
+        trace_id: traceId,
+        user_id: req.user?.sub,
+        site_id: req.user?.siteId ?? undefined,
+        http_status: status,
+        http_method: req.method,
+        http_path: req.originalUrl,
+      });
     }
 
     const extraFields: Record<string, unknown> = {};
