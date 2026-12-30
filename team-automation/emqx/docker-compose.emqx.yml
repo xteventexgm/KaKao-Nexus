@@ -17,9 +17,9 @@ services:
     environment:
       TZ: ${TZ:-America/Guayaquil}
       EMQX_NODE__NAME: emqx@emqx
-      EMQX_NODE__COOKIE: ${EMQX_NODE_COOKIE:?Defina EMQX_NODE_COOKIE en team-automation/emqx/.env}
+      EMQX_NODE__COOKIE: ${EMQX_NODE_COOKIE}
       EMQX_DASHBOARD__DEFAULT_USERNAME: ${EMQX_DASHBOARD_USER:-admin}
-      EMQX_DASHBOARD__DEFAULT_PASSWORD: ${EMQX_DASHBOARD_PASSWORD:?Defina EMQX_DASHBOARD_PASSWORD en team-automation/emqx/.env}
+      EMQX_DASHBOARD__DEFAULT_PASSWORD: ${EMQX_DASHBOARD_PASSWORD}
     ports:
       - "${EMQX_MQTT_PORT:-1883}:1883"
       - "${EMQX_MQTTS_PORT:-8883}:8883"
