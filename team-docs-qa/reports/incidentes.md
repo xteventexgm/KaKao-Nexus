@@ -20,3 +20,8 @@ Aún no hay registros reejecutados por QA. Crear entradas únicamente al observa
 ## Actualización recibida de Core — 29/12/2026
 
 Se verificó la existencia de la rama de actualización `feat/core-frontend-proposals` (commit `34fbf16`). El equipo Core reporta ajustes a H-01–H-06. H-05 requiere además una decisión de política de evidencia. No se cierran los hallazgos: todos requieren retest independiente; se conserva el baseline histórico de la tabla. Véase [matriz de respuesta y retest](revision-backend-2026-12-29.md).
+
+
+## Retest parcial independiente de API — 29/12/2026 21:05:55 UTC-05:00
+
+[15 comprobaciones PASS, 0 FAIL](../qa/evidence/smoke-backend-2026-12-29.json), versión 34fbf16. H-04: QR/kardex propios 200 y cruzados 403; falta auditoría y revisión de recursos multisede. H-02: KPI-09 PASS sin muestras, otros KPI sin datos observados; falta probar casos poblados y frontend. H-01/H-03: únicamente valores observados; no cerrar. H-05/H-06 pendientes. El bloqueo del puerto PostgreSQL fue resuelto localmente y no se contabiliza como bug de negocio.
