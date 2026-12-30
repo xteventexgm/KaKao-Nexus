@@ -37,18 +37,35 @@ docker compose -f team-automation/ops/docker-compose.yml --profile observability
 docker compose -f team-automation/ops/docker-compose.yml --profile observability --profile bi ps
 ```
 
-## Conectar `team-core/backend` a OpenTelemetry
+## Conectar `team-core/backend` (Arranque Integrado `REQ-QA-09` + OTel `REQ-QA-10`)
 
-El backend en NestJS ya incluye `src/instrumentation.ts` y envía trazas a `${OTEL_EXPORTER_OTLP_ENDPOINT}/v1/traces`. En su `.env` local configura:
+El backend NestJS (desde `origin/feat/core-frontend-proposals` `159c724`) incluye `team-core/backend/docker-compose.ops-integration.yml` para unirse a `kakao-nexus-net` **sin duplicar** PostgreSQL, Redis, RabbitMQ ni volúmenes:
+
+```powershell
+# 1. Levantar stack base + observabilidad de Ops (crea red kakao-nexus-net)
+docker compose -f team-automation/ops/docker-compose.yml --profile observability up -d
+
+# 2. Unir el Backend (una vez integrado el archivo de Core)
+docker compose --env-file team-core/backend/.env -f team-core/backend/docker-compose.ops-integration.yml up -d --build
+```
+
+Su `src/instrumentation.ts` envía **trazas (`/v1/traces`), métricas (`/v1/metrics` cada `15 s`) y logs (`/v1/logs`)** vía OTLP HTTP hacia `${OTEL_EXPORTER_OTLP_ENDPOINT}`:
 
 ```env
 OTEL_SERVICE_NAME=kakao-nexus-backend
+# En host local:
 OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
+# Dentro de la red Docker kakao-nexus-net:
+# OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
 ```
 
-*(Dentro de la red Docker `kakao-nexus-net` se usa `http://otel-collector:4318`.)*
+> **Sin doble scrape:** no se habilita scrape directo `/metrics` en `prometheus.yml` para el backend, evitando series duplicadas con el exportador `otel-collector:8889`.
 
-En Grafana (`http://localhost:3002`), los datasources **Prometheus**, **Tempo** y **Loki** ya se aprovisionan automáticamente con correlación `trace_id` ↔ logs/trazas, junto con el tablero inicial **KAKAO NEXUS — Salud & OpenTelemetry**.
+En Grafana (`http://localhost:3002`), los datasources **Prometheus**, **Tempo** y **Loki** se aprovisionan automáticamente con correlación `trace_id` ↔ logs/trazas, junto con el tablero **KAKAO NEXUS — Salud & OpenTelemetry** (`version: 2`, incluye métricas `kakao_nexus_*` por servicio).
+
+## Documentación Detallada
+- [OPS_GUIDE.md](./docs/OPS_GUIDE.md) — Qué tiene, qué recibe, qué da y cómo funciona por dentro (con evidencia de verificación en vivo).
+- [PENDIENTES_Y_DEPENDENCIAS.md](./docs/PENDIENTES_Y_DEPENDENCIAS.md) — Constancia del bloque Día 1–2 y pendientes/dependencias para el bloque Día 3–4 (actualizado al 29 Dic 2026).
 
 ## Backups y Prueba de Restauración
 
@@ -60,11 +77,7 @@ En Grafana (`http://localhost:3002`), los datasources **Prometheus**, **Tempo** 
 ./team-automation/ops/scripts/restore-test.sh ./backups/kakao_nexus_YYYYMMDD_HHMMSS.dump
 ```
 
-## Documentación Detallada
-- [OPS_GUIDE.md](./docs/OPS_GUIDE.md) — Qué tiene, qué recibe, qué da y cómo funciona por dentro (con evidencia de verificación en vivo).
-- [PENDIENTES_Y_DEPENDENCIAS.md](./docs/PENDIENTES_Y_DEPENDENCIAS.md) — Constancia del bloque Día 1–2 y pendientes/dependencias para el bloque Día 3–4.
-
 ## Integración Pendiente (sin bloquear el arranque actual)
-- **Auto 1:** añadir servicios `emqx` e `iot-ingestion-svc` en la red `kakao-nexus-net` y activar su target en `prometheus/prometheus.yml`.
-- **Auto 2 (siguiente paso):** conectar `ai-assistant-svc` (`:8001`) y el ETL hacia `analytics.*` para alimentar Metabase.
-- **Producción Cloud:** crear `docker-compose.prod.yml` + proxy inverso HTTPS (Caddy/Nginx) al consolidar los servicios.
+- **Auto 1:** añadir servicios `emqx` e `iot-ingestion-svc` en la red `kakao-nexus-net` (exportando por OTLP `:4318` o activando target opcional en `prometheus/prometheus.yml`).
+- **Auto 2 (siguiente paso):** conectar `ai-assistant-svc` (`:8001`, contrato `{ answer, sources, data }` `< 4 s`) y el ETL hacia `analytics.*` para alimentar Metabase (`:3001`) y definir `NEXT_PUBLIC_METABASE_EMBED_URL` para Web.
+- **Producción Cloud:** crear `docker-compose.prod.yml` + proxy inverso HTTPS (Caddy/Nginx) y escaneo de imágenes (Trivy) al consolidar los servicios.
