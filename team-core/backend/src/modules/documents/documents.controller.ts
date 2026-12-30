@@ -4,6 +4,7 @@ import {
   Get,
   Param,
   Post,
+  Query,
   Req,
   Res,
   UploadedFile,
@@ -45,6 +46,25 @@ export class DocumentsController {
     @Req() req: Request & { traceId?: string },
   ) {
     return this.documentsService.upload(file, body, actor, req.ip, req.traceId);
+  }
+
+  @Get()
+  @ApiOperation({ summary: 'Listar evidencias documentales SHA-256 filtradas por sede y entidad' })
+  async findAll(
+    @CurrentUser() user: AuthUser,
+    @Query('site_id') siteId?: string,
+    @Query('entity_type') entityType?: string,
+    @Query('entity_id') entityId?: string,
+    @Query('limit') limit?: string,
+    @Query('offset') offset?: string,
+  ) {
+    return this.documentsService.findAll(user, {
+      siteId,
+      entityType,
+      entityId,
+      limit: limit ? Number(limit) : undefined,
+      offset: offset ? Number(offset) : undefined,
+    });
   }
 
   @Get(':id')

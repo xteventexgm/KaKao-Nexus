@@ -1,0 +1,179 @@
+<?xml version='1.0' encoding='utf-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_P1" targetNamespace="https://kakao-nexus.example/bpmn">
+  <bpmn:process id="Process_P1" name="P1. Almacenamiento climatizado y despacho" isExecutable="false">
+    <bpmn:documentation>Modelo AS-IS preliminar de Aurea Kakao S.A., empresa simulada. Fuente: DOC-04 §3. Validar con el equipo. No describe comportamiento observado de una empresa real.</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_1" name="Operador de bodega">
+        <bpmn:flowNodeRef>Start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Record</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Key</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Request</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_2" name="Responsable de autorización">
+        <bpmn:flowNodeRef>Approve</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Log</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndLoss</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_3" name="Despacho / control">
+        <bpmn:flowNodeRef>Dispatch</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Damage</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndNormal</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start" name="Control y despacho">
+      <bpmn:outgoing>f1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Record" name="Registrar temperatura en papel (2 veces al día)">
+      <bpmn:incoming>f1</bpmn:incoming>
+      <bpmn:outgoing>f2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Key" name="Acceder con llave mecánica compartida">
+      <bpmn:incoming>f2</bpmn:incoming>
+      <bpmn:outgoing>f3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Request" name="Solicitar autorización de despacho">
+      <bpmn:incoming>f3</bpmn:incoming>
+      <bpmn:outgoing>f4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Approve" name="Autorizar sin validar historial térmico">
+      <bpmn:incoming>f4</bpmn:incoming>
+      <bpmn:outgoing>f5</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Dispatch" name="Despachar lote">
+      <bpmn:incoming>f5</bpmn:incoming>
+      <bpmn:outgoing>f6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Damage" name="¿Merma detectada?">
+      <bpmn:incoming>f6</bpmn:incoming>
+      <bpmn:outgoing>f7</bpmn:outgoing>
+      <bpmn:outgoing>f9</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Log" name="Registrar merma tardíamente">
+      <bpmn:incoming>f7</bpmn:incoming>
+      <bpmn:outgoing>f8</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="EndLoss" name="Pérdida registrada">
+      <bpmn:incoming>f8</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="EndNormal" name="Despacho concluido">
+      <bpmn:incoming>f9</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="f1" sourceRef="Start" targetRef="Record" />
+    <bpmn:sequenceFlow id="f2" sourceRef="Record" targetRef="Key" />
+    <bpmn:sequenceFlow id="f3" sourceRef="Key" targetRef="Request" />
+    <bpmn:sequenceFlow id="f4" sourceRef="Request" targetRef="Approve" />
+    <bpmn:sequenceFlow id="f5" sourceRef="Approve" targetRef="Dispatch" />
+    <bpmn:sequenceFlow id="f6" sourceRef="Dispatch" targetRef="Damage" />
+    <bpmn:sequenceFlow id="f7" sourceRef="Damage" targetRef="Log" name="Sí" />
+    <bpmn:sequenceFlow id="f8" sourceRef="Log" targetRef="EndLoss" />
+    <bpmn:sequenceFlow id="f9" sourceRef="Damage" targetRef="EndNormal" name="No" />
+  </bpmn:process>
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_1" name="Aurea Kakao S.A. | AS-IS" processRef="Process_P1" />
+  </bpmn:collaboration>
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_1_di" bpmnElement="Participant_1" isHorizontal="true">
+        <dc:Bounds x="36" y="70" width="1480" height="474" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_1_di" bpmnElement="Lane_1" isHorizontal="true">
+        <dc:Bounds x="64" y="70" width="1452" height="158" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_2_di" bpmnElement="Lane_2" isHorizontal="true">
+        <dc:Bounds x="64" y="228" width="1452" height="158" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_3_di" bpmnElement="Lane_3" isHorizontal="true">
+        <dc:Bounds x="64" y="386" width="1452" height="158" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start">
+        <dc:Bounds x="155" y="131" width="38" height="38" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="100" y="175" width="148" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Record_di" bpmnElement="Record">
+        <dc:Bounds x="235" y="116" width="136" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Key_di" bpmnElement="Key">
+        <dc:Bounds x="414" y="116" width="136" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Request_di" bpmnElement="Request">
+        <dc:Bounds x="593" y="116" width="136" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Approve_di" bpmnElement="Approve">
+        <dc:Bounds x="770" y="274" width="136" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Dispatch_di" bpmnElement="Dispatch">
+        <dc:Bounds x="949" y="432" width="136" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Damage_di" bpmnElement="Damage" isMarkerVisible="true">
+        <dc:Bounds x="1136" y="439" width="54" height="54" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1081" y="499" width="164" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Log_di" bpmnElement="Log">
+        <dc:Bounds x="1250" y="274" width="136" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndLoss_di" bpmnElement="EndLoss">
+        <dc:Bounds x="1450" y="289" width="38" height="38" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1395" y="333" width="148" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndNormal_di" bpmnElement="EndNormal">
+        <dc:Bounds x="1450" y="447" width="38" height="38" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1395" y="491" width="148" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="f1_di" bpmnElement="f1">
+        <di:waypoint x="193" y="150" />
+        <di:waypoint x="235" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f2_di" bpmnElement="f2">
+        <di:waypoint x="371" y="150" />
+        <di:waypoint x="414" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f3_di" bpmnElement="f3">
+        <di:waypoint x="550" y="150" />
+        <di:waypoint x="593" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f4_di" bpmnElement="f4">
+        <di:waypoint x="729" y="150" />
+        <di:waypoint x="748" y="150" />
+        <di:waypoint x="748" y="308" />
+        <di:waypoint x="770" y="308" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f5_di" bpmnElement="f5">
+        <di:waypoint x="906" y="308" />
+        <di:waypoint x="926" y="308" />
+        <di:waypoint x="926" y="466" />
+        <di:waypoint x="949" y="466" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f6_di" bpmnElement="f6">
+        <di:waypoint x="1085" y="466" />
+        <di:waypoint x="1136" y="466" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f7_di" bpmnElement="f7">
+        <di:waypoint x="1163" y="439" />
+        <di:waypoint x="1163" y="308" />
+        <di:waypoint x="1250" y="308" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1164" y="298" width="50" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f8_di" bpmnElement="f8">
+        <di:waypoint x="1386" y="308" />
+        <di:waypoint x="1450" y="308" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f9_di" bpmnElement="f9">
+        <di:waypoint x="1190" y="466" />
+        <di:waypoint x="1450" y="466" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1275" y="445" width="50" height="20" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

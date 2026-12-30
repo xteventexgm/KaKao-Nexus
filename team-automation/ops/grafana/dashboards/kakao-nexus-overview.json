@@ -1,10 +1,10 @@
 {
   "uid": "kakao-nexus-overview",
   "title": "KAKAO NEXUS — Salud & OpenTelemetry",
-  "tags": ["kakao-nexus", "otel", "ops"],
+  "tags": ["kakao-nexus", "otel", "ops", "iot"],
   "timezone": "America/Guayaquil",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 4,
   "refresh": "15s",
   "panels": [
     {
@@ -37,7 +37,7 @@
       "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
-        { "expr": "sum(rate(otelcol_receiver_accepted_spans_total[1m])) * 60", "refId": "A" }
+        { "expr": "sum(rate(otelcol_receiver_accepted_spans[1m])) * 60", "refId": "A" }
       ],
       "fieldConfig": {
         "defaults": { "unit": "short", "decimals": 1 },
@@ -51,7 +51,7 @@
       "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
-        { "expr": "sum(rate(otelcol_receiver_accepted_log_records_total[1m])) * 60", "refId": "A" }
+        { "expr": "sum(rate(otelcol_receiver_accepted_log_records[1m])) * 60", "refId": "A" }
       ],
       "fieldConfig": {
         "defaults": { "unit": "short", "decimals": 1 },
@@ -65,7 +65,7 @@
       "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
-        { "expr": "sum(otelcol_receiver_refused_spans_total) or vector(0)", "refId": "A" }
+        { "expr": "sum(otelcol_receiver_refused_spans) or vector(0)", "refId": "A" }
       ],
       "fieldConfig": {
         "defaults": {
@@ -98,8 +98,175 @@
       "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
-        { "expr": "sum(rate(otelcol_receiver_accepted_spans_total[1m]))", "legendFormat": "Aceptados/s", "refId": "A" },
-        { "expr": "sum(rate(otelcol_exporter_sent_spans_total[1m]))", "legendFormat": "Exportados/s", "refId": "B" }
+        { "expr": "sum(rate(otelcol_receiver_accepted_spans[1m]))", "legendFormat": "Aceptados/s", "refId": "A" },
+        { "expr": "sum(rate(otelcol_exporter_sent_spans[1m]))", "legendFormat": "Exportados/s", "refId": "B" }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Puntos métrica OTLP aceptados / min",
+      "gridPos": { "h": 4, "w": 8, "x": 0, "y": 12 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "sum(rate(otelcol_receiver_accepted_metric_points[1m])) * 60", "refId": "A" }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "short", "decimals": 1 },
+        "overrides": []
+      }
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "Series de aplicaciones (kakao_nexus_*)",
+      "gridPos": { "h": 4, "w": 8, "x": 8, "y": 12 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "count({__name__=~\"kakao_nexus_.*\"})", "refId": "A" }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "short", "decimals": 0 },
+        "overrides": []
+      }
+    },
+    {
+      "id": 9,
+      "type": "stat",
+      "title": "Logs / métricas rechazados (OTel)",
+      "gridPos": { "h": 4, "w": 8, "x": 16, "y": 12 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "(sum(otelcol_receiver_refused_log_records) or vector(0)) + (sum(otelcol_receiver_refused_metric_points) or vector(0))", "refId": "A" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 1 }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Ingesta OTLP de aplicaciones (métricas y logs / s)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "sum(rate(otelcol_receiver_accepted_metric_points[1m]))", "legendFormat": "Metric points/s", "refId": "A" },
+        { "expr": "sum(rate(otelcol_receiver_accepted_log_records[1m]))", "legendFormat": "Log records/s", "refId": "B" }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Series kakao_nexus_* por servicio (OTLP)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "count by (service_name) ({__name__=~\"kakao_nexus_.*\"})", "legendFormat": "{{service_name}}", "refId": "A" }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "HTTP Requests/s por método y código (OTLP)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 24 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "sum by (http_method, http_status_code) (rate(kakao_nexus_http_server_requests_total[1m]))", "legendFormat": "{{http_method}} {{http_status_code}}", "refId": "A" }
+      ]
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "Latencia HTTP p95 (ms, OTLP)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 24 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": { "unit": "ms", "decimals": 1 },
+        "overrides": []
+      },
+      "targets": [
+        { "expr": "histogram_quantile(0.95, sum by (le, http_method) (rate({__name__=~\"kakao_nexus_http_server_request_duration_ms.*_bucket\"}[5m])))", "legendFormat": "p95 {{http_method}}", "refId": "A" }
+      ]
+    },
+    {
+      "id": 14,
+      "type": "stat",
+      "title": "IoT Mensajes Ingeridos (OTLP)",
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 32 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "sum(kakao_nexus_iot_messages_ingested_total)", "refId": "A" }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "short", "decimals": 0 },
+        "overrides": []
+      }
+    },
+    {
+      "id": 15,
+      "type": "stat",
+      "title": "IoT Duplicados Filtrados (Redis)",
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 32 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "sum(kakao_nexus_iot_duplicate_total)", "refId": "A" }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "short", "decimals": 0 },
+        "overrides": []
+      }
+    },
+    {
+      "id": 16,
+      "type": "stat",
+      "title": "IoT Dead-Letter / Tardíos",
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 32 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "sum(kakao_nexus_iot_dead_letter_total)", "legendFormat": "Dead-Letter", "refId": "A" },
+        { "expr": "sum(kakao_nexus_iot_late_messages_total)", "legendFormat": "Tardíos", "refId": "B" }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "short", "decimals": 0 },
+        "overrides": []
+      }
+    },
+    {
+      "id": 17,
+      "type": "stat",
+      "title": "IoT Reglas Disparadas",
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 32 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "sum(kakao_nexus_iot_rules_triggered_total)", "refId": "A" }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "short", "decimals": 0 },
+        "overrides": []
+      }
+    },
+    {
+      "id": 18,
+      "type": "timeseries",
+      "title": "Pipeline IoT — Ingesta, Dedup, Dead-Letter, Reglas y Tardíos (/min)",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 36 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "sum(rate(kakao_nexus_iot_messages_ingested_total[1m])) * 60", "legendFormat": "Ingeridos/min", "refId": "A" },
+        { "expr": "sum(rate(kakao_nexus_iot_duplicate_total[1m])) * 60", "legendFormat": "Duplicados/min", "refId": "B" },
+        { "expr": "sum(rate(kakao_nexus_iot_dead_letter_total[1m])) * 60", "legendFormat": "Dead-Letter/min", "refId": "C" },
+        { "expr": "sum(rate(kakao_nexus_iot_rules_triggered_total[1m])) * 60", "legendFormat": "Reglas/min", "refId": "D" },
+        { "expr": "sum(rate(kakao_nexus_iot_late_messages_total[1m])) * 60", "legendFormat": "Tardíos/min", "refId": "E" }
       ]
     }
   ]

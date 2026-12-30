@@ -1,0 +1,35 @@
+{
+  "name": "@kakao-nexus/iot-simulators",
+  "version": "1.0.0",
+  "description": "Simuladores MQTT 5.0 (clima env-01..03, puerta door-01..02, tolva stock-01) y escenarios de caos IoT para KAKAO NEXUS",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "sim:fleet": "tsx src/fleet.ts",
+    "chaos": "tsx src/chaos-cli.ts",
+    "chaos:excursion": "tsx src/chaos-cli.ts excursion",
+    "chaos:door": "tsx src/chaos-cli.ts door",
+    "chaos:hopper": "tsx src/chaos-cli.ts hopper",
+    "chaos:duplicate": "tsx src/chaos-cli.ts duplicate",
+    "chaos:out-of-range": "tsx src/chaos-cli.ts out-of-range",
+    "chaos:malformed": "tsx src/chaos-cli.ts malformed",
+    "chaos:late": "tsx src/chaos-cli.ts late",
+    "chaos:lwt": "tsx src/chaos-cli.ts lwt",
+    "test": "tsx --test test/*.test.ts"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "dependencies": {
+    "@kakao-nexus/contracts": "file:../../packages/contracts",
+    "dotenv": "^16.4.7",
+    "mqtt": "^5.10.4",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.4",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3"
+  }
+}

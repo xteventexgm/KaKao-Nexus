@@ -97,9 +97,17 @@ export class ChaosService {
 
   async resetDemo() {
     await this.resetDemoBatch();
+    await this.resetFixtureBatch('QR-MCH-WEB-001', 'BOD-MCH-B', 50, BatchStatus.DISPONIBLE, null);
+    await this.resetFixtureBatch(
+      'QR-MCH-QUAR-001',
+      'BOD-MCH-B',
+      25,
+      BatchStatus.CUARENTENA_CALIDAD,
+      'Fixture QA (H-06): lote en cuarentena preventiva para probar solicitud y aprobación SoD de liberación',
+    );
 
-    await this.prisma.warehouse.update({
-      where: { id: 'BOD-MCH-A' },
+    await this.prisma.warehouse.updateMany({
+      where: { id: { in: ['BOD-MCH-A', 'BOD-MCH-B'] } },
       data: { dispatchBlocked: false, blockedReason: null, blockedAt: null },
     });
 
@@ -126,7 +134,9 @@ export class ChaosService {
       status: 'reset_ok',
       demoBatchStock: 5,
       demoBatchStatus: BatchStatus.DISPONIBLE,
-      warehouseUnblocked: 'BOD-MCH-A',
+      qaWebBatch: 'QR-MCH-WEB-001',
+      qaQuarantineBatch: 'QR-MCH-QUAR-001',
+      warehousesUnblocked: ['BOD-MCH-A', 'BOD-MCH-B'],
       pendingApproval: 'APR-2027-0042',
       aiCircuitState: 'CLOSED',
       outboxFailureSimulation: false,
@@ -134,16 +144,26 @@ export class ChaosService {
   }
 
   private async resetDemoBatch() {
-    const batch = await this.prisma.batch.findUnique({ where: { qrCode: 'QR-DEMO-CONC-001' } });
+    await this.resetFixtureBatch('QR-DEMO-CONC-001', 'BOD-MCH-A', 5, BatchStatus.DISPONIBLE, null);
+  }
+
+  private async resetFixtureBatch(
+    qrCode: string,
+    warehouseId: string,
+    qtyOnHand: number,
+    status: BatchStatus,
+    quarantineNote: string | null,
+  ) {
+    const batch = await this.prisma.batch.findUnique({ where: { qrCode } });
     if (!batch) return;
     await this.prisma.batch.update({
       where: { id: batch.id },
-      data: { status: BatchStatus.DISPONIBLE, quarantineNote: null },
+      data: { status, quarantineNote },
     });
     await this.prisma.inventoryStock.upsert({
-      where: { warehouseId_batchId: { warehouseId: 'BOD-MCH-A', batchId: batch.id } },
-      update: { qtyOnHand: 5 },
-      create: { warehouseId: 'BOD-MCH-A', batchId: batch.id, qtyOnHand: 5 },
+      where: { warehouseId_batchId: { warehouseId, batchId: batch.id } },
+      update: { qtyOnHand },
+      create: { warehouseId, batchId: batch.id, qtyOnHand },
     });
   }
 }

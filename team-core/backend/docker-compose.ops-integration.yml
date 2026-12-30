@@ -1,0 +1,60 @@
+# ==============================================================================
+# KAKAO NEXUS — Integración Backend sobre la red de Ops (`kakao-nexus-net`)
+# REQ-QA-09: Reutiliza PostgreSQL 18, Redis 7, RabbitMQ y OTel Collector de
+# `team-automation/ops/docker-compose.yml` SIN duplicar bases, volúmenes ni puertos.
+#
+# Arranque integrado (desde la raíz del monorepo KaKao-Nexus/):
+#   1) docker compose -f team-automation/ops/docker-compose.yml --profile observability up -d
+#   2) docker compose --env-file team-core/backend/.env -f team-core/backend/docker-compose.ops-integration.yml up -d --build
+#
+# Nota: `team-core/backend/docker-compose.dev.yml` se mantiene intacto como
+# clúster dev aislado de 4 contenedores para pruebas independientes.
+# ==============================================================================
+
+services:
+  backend:
+    build:
+      context: ../..
+      dockerfile: team-core/backend/Dockerfile
+    container_name: kakao-backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      APP_ENV: ${APP_ENV:-development}
+      PORT: 4000
+      TZ: ${TZ:-America/Guayaquil}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:8081}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-kakao_app}:${POSTGRES_PASSWORD}@postgres-timescale:5432/${POSTGRES_DB:-kakao_nexus}?schema=public
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-kakao_mq}:${RABBITMQ_PASSWORD}@rabbitmq:5672
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1h}
+      AI_ASSISTANT_URL: ${AI_ASSISTANT_URL:-http://ai-assistant-svc:8001}
+      AI_TIMEOUT_MS: ${AI_TIMEOUT_MS:-4000}
+      UPLOAD_DIR: ./tmp/uploads
+      REQUIRE_RECEPTION_DOCUMENT: ${REQUIRE_RECEPTION_DOCUMENT:-false}
+      RUN_SEED_ON_BOOT: ${RUN_SEED_ON_BOOT:-true}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      OTEL_SERVICE_NAME: ${OTEL_SERVICE_NAME:-kakao-nexus-backend}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://otel-collector:4318}
+    ports:
+      - "${PORT:-4000}:4000"
+    volumes:
+      - kakao_backend_uploads:/app/team-core/backend/tmp/uploads
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/api/v1/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - kakao-nexus-net
+
+networks:
+  kakao-nexus-net:
+    external: true
+    name: kakao-nexus-net
+
+volumes:
+  kakao_backend_uploads:

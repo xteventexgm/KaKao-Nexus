@@ -1,0 +1,3356 @@
+{
+  "timestamp": "2026-12-30T02:58:43.857Z",
+  "method": "npm audit --package-lock-only --json; full and --omit=dev; advisory registry results, no fixes",
+  "results": [
+    {
+      "component": "backend",
+      "ref": "34fbf16",
+      "lockSha256": "d17f3e75f35ed629f304d32644f7acb90ce4e0476f7ee37e3ee8fb9ea69b0ce5",
+      "unchanged": true,
+      "full": {
+        "exitCode": 1,
+        "counts": {
+          "info": 0,
+          "low": 0,
+          "moderate": 49,
+          "high": 10,
+          "critical": 0,
+          "total": 59
+        },
+        "packages": [
+          {
+            "name": "@nestjs/cli",
+            "severity": "moderate",
+            "direct": true,
+            "range": "10.2.0 - 12.0.0-alpha.9",
+            "via": [
+              {
+                "dependency": "glob"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@nestjs/cli",
+              "version": "12.1.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/auto-instrumentations-node",
+            "severity": "high",
+            "direct": true,
+            "range": "<=0.78.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/instrumentation-amqplib"
+              },
+              {
+                "dependency": "@opentelemetry/instrumentation-aws-sdk"
+              },
+              {
+                "dependency": "@opentelemetry/instrumentation-cassandra-driver"
+              },
+              {
+                "dependency": "@opentelemetry/instrumentation-connect"
+              },
+              {
+                "dependency": "@opentelemetry/instrumentation-express"
+              },
+              {
+                "dependency": "@opentelemetry/instrumentation-fastify"
+              },
+              {
+                "dependency": "@opentelemetry/instrumentation-fs"
+              },
+              {
+                "dependency": "@opentelemetry/instrumentation-hapi"
+              },
+              {
+                "dependency": "@opentelemetry/instrumentation-http"
+              },
+              {
+                "dependency": "@opentelemetry/instrumentation-knex"
+              },
+              {
+                "dependency": "@opentelemetry/instrumentation-koa"
+              },
+              {
+                "dependency": "@opentelemetry/instrumentation-mongoose"
+              },
+              {
+                "dependency": "@opentelemetry/instrumentation-mysql"
+              },
+              {
+                "dependency": "@opentelemetry/instrumentation-mysql2"
+              },
+              {
+                "dependency": "@opentelemetry/instrumentation-pg"
+              },
+              {
+                "dependency": "@opentelemetry/instrumentation-pino"
+              },
+              {
+                "dependency": "@opentelemetry/instrumentation-restify"
+              },
+              {
+                "dependency": "@opentelemetry/instrumentation-tedious"
+              },
+              {
+                "dependency": "@opentelemetry/instrumentation-undici"
+              },
+              {
+                "dependency": "@opentelemetry/resource-detector-alibaba-cloud"
+              },
+              {
+                "dependency": "@opentelemetry/resource-detector-aws"
+              },
+              {
+                "dependency": "@opentelemetry/resource-detector-azure"
+              },
+              {
+                "dependency": "@opentelemetry/resource-detector-container"
+              },
+              {
+                "dependency": "@opentelemetry/resource-detector-gcp"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-node"
+              },
+              {
+                "source": 1242525,
+                "title": "Prometheus exporter process crash via malformed HTTP request",
+                "url": "https://github.com/advisories/GHSA-q7rr-3cgh-j5r3",
+                "severity": "high",
+                "range": ">=0.55.0 <0.75.0"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/auto-instrumentations-node",
+              "version": "0.85.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/core",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<2.8.0",
+            "via": [
+              {
+                "source": 1153174,
+                "title": "OpenTelemetry Core: Unbounded memory allocation in W3C Baggage propagation",
+                "url": "https://github.com/advisories/GHSA-8988-4f7v-96qf",
+                "severity": "moderate",
+                "range": "<2.8.0"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/sdk-node",
+              "version": "0.303.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/exporter-logs-otlp-grpc",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.218.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-exporter-base"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-grpc-exporter-base"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-transformer"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-logs"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/sdk-node",
+              "version": "0.303.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/exporter-logs-otlp-http",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.218.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-exporter-base"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-transformer"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-logs"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@opentelemetry/exporter-logs-otlp-proto",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.218.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-exporter-base"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-transformer"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-logs"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-trace-base"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@opentelemetry/exporter-metrics-otlp-grpc",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.218.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/exporter-metrics-otlp-http"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-exporter-base"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-grpc-exporter-base"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-transformer"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-metrics"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@opentelemetry/exporter-metrics-otlp-http",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.218.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-exporter-base"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-transformer"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-metrics"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/sdk-node",
+              "version": "0.303.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/exporter-metrics-otlp-proto",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.218.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/exporter-metrics-otlp-http"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-exporter-base"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-transformer"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-metrics"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@opentelemetry/exporter-prometheus",
+            "severity": "high",
+            "direct": false,
+            "range": "<=0.218.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-metrics"
+              },
+              {
+                "source": 1242523,
+                "title": "Prometheus exporter process crash via malformed HTTP request",
+                "url": "https://github.com/advisories/GHSA-q7rr-3cgh-j5r3",
+                "severity": "high",
+                "range": "<0.217.0"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/sdk-node",
+              "version": "0.303.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/exporter-trace-otlp-grpc",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.218.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-exporter-base"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-grpc-exporter-base"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-transformer"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-trace-base"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@opentelemetry/exporter-trace-otlp-http",
+            "severity": "moderate",
+            "direct": true,
+            "range": "<=0.218.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-exporter-base"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-transformer"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-trace-base"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/exporter-trace-otlp-http",
+              "version": "0.303.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/exporter-trace-otlp-proto",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.218.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-exporter-base"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-transformer"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-trace-base"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@opentelemetry/exporter-zipkin",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=2.7.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-trace-base"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@opentelemetry/instrumentation-amqplib",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.46.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/auto-instrumentations-node",
+              "version": "0.85.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/instrumentation-aws-sdk",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.49.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@opentelemetry/instrumentation-cassandra-driver",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<0.66.0",
+            "via": [
+              {
+                "source": 1241254,
+                "title": "Multiple @opentelemetry/instrumentation-* packages expose database username via unconditional db.user span attribute",
+                "url": "https://github.com/advisories/GHSA-qqmp-wf37-98f9",
+                "severity": "moderate",
+                "range": "<0.66.0"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/auto-instrumentations-node",
+              "version": "0.85.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/instrumentation-connect",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.43.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@opentelemetry/instrumentation-express",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.47.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/auto-instrumentations-node",
+              "version": "0.85.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/instrumentation-fastify",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.44.2",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/auto-instrumentations-node",
+              "version": "0.85.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/instrumentation-fs",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.19.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/auto-instrumentations-node",
+              "version": "0.85.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/instrumentation-hapi",
+            "severity": "moderate",
+            "direct": false,
+            "range": "0.24.0 - 0.45.2",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@opentelemetry/instrumentation-http",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.16.0 || 0.19.1-alpha.7 - 0.218.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/auto-instrumentations-node",
+              "version": "0.85.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/instrumentation-knex",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<0.65.0",
+            "via": [
+              {
+                "source": 1241249,
+                "title": "Multiple @opentelemetry/instrumentation-* packages expose database username via unconditional db.user span attribute",
+                "url": "https://github.com/advisories/GHSA-qqmp-wf37-98f9",
+                "severity": "moderate",
+                "range": "<0.65.0"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@opentelemetry/instrumentation-koa",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.15.0 || 0.20.0 - 0.47.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/auto-instrumentations-node",
+              "version": "0.85.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/instrumentation-mongoose",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.66.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "source": 1241251,
+                "title": "Multiple @opentelemetry/instrumentation-* packages expose database username via unconditional db.user span attribute",
+                "url": "https://github.com/advisories/GHSA-qqmp-wf37-98f9",
+                "severity": "moderate",
+                "range": "<0.67.0"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/auto-instrumentations-node",
+              "version": "0.85.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/instrumentation-mysql",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<0.67.0",
+            "via": [
+              {
+                "source": 1241250,
+                "title": "Multiple @opentelemetry/instrumentation-* packages expose database username via unconditional db.user span attribute",
+                "url": "https://github.com/advisories/GHSA-qqmp-wf37-98f9",
+                "severity": "moderate",
+                "range": "<0.67.0"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/auto-instrumentations-node",
+              "version": "0.85.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/instrumentation-mysql2",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.66.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/sql-common"
+              },
+              {
+                "source": 1241248,
+                "title": "Multiple @opentelemetry/instrumentation-* packages expose database username via unconditional db.user span attribute",
+                "url": "https://github.com/advisories/GHSA-qqmp-wf37-98f9",
+                "severity": "moderate",
+                "range": "<0.67.0"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@opentelemetry/instrumentation-pg",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.72.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/sql-common"
+              },
+              {
+                "source": 1241247,
+                "title": "Multiple @opentelemetry/instrumentation-* packages expose database username via unconditional db.user span attribute",
+                "url": "https://github.com/advisories/GHSA-qqmp-wf37-98f9",
+                "severity": "moderate",
+                "range": "<0.73.0"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@opentelemetry/instrumentation-pino",
+            "severity": "moderate",
+            "direct": false,
+            "range": "0.41.0 - 0.46.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/auto-instrumentations-node",
+              "version": "0.85.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/instrumentation-restify",
+            "severity": "moderate",
+            "direct": false,
+            "range": "0.20.0 - 0.45.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@opentelemetry/instrumentation-tedious",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<0.40.0",
+            "via": [
+              {
+                "source": 1241253,
+                "title": "Multiple @opentelemetry/instrumentation-* packages expose database username via unconditional db.user span attribute",
+                "url": "https://github.com/advisories/GHSA-qqmp-wf37-98f9",
+                "severity": "moderate",
+                "range": "<0.40.0"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/auto-instrumentations-node",
+              "version": "0.85.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/instrumentation-undici",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.10.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/auto-instrumentations-node",
+              "version": "0.85.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/otlp-exporter-base",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.218.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-transformer"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/sdk-node",
+              "version": "0.303.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/otlp-grpc-exporter-base",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.218.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-exporter-base"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-transformer"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@opentelemetry/otlp-transformer",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.218.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-logs"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-metrics"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-trace-base"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/sdk-node",
+              "version": "0.303.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/propagator-b3",
+            "severity": "moderate",
+            "direct": false,
+            "range": "0.19.1-alpha.11 - 2.7.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@opentelemetry/propagator-jaeger",
+            "severity": "high",
+            "direct": false,
+            "range": "<=2.8.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "source": 1124011,
+                "title": "OpenTelemetry JavaScript: Denial of service in `JaegerPropagator` via unhandled exception on a malformed header",
+                "url": "https://github.com/advisories/GHSA-45rx-2jwx-cxfr",
+                "severity": "high",
+                "range": "<2.9.0"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@opentelemetry/resource-detector-alibaba-cloud",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.30.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/auto-instrumentations-node",
+              "version": "0.85.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/resource-detector-aws",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=1.12.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@opentelemetry/resource-detector-azure",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.6.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/auto-instrumentations-node",
+              "version": "0.85.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/resource-detector-container",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.6.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@opentelemetry/resource-detector-gcp",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.33.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@opentelemetry/resources",
+            "severity": "moderate",
+            "direct": false,
+            "range": "0.8.0 - 2.7.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/auto-instrumentations-node",
+              "version": "0.85.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/sdk-logs",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.218.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/sdk-node",
+              "version": "0.303.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/sdk-metrics",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=2.7.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/sdk-node",
+              "version": "0.303.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/sdk-node",
+            "severity": "high",
+            "direct": true,
+            "range": "<=0.218.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/exporter-logs-otlp-grpc"
+              },
+              {
+                "dependency": "@opentelemetry/exporter-logs-otlp-http"
+              },
+              {
+                "dependency": "@opentelemetry/exporter-logs-otlp-proto"
+              },
+              {
+                "dependency": "@opentelemetry/exporter-metrics-otlp-grpc"
+              },
+              {
+                "dependency": "@opentelemetry/exporter-metrics-otlp-http"
+              },
+              {
+                "dependency": "@opentelemetry/exporter-metrics-otlp-proto"
+              },
+              {
+                "dependency": "@opentelemetry/exporter-prometheus"
+              },
+              {
+                "dependency": "@opentelemetry/exporter-trace-otlp-grpc"
+              },
+              {
+                "dependency": "@opentelemetry/exporter-trace-otlp-http"
+              },
+              {
+                "dependency": "@opentelemetry/exporter-trace-otlp-proto"
+              },
+              {
+                "dependency": "@opentelemetry/exporter-zipkin"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-logs"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-metrics"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-trace-base"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-trace-node"
+              },
+              {
+                "source": 1242526,
+                "title": "Prometheus exporter process crash via malformed HTTP request",
+                "url": "https://github.com/advisories/GHSA-q7rr-3cgh-j5r3",
+                "severity": "high",
+                "range": ">=0.57.0 <0.217.0"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/sdk-node",
+              "version": "0.303.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/sdk-trace-base",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=2.7.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/sdk-node",
+              "version": "0.303.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/sdk-trace-node",
+            "severity": "high",
+            "direct": false,
+            "range": "<=2.7.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/propagator-b3"
+              },
+              {
+                "dependency": "@opentelemetry/propagator-jaeger"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-trace-base"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@opentelemetry/sql-common",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.40.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@prisma/config",
+            "severity": "high",
+            "direct": false,
+            "range": ">=6.13.0-dev.1",
+            "via": [
+              {
+                "dependency": "deepmerge-ts"
+              },
+              {
+                "dependency": "effect"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "deepmerge-ts",
+            "severity": "high",
+            "direct": false,
+            "range": "<8.0.0",
+            "via": [
+              {
+                "source": 1145093,
+                "title": "DeepmergeTS has stack exhaustion when merging recursive object graphs",
+                "url": "https://github.com/advisories/GHSA-ggr8-5vv4-36mx",
+                "severity": "high",
+                "range": "<8.0.0"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "effect",
+            "severity": "high",
+            "direct": false,
+            "range": "<=3.22.0",
+            "via": [
+              {
+                "source": 1248071,
+                "title": "Effect: ReDoS in Schema.TemplateLiteral compiled regex",
+                "url": "https://github.com/advisories/GHSA-7589-6fvf-x4pw",
+                "severity": "high",
+                "range": "<=3.22.0"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "gaxios",
+            "severity": "moderate",
+            "direct": false,
+            "range": "6.4.0 - 6.7.1",
+            "via": [
+              {
+                "dependency": "uuid"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "glob",
+            "severity": "moderate",
+            "direct": false,
+            "range": "9.0.0 - 14.0.5",
+            "via": [
+              {
+                "source": 1250742,
+                "title": "Glob: AbortSignal cancellation bypass allows post-timeout filesystem traversal",
+                "url": "https://github.com/advisories/GHSA-3g3m-2fjr-6pw4",
+                "severity": "moderate",
+                "range": ">=9.0.0 <13.0.7"
+              },
+              {
+                "source": 1250818,
+                "title": "Glob : `ignore` patterns lack the braceExpandMax limit applied to `pattern`",
+                "url": "https://github.com/advisories/GHSA-qxr8-q827-836c",
+                "severity": "moderate",
+                "range": ">=13.0.5 <=14.0.5"
+              },
+              {
+                "dependency": "minimatch"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@nestjs/cli",
+              "version": "12.1.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "minimatch",
+            "severity": "moderate",
+            "direct": false,
+            "range": "7.0.0 - 11.0.7",
+            "via": [
+              {
+                "source": 1244623,
+                "title": "minimatch has potential denial of service via globparts amplification",
+                "url": "https://github.com/advisories/GHSA-g3hv-75wg-m249",
+                "severity": "moderate",
+                "range": ">=7.0.0 <11.0.1"
+              },
+              {
+                "source": 1251034,
+                "title": "minimatch: minimatch.escape() output matches more or less than the literal input",
+                "url": "https://github.com/advisories/GHSA-c859-jr93-m5j4",
+                "severity": "moderate",
+                "range": ">=7.4.0 <=11.0.7"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@nestjs/cli",
+              "version": "12.1.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "prisma",
+            "severity": "high",
+            "direct": true,
+            "range": "6.13.0-dev.1 - 7.10.0 || 8.1.0-dev.1 - 8.1.0-dev.4",
+            "via": [
+              {
+                "dependency": "@prisma/config"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "uuid",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<11.1.1",
+            "via": [
+              {
+                "source": 1119441,
+                "title": "uuid: Missing buffer bounds check in v3/v5/v6 when buf is provided",
+                "url": "https://github.com/advisories/GHSA-w5hq-g745-h8pq",
+                "severity": "moderate",
+                "range": "<11.1.1"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "zod",
+            "severity": "high",
+            "direct": true,
+            "range": "<4.6.6",
+            "via": [
+              {
+                "source": 1243066,
+                "title": "Zod can exhaust memory while validating oversized constrained collections",
+                "url": "https://github.com/advisories/GHSA-mrhx-c7xc-m3w5",
+                "severity": "high",
+                "range": "<4.6.6"
+              }
+            ],
+            "fixAvailable": {
+              "name": "zod",
+              "version": "4.6.7",
+              "isSemVerMajor": true
+            }
+          }
+        ]
+      },
+      "production": {
+        "exitCode": 1,
+        "counts": {
+          "info": 0,
+          "low": 0,
+          "moderate": 46,
+          "high": 10,
+          "critical": 0,
+          "total": 56
+        },
+        "packages": [
+          {
+            "name": "@opentelemetry/auto-instrumentations-node",
+            "severity": "high",
+            "direct": true,
+            "range": "<=0.78.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/instrumentation-amqplib"
+              },
+              {
+                "dependency": "@opentelemetry/instrumentation-aws-sdk"
+              },
+              {
+                "dependency": "@opentelemetry/instrumentation-cassandra-driver"
+              },
+              {
+                "dependency": "@opentelemetry/instrumentation-connect"
+              },
+              {
+                "dependency": "@opentelemetry/instrumentation-express"
+              },
+              {
+                "dependency": "@opentelemetry/instrumentation-fastify"
+              },
+              {
+                "dependency": "@opentelemetry/instrumentation-fs"
+              },
+              {
+                "dependency": "@opentelemetry/instrumentation-hapi"
+              },
+              {
+                "dependency": "@opentelemetry/instrumentation-http"
+              },
+              {
+                "dependency": "@opentelemetry/instrumentation-knex"
+              },
+              {
+                "dependency": "@opentelemetry/instrumentation-koa"
+              },
+              {
+                "dependency": "@opentelemetry/instrumentation-mongoose"
+              },
+              {
+                "dependency": "@opentelemetry/instrumentation-mysql"
+              },
+              {
+                "dependency": "@opentelemetry/instrumentation-mysql2"
+              },
+              {
+                "dependency": "@opentelemetry/instrumentation-pg"
+              },
+              {
+                "dependency": "@opentelemetry/instrumentation-pino"
+              },
+              {
+                "dependency": "@opentelemetry/instrumentation-restify"
+              },
+              {
+                "dependency": "@opentelemetry/instrumentation-tedious"
+              },
+              {
+                "dependency": "@opentelemetry/instrumentation-undici"
+              },
+              {
+                "dependency": "@opentelemetry/resource-detector-alibaba-cloud"
+              },
+              {
+                "dependency": "@opentelemetry/resource-detector-aws"
+              },
+              {
+                "dependency": "@opentelemetry/resource-detector-azure"
+              },
+              {
+                "dependency": "@opentelemetry/resource-detector-container"
+              },
+              {
+                "dependency": "@opentelemetry/resource-detector-gcp"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-node"
+              },
+              {
+                "source": 1242525,
+                "title": "Prometheus exporter process crash via malformed HTTP request",
+                "url": "https://github.com/advisories/GHSA-q7rr-3cgh-j5r3",
+                "severity": "high",
+                "range": ">=0.55.0 <0.75.0"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/auto-instrumentations-node",
+              "version": "0.85.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/core",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<2.8.0",
+            "via": [
+              {
+                "source": 1153174,
+                "title": "OpenTelemetry Core: Unbounded memory allocation in W3C Baggage propagation",
+                "url": "https://github.com/advisories/GHSA-8988-4f7v-96qf",
+                "severity": "moderate",
+                "range": "<2.8.0"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/sdk-node",
+              "version": "0.303.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/exporter-logs-otlp-grpc",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.218.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-exporter-base"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-grpc-exporter-base"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-transformer"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-logs"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@opentelemetry/exporter-logs-otlp-http",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.218.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-exporter-base"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-transformer"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-logs"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/sdk-node",
+              "version": "0.303.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/exporter-logs-otlp-proto",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.218.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-exporter-base"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-transformer"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-logs"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-trace-base"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@opentelemetry/exporter-metrics-otlp-grpc",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.218.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/exporter-metrics-otlp-http"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-exporter-base"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-grpc-exporter-base"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-transformer"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-metrics"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/sdk-node",
+              "version": "0.303.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/exporter-metrics-otlp-http",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.218.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-exporter-base"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-transformer"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-metrics"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@opentelemetry/exporter-metrics-otlp-proto",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.218.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/exporter-metrics-otlp-http"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-exporter-base"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-transformer"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-metrics"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@opentelemetry/exporter-prometheus",
+            "severity": "high",
+            "direct": false,
+            "range": "<=0.218.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-metrics"
+              },
+              {
+                "source": 1242523,
+                "title": "Prometheus exporter process crash via malformed HTTP request",
+                "url": "https://github.com/advisories/GHSA-q7rr-3cgh-j5r3",
+                "severity": "high",
+                "range": "<0.217.0"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/sdk-node",
+              "version": "0.303.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/exporter-trace-otlp-grpc",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.218.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-exporter-base"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-grpc-exporter-base"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-transformer"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-trace-base"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/sdk-node",
+              "version": "0.303.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/exporter-trace-otlp-http",
+            "severity": "moderate",
+            "direct": true,
+            "range": "<=0.218.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-exporter-base"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-transformer"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-trace-base"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/exporter-trace-otlp-http",
+              "version": "0.303.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/exporter-trace-otlp-proto",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.218.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-exporter-base"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-transformer"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-trace-base"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@opentelemetry/exporter-zipkin",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=2.7.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-trace-base"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@opentelemetry/instrumentation-amqplib",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.46.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/auto-instrumentations-node",
+              "version": "0.85.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/instrumentation-aws-sdk",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.49.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/auto-instrumentations-node",
+              "version": "0.85.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/instrumentation-cassandra-driver",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<0.66.0",
+            "via": [
+              {
+                "source": 1241254,
+                "title": "Multiple @opentelemetry/instrumentation-* packages expose database username via unconditional db.user span attribute",
+                "url": "https://github.com/advisories/GHSA-qqmp-wf37-98f9",
+                "severity": "moderate",
+                "range": "<0.66.0"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/auto-instrumentations-node",
+              "version": "0.85.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/instrumentation-connect",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.43.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@opentelemetry/instrumentation-express",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.47.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/auto-instrumentations-node",
+              "version": "0.85.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/instrumentation-fastify",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.44.2",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@opentelemetry/instrumentation-fs",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.19.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/auto-instrumentations-node",
+              "version": "0.85.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/instrumentation-hapi",
+            "severity": "moderate",
+            "direct": false,
+            "range": "0.24.0 - 0.45.2",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@opentelemetry/instrumentation-http",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.16.0 || 0.19.1-alpha.7 - 0.218.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/auto-instrumentations-node",
+              "version": "0.85.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/instrumentation-knex",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<0.65.0",
+            "via": [
+              {
+                "source": 1241249,
+                "title": "Multiple @opentelemetry/instrumentation-* packages expose database username via unconditional db.user span attribute",
+                "url": "https://github.com/advisories/GHSA-qqmp-wf37-98f9",
+                "severity": "moderate",
+                "range": "<0.65.0"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@opentelemetry/instrumentation-koa",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.15.0 || 0.20.0 - 0.47.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/auto-instrumentations-node",
+              "version": "0.85.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/instrumentation-mongoose",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.66.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "source": 1241251,
+                "title": "Multiple @opentelemetry/instrumentation-* packages expose database username via unconditional db.user span attribute",
+                "url": "https://github.com/advisories/GHSA-qqmp-wf37-98f9",
+                "severity": "moderate",
+                "range": "<0.67.0"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/auto-instrumentations-node",
+              "version": "0.85.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/instrumentation-mysql",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<0.67.0",
+            "via": [
+              {
+                "source": 1241250,
+                "title": "Multiple @opentelemetry/instrumentation-* packages expose database username via unconditional db.user span attribute",
+                "url": "https://github.com/advisories/GHSA-qqmp-wf37-98f9",
+                "severity": "moderate",
+                "range": "<0.67.0"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/auto-instrumentations-node",
+              "version": "0.85.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/instrumentation-mysql2",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.66.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/sql-common"
+              },
+              {
+                "source": 1241248,
+                "title": "Multiple @opentelemetry/instrumentation-* packages expose database username via unconditional db.user span attribute",
+                "url": "https://github.com/advisories/GHSA-qqmp-wf37-98f9",
+                "severity": "moderate",
+                "range": "<0.67.0"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@opentelemetry/instrumentation-pg",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.72.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/sql-common"
+              },
+              {
+                "source": 1241247,
+                "title": "Multiple @opentelemetry/instrumentation-* packages expose database username via unconditional db.user span attribute",
+                "url": "https://github.com/advisories/GHSA-qqmp-wf37-98f9",
+                "severity": "moderate",
+                "range": "<0.73.0"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@opentelemetry/instrumentation-pino",
+            "severity": "moderate",
+            "direct": false,
+            "range": "0.41.0 - 0.46.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/auto-instrumentations-node",
+              "version": "0.85.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/instrumentation-restify",
+            "severity": "moderate",
+            "direct": false,
+            "range": "0.20.0 - 0.45.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@opentelemetry/instrumentation-tedious",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<0.40.0",
+            "via": [
+              {
+                "source": 1241253,
+                "title": "Multiple @opentelemetry/instrumentation-* packages expose database username via unconditional db.user span attribute",
+                "url": "https://github.com/advisories/GHSA-qqmp-wf37-98f9",
+                "severity": "moderate",
+                "range": "<0.40.0"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/auto-instrumentations-node",
+              "version": "0.85.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/instrumentation-undici",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.10.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/auto-instrumentations-node",
+              "version": "0.85.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/otlp-exporter-base",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.218.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-transformer"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/sdk-node",
+              "version": "0.303.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/otlp-grpc-exporter-base",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.218.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-exporter-base"
+              },
+              {
+                "dependency": "@opentelemetry/otlp-transformer"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/sdk-node",
+              "version": "0.303.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/otlp-transformer",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.218.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-logs"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-metrics"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-trace-base"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/sdk-node",
+              "version": "0.303.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/propagator-b3",
+            "severity": "moderate",
+            "direct": false,
+            "range": "0.19.1-alpha.11 - 2.7.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@opentelemetry/propagator-jaeger",
+            "severity": "high",
+            "direct": false,
+            "range": "<=2.8.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "source": 1124011,
+                "title": "OpenTelemetry JavaScript: Denial of service in `JaegerPropagator` via unhandled exception on a malformed header",
+                "url": "https://github.com/advisories/GHSA-45rx-2jwx-cxfr",
+                "severity": "high",
+                "range": "<2.9.0"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/sdk-node",
+              "version": "0.303.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/resource-detector-alibaba-cloud",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.30.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/auto-instrumentations-node",
+              "version": "0.85.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/resource-detector-aws",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=1.12.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@opentelemetry/resource-detector-azure",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.6.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/auto-instrumentations-node",
+              "version": "0.85.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/resource-detector-container",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.6.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@opentelemetry/resource-detector-gcp",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.33.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/auto-instrumentations-node",
+              "version": "0.85.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/resources",
+            "severity": "moderate",
+            "direct": false,
+            "range": "0.8.0 - 2.7.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/sdk-node",
+              "version": "0.303.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/sdk-logs",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.218.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/sdk-node",
+              "version": "0.303.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/sdk-metrics",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=2.7.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/sdk-node",
+              "version": "0.303.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/sdk-node",
+            "severity": "high",
+            "direct": true,
+            "range": "<=0.218.0",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/exporter-logs-otlp-grpc"
+              },
+              {
+                "dependency": "@opentelemetry/exporter-logs-otlp-http"
+              },
+              {
+                "dependency": "@opentelemetry/exporter-logs-otlp-proto"
+              },
+              {
+                "dependency": "@opentelemetry/exporter-metrics-otlp-grpc"
+              },
+              {
+                "dependency": "@opentelemetry/exporter-metrics-otlp-http"
+              },
+              {
+                "dependency": "@opentelemetry/exporter-metrics-otlp-proto"
+              },
+              {
+                "dependency": "@opentelemetry/exporter-prometheus"
+              },
+              {
+                "dependency": "@opentelemetry/exporter-trace-otlp-grpc"
+              },
+              {
+                "dependency": "@opentelemetry/exporter-trace-otlp-http"
+              },
+              {
+                "dependency": "@opentelemetry/exporter-trace-otlp-proto"
+              },
+              {
+                "dependency": "@opentelemetry/exporter-zipkin"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-logs"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-metrics"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-trace-base"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-trace-node"
+              },
+              {
+                "source": 1242526,
+                "title": "Prometheus exporter process crash via malformed HTTP request",
+                "url": "https://github.com/advisories/GHSA-q7rr-3cgh-j5r3",
+                "severity": "high",
+                "range": ">=0.57.0 <0.217.0"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/sdk-node",
+              "version": "0.303.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/sdk-trace-base",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=2.7.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/resources"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@opentelemetry/sdk-trace-node",
+            "severity": "high",
+            "direct": false,
+            "range": "<=2.7.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              },
+              {
+                "dependency": "@opentelemetry/propagator-b3"
+              },
+              {
+                "dependency": "@opentelemetry/propagator-jaeger"
+              },
+              {
+                "dependency": "@opentelemetry/sdk-trace-base"
+              }
+            ],
+            "fixAvailable": {
+              "name": "@opentelemetry/sdk-node",
+              "version": "0.303.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@opentelemetry/sql-common",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=0.40.1",
+            "via": [
+              {
+                "dependency": "@opentelemetry/core"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "@prisma/config",
+            "severity": "high",
+            "direct": false,
+            "range": ">=6.13.0-dev.1",
+            "via": [
+              {
+                "dependency": "deepmerge-ts"
+              },
+              {
+                "dependency": "effect"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "deepmerge-ts",
+            "severity": "high",
+            "direct": false,
+            "range": "<8.0.0",
+            "via": [
+              {
+                "source": 1145093,
+                "title": "DeepmergeTS has stack exhaustion when merging recursive object graphs",
+                "url": "https://github.com/advisories/GHSA-ggr8-5vv4-36mx",
+                "severity": "high",
+                "range": "<8.0.0"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "effect",
+            "severity": "high",
+            "direct": false,
+            "range": "<=3.22.0",
+            "via": [
+              {
+                "source": 1248071,
+                "title": "Effect: ReDoS in Schema.TemplateLiteral compiled regex",
+                "url": "https://github.com/advisories/GHSA-7589-6fvf-x4pw",
+                "severity": "high",
+                "range": "<=3.22.0"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "gaxios",
+            "severity": "moderate",
+            "direct": false,
+            "range": "6.4.0 - 6.7.1",
+            "via": [
+              {
+                "dependency": "uuid"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "prisma",
+            "severity": "high",
+            "direct": true,
+            "range": "6.13.0-dev.1 - 7.10.0 || 8.1.0-dev.1 - 8.1.0-dev.4",
+            "via": [
+              {
+                "dependency": "@prisma/config"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "uuid",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<11.1.1",
+            "via": [
+              {
+                "source": 1119441,
+                "title": "uuid: Missing buffer bounds check in v3/v5/v6 when buf is provided",
+                "url": "https://github.com/advisories/GHSA-w5hq-g745-h8pq",
+                "severity": "moderate",
+                "range": "<11.1.1"
+              }
+            ],
+            "fixAvailable": true
+          },
+          {
+            "name": "zod",
+            "severity": "high",
+            "direct": true,
+            "range": "<4.6.6",
+            "via": [
+              {
+                "source": 1243066,
+                "title": "Zod can exhaust memory while validating oversized constrained collections",
+                "url": "https://github.com/advisories/GHSA-mrhx-c7xc-m3w5",
+                "severity": "high",
+                "range": "<4.6.6"
+              }
+            ],
+            "fixAvailable": {
+              "name": "zod",
+              "version": "4.6.7",
+              "isSemVerMajor": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "component": "web",
+      "ref": "d2111b4",
+      "lockSha256": "381a288784e0a210617c1615ed500937e946ebc35b2bc154ddbdb601dd35fca6",
+      "unchanged": true,
+      "full": {
+        "exitCode": 1,
+        "counts": {
+          "info": 0,
+          "low": 0,
+          "moderate": 1,
+          "high": 3,
+          "critical": 2,
+          "total": 6
+        },
+        "packages": [
+          {
+            "name": "@vitest/mocker",
+            "severity": "moderate",
+            "direct": false,
+            "range": "<=4.1.11",
+            "via": [
+              {
+                "source": 1193684,
+                "title": "Vitest: Path Traversal / Arbitrary File Read via @vitest/mocker Redirect Mock",
+                "url": "https://github.com/advisories/GHSA-82fw-gwwq-j7x9",
+                "severity": "moderate",
+                "range": ">=2.1.0 <4.1.11"
+              },
+              {
+                "source": 1242767,
+                "title": "Vitest: Code injection via unauthenticated manual mock registration",
+                "url": "https://github.com/advisories/GHSA-qxg6-89mg-rqv8",
+                "severity": "moderate",
+                "range": ">=2.1.0-beta.7 <4.1.12"
+              }
+            ],
+            "fixAvailable": {
+              "name": "vitest",
+              "version": "5.1.2",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "jsdom",
+            "severity": "high",
+            "direct": true,
+            "range": "20.0.0 - 27.0.0",
+            "via": [
+              {
+                "dependency": "parse5"
+              }
+            ],
+            "fixAvailable": {
+              "name": "jsdom",
+              "version": "31.3.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "parse5",
+            "severity": "high",
+            "direct": false,
+            "range": "7.0.0 - 8.1.0",
+            "via": [
+              {
+                "source": 1253787,
+                "title": "parse5: denial of service through incorrect low-surrogate pairing",
+                "url": "https://github.com/advisories/GHSA-wp8c-jm64-5g84",
+                "severity": "high",
+                "range": ">=7.0.0 <8.1.1"
+              }
+            ],
+            "fixAvailable": {
+              "name": "jsdom",
+              "version": "31.3.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "tinypool",
+            "severity": "critical",
+            "direct": false,
+            "range": "<=2.1.1",
+            "via": [
+              {
+                "source": 1241260,
+                "title": "Tinypool: Prototype Pollution gadget in worker options leads to Remote Code Execution",
+                "url": "https://github.com/advisories/GHSA-5gmw-xhrv-c9v3",
+                "severity": "critical",
+                "range": "<=2.1.0"
+              },
+              {
+                "source": 1241261,
+                "title": "Tinypool: Prototype Pollution Gadget to RCE in run() options",
+                "url": "https://github.com/advisories/GHSA-85c8-ppgw-ccpr",
+                "severity": "critical",
+                "range": "<2.1.2"
+              }
+            ],
+            "fixAvailable": {
+              "name": "vitest",
+              "version": "5.1.2",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "vitest",
+            "severity": "critical",
+            "direct": true,
+            "range": "0.0.95 - 4.1.10",
+            "via": [
+              {
+                "dependency": "@vitest/mocker"
+              },
+              {
+                "source": 1193683,
+                "title": "Vitest: Path Traversal / Arbitrary File Read via @vitest/mocker Redirect Mock",
+                "url": "https://github.com/advisories/GHSA-82fw-gwwq-j7x9",
+                "severity": "moderate",
+                "range": ">=2.1.0 <4.1.11"
+              },
+              {
+                "dependency": "tinypool"
+              }
+            ],
+            "fixAvailable": {
+              "name": "vitest",
+              "version": "5.1.2",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "zod",
+            "severity": "high",
+            "direct": true,
+            "range": "<4.6.6",
+            "via": [
+              {
+                "source": 1243066,
+                "title": "Zod can exhaust memory while validating oversized constrained collections",
+                "url": "https://github.com/advisories/GHSA-mrhx-c7xc-m3w5",
+                "severity": "high",
+                "range": "<4.6.6"
+              }
+            ],
+            "fixAvailable": {
+              "name": "zod",
+              "version": "4.6.7",
+              "isSemVerMajor": true
+            }
+          }
+        ]
+      },
+      "production": {
+        "exitCode": 1,
+        "counts": {
+          "info": 0,
+          "low": 0,
+          "moderate": 0,
+          "high": 1,
+          "critical": 0,
+          "total": 1
+        },
+        "packages": [
+          {
+            "name": "zod",
+            "severity": "high",
+            "direct": true,
+            "range": "<4.6.6",
+            "via": [
+              {
+                "source": 1243066,
+                "title": "Zod can exhaust memory while validating oversized constrained collections",
+                "url": "https://github.com/advisories/GHSA-mrhx-c7xc-m3w5",
+                "severity": "high",
+                "range": "<4.6.6"
+              }
+            ],
+            "fixAvailable": {
+              "name": "zod",
+              "version": "4.6.7",
+              "isSemVerMajor": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "component": "mobile",
+      "ref": "d2111b4",
+      "lockSha256": "5201b0d25d6d0494d7e717591ee1aed86ee09042e84fbbc40dc2008a4875b640",
+      "unchanged": true,
+      "full": {
+        "exitCode": 1,
+        "counts": {
+          "info": 0,
+          "low": 0,
+          "moderate": 5,
+          "high": 11,
+          "critical": 0,
+          "total": 16
+        },
+        "packages": [
+          {
+            "name": "@expo/fingerprint",
+            "severity": "moderate",
+            "direct": false,
+            "range": ">=0.11.12-canary-20250303-4dba60e",
+            "via": [
+              {
+                "dependency": "minimatch"
+              }
+            ],
+            "fixAvailable": {
+              "name": "expo",
+              "version": "52.0.49",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "@types/jsdom",
+            "severity": "high",
+            "direct": false,
+            "range": "20.0.0 - 28.0.1",
+            "via": [
+              {
+                "dependency": "parse5"
+              }
+            ],
+            "fixAvailable": {
+              "name": "jest-expo",
+              "version": "47.0.1",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "css-select",
+            "severity": "high",
+            "direct": false,
+            "range": "<=6.0.0",
+            "via": [
+              {
+                "dependency": "css-what"
+              },
+              {
+                "dependency": "domutils"
+              }
+            ],
+            "fixAvailable": {
+              "name": "react-native-svg",
+              "version": "10.0.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "css-what",
+            "severity": "moderate",
+            "direct": false,
+            "range": "2.0.0 - 8.0.0",
+            "via": [
+              {
+                "source": 1252497,
+                "title": "css-what accepts and re-emits raw CSS structural delimiters in selectors (scope-escape / CSS injection in consumers)",
+                "url": "https://github.com/advisories/GHSA-4x64-245j-54h4",
+                "severity": "moderate",
+                "range": ">=3.0.0 <8.1.0"
+              },
+              {
+                "source": 1252498,
+                "title": "css-what: Deeply nested selectors overflow the parser call stack",
+                "url": "https://github.com/advisories/GHSA-2xp8-p559-r942",
+                "severity": "moderate",
+                "range": ">=2.0.0 <8.1.0"
+              },
+              {
+                "source": 1252499,
+                "title": "css-what: Serializing deeply nested selector ASTs exhausts the call stack",
+                "url": "https://github.com/advisories/GHSA-9j36-46c5-8qff",
+                "severity": "moderate",
+                "range": ">=3.0.0 <8.1.0"
+              }
+            ],
+            "fixAvailable": {
+              "name": "react-native-svg",
+              "version": "10.0.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "decode-uri-component",
+            "severity": "high",
+            "direct": false,
+            "range": "<=0.5.0",
+            "via": [
+              {
+                "source": 1147955,
+                "title": "decode-uri-component: Denial of service via exponential decoding of malformed percent-encoded input",
+                "url": "https://github.com/advisories/GHSA-vcc3-ghjq-m6fr",
+                "severity": "moderate",
+                "range": "<=0.4.2"
+              },
+              {
+                "source": 1243857,
+                "title": "decode-uri-component vulnerable to denial of service via quadratic replacement of percent-encoded runs",
+                "url": "https://github.com/advisories/GHSA-qr28-fpjm-wq7f",
+                "severity": "high",
+                "range": "<=0.5.0"
+              }
+            ],
+            "fixAvailable": {
+              "name": "expo-router",
+              "version": "58.1.2",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "domutils",
+            "severity": "high",
+            "direct": false,
+            "range": "<=4.0.2",
+            "via": [
+              {
+                "source": 1254456,
+                "title": "domutils: Many nodes from deeply nested or wide documents cause excessive CPU use in removeSubsets()",
+                "url": "https://github.com/advisories/GHSA-42h4-gpjh-8xhf",
+                "severity": "high",
+                "range": ">=1.3.0 <=4.0.2"
+              },
+              {
+                "source": 1254457,
+                "title": "domutils: Deeply nested documents make find() and findAll() take quadratic time",
+                "url": "https://github.com/advisories/GHSA-qx47-vpjg-465w",
+                "severity": "moderate",
+                "range": ">=3.1.0 <=4.0.2"
+              },
+              {
+                "source": 1254458,
+                "title": "domutils: Deeply nested documents overflow the call stack during text extraction",
+                "url": "https://github.com/advisories/GHSA-f3vc-4w2g-4762",
+                "severity": "moderate",
+                "range": ">=1.1.0 <=4.0.2"
+              },
+              {
+                "source": 1254459,
+                "title": "domutils: Deeply nested documents overflow the call stack in findOne(), existsOne() and getElementById()",
+                "url": "https://github.com/advisories/GHSA-5pwf-qwq7-cwxj",
+                "severity": "moderate",
+                "range": ">=1.0.0 <=4.0.2"
+              },
+              {
+                "source": 1254460,
+                "title": "domutils: Comparing the positions of deeply nested nodes takes quadratic time",
+                "url": "https://github.com/advisories/GHSA-pvqx-4ghw-x6gp",
+                "severity": "moderate",
+                "range": ">=1.5.0 <=4.0.2"
+              },
+              {
+                "source": 1254538,
+                "title": "domutils: Nested feed items multiply media objects in getFeed()",
+                "url": "https://github.com/advisories/GHSA-67qx-9g9r-35qr",
+                "severity": "high",
+                "range": ">=2.8.0 <=4.0.2"
+              }
+            ],
+            "fixAvailable": {
+              "name": "react-native-svg",
+              "version": "10.0.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "expo",
+            "severity": "moderate",
+            "direct": true,
+            "range": ">=53.0.0-canary-20241211-61c49bd",
+            "via": [
+              {
+                "dependency": "@expo/fingerprint"
+              }
+            ],
+            "fixAvailable": {
+              "name": "expo",
+              "version": "52.0.49",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "expo-router",
+            "severity": "high",
+            "direct": true,
+            "range": "1.2.2 - 3.1.2 || 5.2.0-canary-20250611-f0afe80 - 58.0.12",
+            "via": [
+              {
+                "dependency": "query-string"
+              }
+            ],
+            "fixAvailable": {
+              "name": "expo-router",
+              "version": "58.1.2",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "jest-environment-jsdom",
+            "severity": "high",
+            "direct": false,
+            "range": ">=29.0.0-alpha.0",
+            "via": [
+              {
+                "dependency": "@types/jsdom"
+              },
+              {
+                "dependency": "jsdom"
+              }
+            ],
+            "fixAvailable": {
+              "name": "jest-expo",
+              "version": "47.0.1",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "jest-expo",
+            "severity": "high",
+            "direct": true,
+            "range": ">=48.0.0",
+            "via": [
+              {
+                "dependency": "jest-environment-jsdom"
+              }
+            ],
+            "fixAvailable": {
+              "name": "jest-expo",
+              "version": "47.0.1",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "jsdom",
+            "severity": "high",
+            "direct": false,
+            "range": "20.0.0 - 27.0.0",
+            "via": [
+              {
+                "dependency": "parse5"
+              }
+            ],
+            "fixAvailable": {
+              "name": "jest-expo",
+              "version": "47.0.1",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "minimatch",
+            "severity": "moderate",
+            "direct": false,
+            "range": "7.0.0 - 11.0.7",
+            "via": [
+              {
+                "source": 1244623,
+                "title": "minimatch has potential denial of service via globparts amplification",
+                "url": "https://github.com/advisories/GHSA-g3hv-75wg-m249",
+                "severity": "moderate",
+                "range": ">=7.0.0 <11.0.1"
+              },
+              {
+                "source": 1251034,
+                "title": "minimatch: minimatch.escape() output matches more or less than the literal input",
+                "url": "https://github.com/advisories/GHSA-c859-jr93-m5j4",
+                "severity": "moderate",
+                "range": ">=7.4.0 <=11.0.7"
+              }
+            ],
+            "fixAvailable": {
+              "name": "expo",
+              "version": "52.0.49",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "parse5",
+            "severity": "high",
+            "direct": false,
+            "range": "7.0.0 - 8.1.0",
+            "via": [
+              {
+                "source": 1253787,
+                "title": "parse5: denial of service through incorrect low-surrogate pairing",
+                "url": "https://github.com/advisories/GHSA-wp8c-jm64-5g84",
+                "severity": "high",
+                "range": ">=7.0.0 <8.1.1"
+              }
+            ],
+            "fixAvailable": {
+              "name": "jest-expo",
+              "version": "47.0.1",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "query-string",
+            "severity": "high",
+            "direct": false,
+            "range": "5.0.0 - 9.4.1",
+            "via": [
+              {
+                "dependency": "decode-uri-component"
+              }
+            ],
+            "fixAvailable": {
+              "name": "expo-router",
+              "version": "58.1.2",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "react-native-svg",
+            "severity": "moderate",
+            "direct": true,
+            "range": ">=10.1.0",
+            "via": [
+              {
+                "dependency": "css-select"
+              }
+            ],
+            "fixAvailable": {
+              "name": "react-native-svg",
+              "version": "10.0.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "zod",
+            "severity": "high",
+            "direct": true,
+            "range": "<4.6.6",
+            "via": [
+              {
+                "source": 1243066,
+                "title": "Zod can exhaust memory while validating oversized constrained collections",
+                "url": "https://github.com/advisories/GHSA-mrhx-c7xc-m3w5",
+                "severity": "high",
+                "range": "<4.6.6"
+              }
+            ],
+            "fixAvailable": {
+              "name": "zod",
+              "version": "4.6.7",
+              "isSemVerMajor": true
+            }
+          }
+        ]
+      },
+      "production": {
+        "exitCode": 1,
+        "counts": {
+          "info": 0,
+          "low": 0,
+          "moderate": 5,
+          "high": 6,
+          "critical": 0,
+          "total": 11
+        },
+        "packages": [
+          {
+            "name": "@expo/fingerprint",
+            "severity": "moderate",
+            "direct": false,
+            "range": ">=0.11.12-canary-20250303-4dba60e",
+            "via": [
+              {
+                "dependency": "minimatch"
+              }
+            ],
+            "fixAvailable": {
+              "name": "expo",
+              "version": "52.0.49",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "css-select",
+            "severity": "high",
+            "direct": false,
+            "range": "<=6.0.0",
+            "via": [
+              {
+                "dependency": "css-what"
+              },
+              {
+                "dependency": "domutils"
+              }
+            ],
+            "fixAvailable": {
+              "name": "react-native-svg",
+              "version": "10.0.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "css-what",
+            "severity": "moderate",
+            "direct": false,
+            "range": "2.0.0 - 8.0.0",
+            "via": [
+              {
+                "source": 1252497,
+                "title": "css-what accepts and re-emits raw CSS structural delimiters in selectors (scope-escape / CSS injection in consumers)",
+                "url": "https://github.com/advisories/GHSA-4x64-245j-54h4",
+                "severity": "moderate",
+                "range": ">=3.0.0 <8.1.0"
+              },
+              {
+                "source": 1252498,
+                "title": "css-what: Deeply nested selectors overflow the parser call stack",
+                "url": "https://github.com/advisories/GHSA-2xp8-p559-r942",
+                "severity": "moderate",
+                "range": ">=2.0.0 <8.1.0"
+              },
+              {
+                "source": 1252499,
+                "title": "css-what: Serializing deeply nested selector ASTs exhausts the call stack",
+                "url": "https://github.com/advisories/GHSA-9j36-46c5-8qff",
+                "severity": "moderate",
+                "range": ">=3.0.0 <8.1.0"
+              }
+            ],
+            "fixAvailable": {
+              "name": "react-native-svg",
+              "version": "10.0.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "decode-uri-component",
+            "severity": "high",
+            "direct": false,
+            "range": "<=0.5.0",
+            "via": [
+              {
+                "source": 1147955,
+                "title": "decode-uri-component: Denial of service via exponential decoding of malformed percent-encoded input",
+                "url": "https://github.com/advisories/GHSA-vcc3-ghjq-m6fr",
+                "severity": "moderate",
+                "range": "<=0.4.2"
+              },
+              {
+                "source": 1243857,
+                "title": "decode-uri-component vulnerable to denial of service via quadratic replacement of percent-encoded runs",
+                "url": "https://github.com/advisories/GHSA-qr28-fpjm-wq7f",
+                "severity": "high",
+                "range": "<=0.5.0"
+              }
+            ],
+            "fixAvailable": {
+              "name": "expo-router",
+              "version": "58.1.2",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "domutils",
+            "severity": "high",
+            "direct": false,
+            "range": "<=4.0.2",
+            "via": [
+              {
+                "source": 1254456,
+                "title": "domutils: Many nodes from deeply nested or wide documents cause excessive CPU use in removeSubsets()",
+                "url": "https://github.com/advisories/GHSA-42h4-gpjh-8xhf",
+                "severity": "high",
+                "range": ">=1.3.0 <=4.0.2"
+              },
+              {
+                "source": 1254457,
+                "title": "domutils: Deeply nested documents make find() and findAll() take quadratic time",
+                "url": "https://github.com/advisories/GHSA-qx47-vpjg-465w",
+                "severity": "moderate",
+                "range": ">=3.1.0 <=4.0.2"
+              },
+              {
+                "source": 1254458,
+                "title": "domutils: Deeply nested documents overflow the call stack during text extraction",
+                "url": "https://github.com/advisories/GHSA-f3vc-4w2g-4762",
+                "severity": "moderate",
+                "range": ">=1.1.0 <=4.0.2"
+              },
+              {
+                "source": 1254459,
+                "title": "domutils: Deeply nested documents overflow the call stack in findOne(), existsOne() and getElementById()",
+                "url": "https://github.com/advisories/GHSA-5pwf-qwq7-cwxj",
+                "severity": "moderate",
+                "range": ">=1.0.0 <=4.0.2"
+              },
+              {
+                "source": 1254460,
+                "title": "domutils: Comparing the positions of deeply nested nodes takes quadratic time",
+                "url": "https://github.com/advisories/GHSA-pvqx-4ghw-x6gp",
+                "severity": "moderate",
+                "range": ">=1.5.0 <=4.0.2"
+              },
+              {
+                "source": 1254538,
+                "title": "domutils: Nested feed items multiply media objects in getFeed()",
+                "url": "https://github.com/advisories/GHSA-67qx-9g9r-35qr",
+                "severity": "high",
+                "range": ">=2.8.0 <=4.0.2"
+              }
+            ],
+            "fixAvailable": {
+              "name": "react-native-svg",
+              "version": "10.0.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "expo",
+            "severity": "moderate",
+            "direct": true,
+            "range": ">=53.0.0-canary-20241211-61c49bd",
+            "via": [
+              {
+                "dependency": "@expo/fingerprint"
+              }
+            ],
+            "fixAvailable": {
+              "name": "expo",
+              "version": "52.0.49",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "expo-router",
+            "severity": "high",
+            "direct": true,
+            "range": "1.2.2 - 3.1.2 || 5.2.0-canary-20250611-f0afe80 - 58.0.12",
+            "via": [
+              {
+                "dependency": "query-string"
+              }
+            ],
+            "fixAvailable": {
+              "name": "expo-router",
+              "version": "58.1.2",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "minimatch",
+            "severity": "moderate",
+            "direct": false,
+            "range": "7.0.0 - 11.0.7",
+            "via": [
+              {
+                "source": 1244623,
+                "title": "minimatch has potential denial of service via globparts amplification",
+                "url": "https://github.com/advisories/GHSA-g3hv-75wg-m249",
+                "severity": "moderate",
+                "range": ">=7.0.0 <11.0.1"
+              },
+              {
+                "source": 1251034,
+                "title": "minimatch: minimatch.escape() output matches more or less than the literal input",
+                "url": "https://github.com/advisories/GHSA-c859-jr93-m5j4",
+                "severity": "moderate",
+                "range": ">=7.4.0 <=11.0.7"
+              }
+            ],
+            "fixAvailable": {
+              "name": "expo",
+              "version": "52.0.49",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "query-string",
+            "severity": "high",
+            "direct": false,
+            "range": "5.0.0 - 9.4.1",
+            "via": [
+              {
+                "dependency": "decode-uri-component"
+              }
+            ],
+            "fixAvailable": {
+              "name": "expo-router",
+              "version": "58.1.2",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "react-native-svg",
+            "severity": "moderate",
+            "direct": true,
+            "range": ">=10.1.0",
+            "via": [
+              {
+                "dependency": "css-select"
+              }
+            ],
+            "fixAvailable": {
+              "name": "react-native-svg",
+              "version": "10.0.0",
+              "isSemVerMajor": true
+            }
+          },
+          {
+            "name": "zod",
+            "severity": "high",
+            "direct": true,
+            "range": "<4.6.6",
+            "via": [
+              {
+                "source": 1243066,
+                "title": "Zod can exhaust memory while validating oversized constrained collections",
+                "url": "https://github.com/advisories/GHSA-mrhx-c7xc-m3w5",
+                "severity": "high",
+                "range": "<4.6.6"
+              }
+            ],
+            "fixAvailable": {
+              "name": "zod",
+              "version": "4.6.7",
+              "isSemVerMajor": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "component": "qa-playwright",
+      "ref": "c5b4081",
+      "lockSha256": "e6b4d6673d1fc54252d5b7969693c19915145baf4f0c8239a8b744ed3bc98d6d",
+      "unchanged": true,
+      "full": {
+        "exitCode": 0,
+        "counts": {
+          "info": 0,
+          "low": 0,
+          "moderate": 0,
+          "high": 0,
+          "critical": 0,
+          "total": 0
+        },
+        "packages": []
+      },
+      "production": {
+        "exitCode": 0,
+        "counts": {
+          "info": 0,
+          "low": 0,
+          "moderate": 0,
+          "high": 0,
+          "critical": 0,
+          "total": 0
+        },
+        "packages": []
+      }
+    }
+  ]
+}

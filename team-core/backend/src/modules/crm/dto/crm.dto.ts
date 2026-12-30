@@ -124,3 +124,36 @@ export class CreateOpportunityDto {
   @IsDateString()
   expectedCloseDate?: string;
 }
+
+export class UpdateOpportunityDto {
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MinLength(3)
+  title?: string;
+
+  @ApiPropertyOptional({ enum: OpportunityStage })
+  @IsOptional()
+  @IsEnum(OpportunityStage)
+  stage?: OpportunityStage;
+
+  @ApiPropertyOptional({ example: 20000 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  expectedValueUsd?: number;
+
+  @ApiPropertyOptional({ example: 75 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  @Max(100)
+  probabilityPct?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsDateString()
+  expectedCloseDate?: string;
+}

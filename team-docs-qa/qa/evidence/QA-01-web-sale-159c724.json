@@ -1,0 +1,36 @@
+{
+  "timestamp": "2026-12-30T04:08:12.344Z",
+  "backendCommit": "159c724d1f1d2af3692e16bf08e9cd09e3885a74",
+  "webCommit": "d2111b4",
+  "web": "http://127.0.0.1:3003",
+  "api": "http://127.0.0.1:4001/api/v1",
+  "fixture": "QR-MCH-WEB-001",
+  "playwright": {
+    "status": "passed",
+    "durationMs": 6159,
+    "retry": 0
+  },
+  "initialStock": 50,
+  "finalStock": 49,
+  "sale": {
+    "count": 1,
+    "orderNumber": "VTA-2026-554359",
+    "status": "FACTURADA",
+    "invoiceStatus": "EMITIDA"
+  },
+  "movement": {
+    "count": 1,
+    "delta": "-1",
+    "balance": "49"
+  },
+  "checks": {
+    "playwright": true,
+    "oneSale": true,
+    "correctItem": true,
+    "stock": true,
+    "kardex": true,
+    "invoice": true,
+    "concurrencyStockUnchanged": true
+  },
+  "result": "PASS"
+}

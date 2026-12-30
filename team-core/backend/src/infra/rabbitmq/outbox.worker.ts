@@ -1,6 +1,8 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { OutboxStatus } from '@prisma/client';
+import { RABBITMQ_EVENT_TYPES } from '@kakao-nexus/contracts';
 import { PrismaService } from '../prisma/prisma.service';
+import { ExpoPushService } from './expo-push.service';
 import { RabbitMqService } from './rabbitmq.service';
 
 export const EVENTS_EXCHANGE = 'kakao.events';
@@ -26,6 +28,7 @@ export class OutboxWorker implements OnModuleInit, OnModuleDestroy {
   constructor(
     private readonly prisma: PrismaService,
     private readonly rabbitMq: RabbitMqService,
+    private readonly expoPush: ExpoPushService,
   ) {}
 
   onModuleInit(): void {
@@ -104,6 +107,22 @@ export class OutboxWorker implements OnModuleInit, OnModuleDestroy {
               },
             });
             publishedCount += 1;
+
+            if (
+              row.event_type === RABBITMQ_EVENT_TYPES.IOT_QUARANTINE_TRIGGERED ||
+              row.event_type === RABBITMQ_EVENT_TYPES.IOT_BIOMETRIC_ALERT
+            ) {
+              const title =
+                row.event_type === RABBITMQ_EVENT_TYPES.IOT_QUARANTINE_TRIGGERED
+                  ? 'Cuarentena automática activada'
+                  : 'Alerta crítica biométrica (bio-01)';
+              void this.expoPush.sendCriticalAlertPush(
+                row.site_id,
+                title,
+                `Evento ${row.event_type} en ${row.aggregate_id}`,
+                { event_type: row.event_type, site_id: row.site_id, aggregate_id: row.aggregate_id },
+              );
+            }
           } catch (pubErr) {
             const nextAttempts = row.attempts + 1;
             await tx.outboxEvent.update({

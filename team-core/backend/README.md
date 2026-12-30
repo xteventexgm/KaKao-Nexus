@@ -5,6 +5,7 @@ Backend modular construido con **Node.js 24 LTS**, **NestJS 11**, **TypeScript**
 > **¿Necesitas saber qué tiene, qué recibe, qué da y cómo funciona el backend?**  
 > - [**`docs/BACKEND_GUIDE.md`**](./docs/BACKEND_GUIDE.md) — resumen ejecutivo: los 13 módulos, las 56 rutas REST, ejemplos JSON, eventos WS/SSE/RabbitMQ y contratos.  
 > - [**`docs/AI_CONTEXT_AND_ARCHITECTURE.md`**](./docs/AI_CONTEXT_AND_ARCHITECTURE.md) — referencia profunda para devs y sus **IAs**: por qué existe cada archivo, regla `camelCase` vs `snake_case`, los 17 enums Prisma, IDs del seed, todos los DTOs y playbooks copy-paste por sub-equipo.
+> - [**`docs/PROPUESTAS_A_OTROS_EQUIPOS.md`**](./docs/PROPUESTAS_A_OTROS_EQUIPOS.md) — propuestas, respuestas fechadas a **`REQ-QA-01..15` / `H-07` / `H-08`**, ficha de los 10 KPIs y dependencias del Backend hacia **Dev 2 (Web/Móvil)**, **Auto 1 (IoT/Biometría)**, **Auto 2 (BI/IA/DevOps)** y **Eq. 3 (Docs/QA)**.
 
 ---
 
@@ -29,7 +30,7 @@ La base de datos compartida `kakao_nexus` se divide en **3 esquemas con propieda
 
 ### 2. Estándar Node.js 24 LTS (vs. Node 26 local), Gestor y ORM
 
-- **Runtime oficial de Docker y CI:** **Node.js 24 LTS** (`node:24-slim` en `Dockerfile`, `node-version: '24'` en CI y [`.nvmrc`](./.nvmrc) = `24`).
+- **Runtime oficial de Docker y CI:** **Node.js 24 LTS** (`node:24-alpine` en `Dockerfile` hardened sin `npm` global, `node-version: '24'` en CI y [`.nvmrc`](./.nvmrc) = `24`).
 - **Compatibilidad local en Windows:** `package.json` declara `"engines": { "node": ">=24.0.0" }` **sin** `engine-strict` bloqueante para permitir desarrollo en Node 26 si aún no cambiaste de versión.
 - **Cambio recomendado a Node 24 LTS con `nvm`:**
   ```powershell
@@ -50,39 +51,38 @@ El backend **jamás** acepta, persiste ni loguea imágenes o plantillas crudas d
 
 ---
 
-## Arranque Rápido en tu PC (PowerShell)
+## Arranque en Docker (Cluster Completo de 4 Contenedores — Recomendado)
 
-> El `docker-compose.yml` raíz permanece reservado para Equipo 2 (stack completo). Para desarrollo backend independiente usa `docker-compose.dev.yml`.
+> El `docker-compose.yml` raíz permanece reservado para Equipo 2 (stack completo). Para levantar **PostgreSQL 18 + TimescaleDB, Redis 7, RabbitMQ 3.13 y Backend NestJS `:4000`** juntos (con migraciones Prisma y seed automático, sin correr consola manual):
 
 ```powershell
 # 1. Crear archivo local .env (ignorado por Git)
 Copy-Item team-core\backend\.env.example team-core\backend\.env
 
-# 2. Si tienes otro proyecto usando 5432/6379/5672/15672, ajusta en team-core/backend/.env:
-#    POSTGRES_PORT=5433, REDIS_PORT=6380, RABBITMQ_PORT=5673, RABBITMQ_MGMT_PORT=15673
-#    (y actualiza los puertos en DATABASE_URL, REDIS_URL y RABBITMQ_URL)
+# 2. Levantar todo el cluster (4 contenedores) en un solo comando
+docker compose --env-file team-core/backend/.env -f team-core/backend/docker-compose.dev.yml up -d --build
 
-# 3. Levantar PostgreSQL 18 + TimescaleDB, Redis 7 y RabbitMQ 3.13
-docker compose --env-file team-core/backend/.env -f team-core/backend/docker-compose.dev.yml up -d --wait
-
-# 4. Compilar contratos compartidos
-npm --prefix packages/contracts install
-npm --prefix packages/contracts run build
-
-# 5. Instalar dependencias, generar Prisma Client, migrar y poblar datos demo
-cd team-core\backend
-npm install
-npx prisma generate
-npx prisma migrate deploy
-npm run seed
-
-# 6. Iniciar API en modo desarrollo
-npm run start:dev
+# 3. Tras hacer `git pull`, actualizar solo la imagen del backend
+docker compose --env-file team-core/backend/.env -f team-core/backend/docker-compose.dev.yml up -d --build backend
 ```
 
-**Detener los contenedores locales:**
+**Detener los contenedores locales (conservando datos):**
 ```powershell
 docker compose --env-file team-core/backend/.env -f team-core/backend/docker-compose.dev.yml down
+```
+
+### Alternativa Integrada con `team-automation/ops` (`kakao-nexus-net`)
+Cuando ya esté arriba el stack de Ops (`team-automation/ops/docker-compose.yml`), une solo el servicio `backend` **sin duplicar Postgres/Redis/RabbitMQ/volúmenes** y con OpenTelemetry completo (**trazas + métricas + logs OTLP HTTP** hacia `otel-collector:4318`):
+```powershell
+docker compose -f team-automation/ops/docker-compose.yml --profile observability up -d
+docker compose --env-file team-core/backend/.env -f team-core/backend/docker-compose.ops-integration.yml up -d --build
+```
+
+### Alternativa Manual (solo DB/Redis/RabbitMQ en Docker + NestJS en local)
+```powershell
+docker compose --env-file team-core/backend/.env -f team-core/backend/docker-compose.dev.yml up -d postgres-timescale redis rabbitmq
+npm --prefix packages/contracts install; npm --prefix packages/contracts run build
+cd team-core\backend; npm install; npx prisma generate; npx prisma migrate deploy; npm run seed; npm run start:dev
 ```
 
 ### URLs y Smoke Test Rápido
@@ -133,4 +133,5 @@ docker build -f team-core/backend/Dockerfile -t kakao-nexus-backend .
 | `npm run prisma:generate` | Genera el cliente Prisma |
 | `npm run prisma:migrate:deploy` | Aplica migraciones sin riesgo de reset |
 | `npm run seed` | Ejecuta `prisma/seed.ts` (usa `--env-file-if-exists=.env`) |
+| `npm run seed:reset-qa-fixtures` | Restaura stock/estado de `QR-DEMO-CONC-001`, `QR-MCH-WEB-001`, `QR-MCH-QUAR-001`, bodegas y `APR-2027-0042` **sin borrar** ventas, facturas ni `audit_logs` |
 | `npm run openapi:export` | Exporta `packages/contracts/openapi.json` |

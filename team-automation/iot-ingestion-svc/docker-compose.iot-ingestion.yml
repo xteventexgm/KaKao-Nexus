@@ -1,0 +1,54 @@
+# ==============================================================================
+# KAKAO NEXUS — Integracion iot-ingestion-svc sobre `kakao-nexus-net`
+# Reutiliza postgres-timescale, redis, rabbitmq, otel-collector (Ops),
+# emqx (team-automation/emqx) y backend (team-core/backend) SIN duplicar recursos.
+#
+# Arranque integrado desde la raiz del monorepo:
+#   1) docker compose --env-file team-automation/ops/.env -f team-automation/ops/docker-compose.yml --profile observability up -d
+#   2) docker compose --env-file team-core/backend/.env -f team-core/backend/docker-compose.ops-integration.yml up -d --build
+#   3) docker compose --env-file team-automation/emqx/.env -f team-automation/emqx/docker-compose.emqx.yml up -d
+#   4) docker compose --env-file team-automation/iot-ingestion-svc/.env -f team-automation/iot-ingestion-svc/docker-compose.iot-ingestion.yml up -d --build
+# ==============================================================================
+
+services:
+  iot-ingestion-svc:
+    build:
+      context: ../..
+      dockerfile: team-automation/iot-ingestion-svc/Dockerfile
+    container_name: kakao-iot-ingestion
+    restart: unless-stopped
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      TZ: ${TZ:-America/Guayaquil}
+      HEALTH_PORT: 4010
+      MQTT_BROKER_URL: ${MQTT_BROKER_URL:-mqtt://emqx:1883}
+      MQTT_INGESTION_USER: ${MQTT_INGESTION_USER:-svc-ingestion}
+      MQTT_INGESTION_PASSWORD: ${MQTT_INGESTION_PASSWORD}
+      MQTT_CA_CERT_PATH: ${MQTT_CA_CERT_PATH:-}
+      MQTT_REJECT_UNAUTHORIZED: ${MQTT_REJECT_UNAUTHORIZED:-true}
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_URL: ${REDIS_URL}
+      DEDUP_TTL_SECONDS: ${DEDUP_TTL_SECONDS:-86400}
+      RABBITMQ_URL: ${RABBITMQ_URL}
+      BACKEND_API_URL: ${BACKEND_API_URL:-http://backend:4000/api/v1}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY}
+      BACKEND_TIMEOUT_MS: ${BACKEND_TIMEOUT_MS:-5000}
+      LATE_TELEMETRY_THRESHOLD_SECONDS: ${LATE_TELEMETRY_THRESHOLD_SECONDS:-300}
+      RUN_DDL_ON_BOOT: ${RUN_DDL_ON_BOOT:-true}
+      OTEL_SERVICE_NAME: ${OTEL_SERVICE_NAME:-kakao-nexus-iot-ingestion}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://otel-collector:4318}
+    ports:
+      - "${HEALTH_PORT:-4010}:4010"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4010/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - kakao-nexus-net
+
+networks:
+  kakao-nexus-net:
+    external: true
+    name: kakao-nexus-net

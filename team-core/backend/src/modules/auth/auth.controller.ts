@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Req } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Req } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Role } from '@prisma/client';
 import { Request } from 'express';
@@ -9,6 +9,7 @@ import { AuthUser } from '../../common/types/auth-user.interface';
 import { AuthService } from './auth.service';
 import { BindBiometricDto } from './dto/bind-biometric.dto';
 import { LoginDto, RefreshTokenDto } from './dto/login.dto';
+import { RegisterPushTokenDto, UnregisterPushTokenDto } from './dto/push-token.dto';
 
 @ApiTags('Auth & Users')
 @Controller()
@@ -34,6 +35,26 @@ export class AuthController {
   @ApiOperation({ summary: 'Obtener perfil del usuario autenticado' })
   async getMe(@CurrentUser() user: AuthUser) {
     return this.authService.getMe(user.sub);
+  }
+
+  @ApiBearerAuth()
+  @Post('users/me/push-token')
+  @ApiOperation({ summary: 'Registrar token de notificación push Expo (Android/iOS)' })
+  async registerPushToken(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: RegisterPushTokenDto,
+  ) {
+    return this.authService.registerPushToken(user.sub, dto);
+  }
+
+  @ApiBearerAuth()
+  @Delete('users/me/push-token')
+  @ApiOperation({ summary: 'Eliminar token push Expo al cerrar sesión' })
+  async unregisterPushToken(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: UnregisterPushTokenDto,
+  ) {
+    return this.authService.unregisterPushToken(user.sub, dto.token);
   }
 
   @ApiBearerAuth()

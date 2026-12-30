@@ -1,0 +1,155 @@
+{
+  "commit": "159c724d1f1d2af3692e16bf08e9cd09e3885a74",
+  "timestamp": "2026-12-30T03:38:45.459Z",
+  "environment": "http://127.0.0.1:4001/api/v1",
+  "checks": [
+    {
+      "id": "QUARANTINE-FIXTURE",
+      "result": "PASS",
+      "observed": {
+        "http": 200,
+        "status": "CUARENTENA_CALIDAD",
+        "stocks": [
+          {
+            "warehouse": "BOD-MCH-B",
+            "qty": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "WEB-FIXTURE",
+      "result": "PASS",
+      "observed": {
+        "http": 200,
+        "status": "DISPONIBLE",
+        "stocks": [
+          {
+            "warehouse": "BOD-MCH-B",
+            "qty": 50
+          }
+        ]
+      }
+    },
+    {
+      "id": "CONCURRENCY-FIXTURE",
+      "result": "PASS",
+      "observed": {
+        "http": 200,
+        "status": "DISPONIBLE",
+        "stocks": [
+          {
+            "warehouse": "BOD-MCH-A",
+            "qty": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "REQUEST-RELEASE",
+      "result": "PASS",
+      "observed": {
+        "http": 201,
+        "approvalCode": "APR-2026-2477"
+      }
+    },
+    {
+      "id": "APPROVAL-PENDING",
+      "result": "PASS",
+      "observed": {
+        "http": 200,
+        "status": "PENDIENTE",
+        "type": "LIBERACION_CUARENTENA"
+      }
+    },
+    {
+      "id": "SOD-DENIED",
+      "result": "PASS",
+      "observed": {
+        "http": 403,
+        "status": "PENDIENTE",
+        "traceId": "799a75de-e8e1-44e3-a876-015465e6248f"
+      }
+    },
+    {
+      "id": "SOD-AUDIT",
+      "result": "PASS",
+      "observed": {
+        "http": 200,
+        "traceId": "799a75de-e8e1-44e3-a876-015465e6248f"
+      }
+    },
+    {
+      "id": "STILL-QUARANTINED",
+      "result": "PASS",
+      "observed": {
+        "http": 200,
+        "status": "CUARENTENA_CALIDAD",
+        "stocks": [
+          {
+            "warehouse": "BOD-MCH-B",
+            "qty": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "APPROVAL-GG",
+      "result": "PASS",
+      "observed": {
+        "http": 201,
+        "traceId": "7d5109a4-3145-4a6c-bf22-358468f2b75a"
+      }
+    },
+    {
+      "id": "APPROVAL-FINAL",
+      "result": "PASS",
+      "observed": {
+        "http": 200,
+        "status": "APROBADA"
+      }
+    },
+    {
+      "id": "RELEASED-STOCK",
+      "result": "PASS",
+      "observed": {
+        "http": 200,
+        "status": "DISPONIBLE",
+        "stocks": [
+          {
+            "warehouse": "BOD-MCH-B",
+            "qty": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "OTHER-FIXTURES-UNCHANGED",
+      "result": "PASS",
+      "observed": {
+        "web": {
+          "http": 200,
+          "status": "DISPONIBLE",
+          "stocks": [
+            {
+              "warehouse": "BOD-MCH-B",
+              "qty": 50
+            }
+          ]
+        },
+        "concurrency": {
+          "http": 200,
+          "status": "DISPONIBLE",
+          "stocks": [
+            {
+              "warehouse": "BOD-MCH-A",
+              "qty": 5
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "error": null,
+  "scope": "API local demo, sin biometria fisica ni UI"
+}

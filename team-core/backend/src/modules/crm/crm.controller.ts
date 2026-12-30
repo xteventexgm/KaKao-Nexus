@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Req } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Req } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Role } from '@prisma/client';
 import { Request } from 'express';
@@ -6,7 +6,12 @@ import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { AuthUser } from '../../common/types/auth-user.interface';
 import { CrmService } from './crm.service';
-import { CreateCustomerDto, CreateLeadDto, CreateOpportunityDto } from './dto/crm.dto';
+import {
+  CreateCustomerDto,
+  CreateLeadDto,
+  CreateOpportunityDto,
+  UpdateOpportunityDto,
+} from './dto/crm.dto';
 
 @ApiTags('CRM 360')
 @ApiBearerAuth()
@@ -62,6 +67,18 @@ export class CrmController {
   @ApiOperation({ summary: 'Crear oportunidad comercial' })
   async createOpportunity(@Body() dto: CreateOpportunityDto, @CurrentUser() actor: AuthUser) {
     return this.crmService.createOpportunity(dto, actor);
+  }
+
+  @Patch('opportunities/:id')
+  @Roles(Role.VENDEDOR_CRM, Role.GERENTE_SEDE, Role.GERENTE_GENERAL, Role.SUPER_ADMIN)
+  @ApiOperation({ summary: 'Actualizar etapa, probabilidad o monto de una oportunidad CRM' })
+  async updateOpportunity(
+    @Param('id') id: string,
+    @Body() dto: UpdateOpportunityDto,
+    @CurrentUser() actor: AuthUser,
+    @Req() req: Request & { traceId?: string },
+  ) {
+    return this.crmService.updateOpportunity(id, dto, actor, req.ip, req.traceId);
   }
 
   @Get('alerts')

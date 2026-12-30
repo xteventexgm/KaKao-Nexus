@@ -1,5 +1,5 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
-import { BatchStatus, BiometricEventType, PurchaseOrderStatus } from '@prisma/client';
+import { ApprovalType, BatchStatus, BiometricEventType, PurchaseOrderStatus, StockMovementType } from '@prisma/client';
 import { PrismaService } from '../../infra/prisma/prisma.service';
 import { RedisService } from '../../infra/redis/redis.service';
 import { AuthUser, GLOBAL_SCOPE_ROLES } from '../../common/types/auth-user.interface';
@@ -12,6 +12,9 @@ export interface KpiCard {
   unit: string;
   status: 'VERDE' | 'AMBAR' | 'ROJO';
   origin: string;
+  hasData: boolean;
+  denominator: number;
+  note?: string;
 }
 
 @Injectable()
@@ -52,8 +55,9 @@ export class DashboardService {
 
     const [
       salesAgg,
-      stocksAll,
+      stocksWithCost,
       quarantinedStocks,
+      shrinkageAgg,
       receptionsAll,
       decidedApprovals,
       oppsWon,
@@ -62,24 +66,36 @@ export class DashboardService {
       bioTotal,
     ] = await Promise.all([
       this.prisma.salesOrder.aggregate({
-        where: { ...siteFilter, status: { not: 'ANULADA' } },
+        where: { ...siteFilter, status: { notIn: ['ANULADA', 'COMPENSADA'] } },
         _sum: { totalAmount: true, totalCost: true },
+        _count: true,
       }),
-      this.prisma.inventoryStock.aggregate({
+      this.prisma.inventoryStock.findMany({
         where: stockSiteFilter,
-        _sum: { qtyOnHand: true },
+        select: {
+          qtyOnHand: true,
+          batch: { select: { product: { select: { unitCostUsd: true } } } },
+        },
       }),
       this.prisma.inventoryStock.aggregate({
         where: { ...stockSiteFilter, batch: { status: BatchStatus.CUARENTENA_CALIDAD } },
         _sum: { qtyOnHand: true },
+      }),
+      this.prisma.stockMovement.aggregate({
+        where: {
+          ...stockSiteFilter,
+          movementType: StockMovementType.AJUSTE_MERMA,
+          qtyDelta: { lt: 0 },
+        },
+        _sum: { qtyDelta: true },
       }),
       this.prisma.reception.findMany({
         where: scope ? { purchaseOrder: { siteId: scope } } : {},
         select: { isComplete: true, isOnTime: true },
       }),
       this.prisma.approvalRequest.findMany({
-        where: { ...siteFilter, decidedAt: { not: null } },
-        select: { createdAt: true, decidedAt: true, verificationMethod: true },
+        where: { ...siteFilter, approvalType: ApprovalType.ORDEN_COMPRA, decidedAt: { not: null } },
+        select: { createdAt: true, decidedAt: true },
       }),
       this.prisma.opportunity.count({
         where: {
@@ -106,43 +122,66 @@ export class DashboardService {
 
     const revenue = Number(salesAgg._sum.totalAmount ?? 0);
     const cost = Number(salesAgg._sum.totalCost ?? 0);
-    const marginPct = revenue > 0 ? Number((((revenue - cost) / revenue) * 100).toFixed(2)) : 0;
+    const hasSales = salesAgg._count > 0 && revenue > 0;
+    const marginPct = hasSales ? Number((((revenue - cost) / revenue) * 100).toFixed(2)) : 0;
 
-    const totalStockQty = Number(stocksAll._sum.qtyOnHand ?? 0);
+    const totalStockQty = stocksWithCost.reduce((acc, s) => acc + Number(s.qtyOnHand), 0);
+    const inventoryValueUsd = stocksWithCost.reduce(
+      (acc, s) => acc + Number(s.qtyOnHand) * Number(s.batch.product.unitCostUsd),
+      0,
+    );
+    const absShrinkageQty = Math.abs(Number(shrinkageAgg._sum.qtyDelta ?? 0));
     const quarantinedQty = Number(quarantinedStocks._sum.qtyOnHand ?? 0);
-    const shrinkagePct =
-      totalStockQty > 0 ? Number(((quarantinedQty / totalStockQty) * 100).toFixed(2)) : 0;
 
-    const otifPct =
-      receptionsAll.length > 0
-        ? Number(
-            (
-              (receptionsAll.filter((r) => r.isComplete && r.isOnTime).length /
-                receptionsAll.length) *
-              100
-            ).toFixed(2),
-          )
-        : 100;
+    // H-01: KPI-03 Exactitud calculada desde mermas reales sobre base total (stock + merma acumulada)
+    const accuracyBase = totalStockQty + absShrinkageQty;
+    const hasInventoryAccuracyData = accuracyBase > 0;
+    const inventoryAccuracyPct = hasInventoryAccuracyData
+      ? Number(((1 - absShrinkageQty / accuracyBase) * 100).toFixed(2))
+      : 0;
 
-    const avgApprovalHours =
-      decidedApprovals.length > 0
-        ? Number(
-            (
-              decidedApprovals.reduce(
-                (acc, a) => acc + (a.decidedAt!.getTime() - a.createdAt.getTime()) / 3_600_000,
-                0,
-              ) / decidedApprovals.length
-            ).toFixed(2),
-          )
-        : 0;
+    const hasStockData = totalStockQty > 0;
+    const shrinkagePct = hasStockData
+      ? Number(((quarantinedQty / totalStockQty) * 100).toFixed(2))
+      : 0;
 
-    const crmConversionPct =
-      oppsClosed > 0 ? Number(((oppsWon / oppsClosed) * 100).toFixed(2)) : 0;
+    // H-02: KPI-05 OTIF no reporta 100% falso si no hay recepciones registradas
+    const hasReceptionsData = receptionsAll.length > 0;
+    const otifPct = hasReceptionsData
+      ? Number(
+          (
+            (receptionsAll.filter((r) => r.isComplete && r.isOnTime).length /
+              receptionsAll.length) *
+            100
+          ).toFixed(2),
+        )
+      : 0;
 
-    const inventoryTurnover = totalStockQty > 0 ? Number((cost / totalStockQty).toFixed(2)) : 0;
+    const hasApprovalData = decidedApprovals.length > 0;
+    const avgApprovalHours = hasApprovalData
+      ? Number(
+          (
+            decidedApprovals.reduce(
+              (acc, a) => acc + (a.decidedAt!.getTime() - a.createdAt.getTime()) / 3_600_000,
+              0,
+            ) / decidedApprovals.length
+          ).toFixed(2),
+        )
+      : 0;
 
-    // Índice de integridad climática (IoT) — lectura segura cross-schema `iot.telemetry_climate`
-    let climateIntegrityPct = 100;
+    const hasCrmData = oppsClosed > 0;
+    const crmConversionPct = hasCrmData ? Number(((oppsWon / oppsClosed) * 100).toFixed(2)) : 0;
+
+    // H-03: KPI-08 Rotación monetaria = costo de ventas / valor monetario del inventario
+    const hasTurnoverData = inventoryValueUsd > 0;
+    const inventoryTurnover = hasTurnoverData
+      ? Number((cost / inventoryValueUsd).toFixed(2))
+      : 0;
+
+    // H-02: KPI-09 Integridad climática (IoT) distingue sin datos de 100%
+    let climateSamples = 0;
+    let climateIntegrityPct = 0;
+    let climateNote: string | undefined = 'Sin lecturas en iot.telemetry_climate';
     try {
       const rows = scope
         ? await this.prisma.$queryRaw<Array<{ total: bigint; in_range: bigint }>>`
@@ -158,29 +197,151 @@ export class DashboardService {
               COUNT(*) FILTER (WHERE temperature_c BETWEEN 16 AND 22 AND humidity_pct BETWEEN 50 AND 65)::bigint AS in_range
             FROM iot.telemetry_climate
           `;
-      const total = Number(rows[0]?.total ?? 0);
+      climateSamples = Number(rows[0]?.total ?? 0);
       const inRange = Number(rows[0]?.in_range ?? 0);
-      if (total > 0) {
-        climateIntegrityPct = Number(((inRange / total) * 100).toFixed(2));
+      if (climateSamples > 0) {
+        climateIntegrityPct = Number(((inRange / climateSamples) * 100).toFixed(2));
+        climateNote = undefined;
       }
     } catch {
-      climateIntegrityPct = 100;
+      climateSamples = 0;
+      climateIntegrityPct = 0;
+      climateNote = 'Tabla iot.telemetry_climate aún no creada';
     }
 
-    const biometricCompliancePct =
-      bioTotal > 0 ? Number(((bioMatch / bioTotal) * 100).toFixed(2)) : 100;
+    // H-02: KPI-10 Cumplimiento biométrico distingue sin eventos de 100%
+    const hasBioData = bioTotal > 0;
+    const biometricCompliancePct = hasBioData
+      ? Number(((bioMatch / bioTotal) * 100).toFixed(2))
+      : 0;
 
     const kpis: KpiCard[] = [
-      { code: 'KPI-01', name: 'Ingresos por Sede', value: revenue, target: 85000, unit: 'USD', status: revenue >= 85000 ? 'VERDE' : revenue >= 50000 ? 'AMBAR' : 'ROJO', origin: 'ERP' },
-      { code: 'KPI-02', name: 'Margen Bruto Promedio', value: marginPct, target: 38, unit: '%', status: marginPct >= 38 ? 'VERDE' : marginPct >= 30 ? 'AMBAR' : 'ROJO', origin: 'ERP' },
-      { code: 'KPI-03', name: 'Exactitud de Inventario', value: 98.8, target: 98, unit: '%', status: 'VERDE', origin: 'ERP + Tolva IoT' },
-      { code: 'KPI-04', name: 'Tasa de Merma / Cuarentena', value: shrinkagePct, target: 2.5, unit: '%', status: shrinkagePct <= 2.5 ? 'VERDE' : shrinkagePct <= 5 ? 'AMBAR' : 'ROJO', origin: 'ERP + Clima IoT' },
-      { code: 'KPI-05', name: 'Cumplimiento Proveedores (OTIF)', value: otifPct, target: 92, unit: '%', status: otifPct >= 92 ? 'VERDE' : otifPct >= 80 ? 'AMBAR' : 'ROJO', origin: 'SCM' },
-      { code: 'KPI-06', name: 'Tiempo Ciclo Aprobación OC', value: avgApprovalHours, target: 4, unit: 'h', status: avgApprovalHours <= 4 ? 'VERDE' : avgApprovalHours <= 8 ? 'AMBAR' : 'ROJO', origin: 'Workflow' },
-      { code: 'KPI-07', name: 'Conversión Pipeline CRM', value: crmConversionPct, target: 28, unit: '%', status: crmConversionPct >= 28 ? 'VERDE' : crmConversionPct >= 18 ? 'AMBAR' : 'ROJO', origin: 'CRM' },
-      { code: 'KPI-08', name: 'Rotación de Activos / Inventario', value: inventoryTurnover, target: 4.0, unit: 'x', status: inventoryTurnover >= 4 ? 'VERDE' : inventoryTurnover >= 2 ? 'AMBAR' : 'ROJO', origin: 'ERP' },
-      { code: 'KPI-09', name: 'Integridad Climática (IoT)', value: climateIntegrityPct, target: 98.5, unit: '%', status: climateIntegrityPct >= 98.5 ? 'VERDE' : climateIntegrityPct >= 95 ? 'AMBAR' : 'ROJO', origin: 'IoT TimescaleDB' },
-      { code: 'KPI-10', name: 'Cumplimiento Biométrico (IoT)', value: biometricCompliancePct, target: 95, unit: '%', status: biometricCompliancePct >= 95 ? 'VERDE' : biometricCompliancePct >= 85 ? 'AMBAR' : 'ROJO', origin: 'IoT bio-01' },
+      {
+        code: 'KPI-01',
+        name: 'Ingresos por Sede',
+        value: revenue,
+        target: 85000,
+        unit: 'USD',
+        status: salesAgg._count === 0 ? 'AMBAR' : revenue >= 85000 ? 'VERDE' : revenue >= 50000 ? 'AMBAR' : 'ROJO',
+        origin: 'ERP',
+        hasData: salesAgg._count > 0,
+        denominator: salesAgg._count,
+        ...(salesAgg._count === 0 ? { note: 'Sin ventas facturadas/confirmadas' } : {}),
+      },
+      {
+        code: 'KPI-02',
+        name: 'Margen Bruto Promedio',
+        value: marginPct,
+        target: 38,
+        unit: '%',
+        status: !hasSales ? 'AMBAR' : marginPct >= 38 ? 'VERDE' : marginPct >= 30 ? 'AMBAR' : 'ROJO',
+        origin: 'ERP',
+        hasData: hasSales,
+        denominator: revenue,
+        ...(hasSales ? {} : { note: 'Sin ventas facturadas/confirmadas' }),
+      },
+      {
+        code: 'KPI-03',
+        name: 'Exactitud de Inventario',
+        value: inventoryAccuracyPct,
+        target: 98,
+        unit: '%',
+        status: !hasInventoryAccuracyData
+          ? 'AMBAR'
+          : inventoryAccuracyPct >= 98
+            ? 'VERDE'
+            : inventoryAccuracyPct >= 95
+              ? 'AMBAR'
+              : 'ROJO',
+        origin: 'ERP (Stock vs Mermas)',
+        hasData: hasInventoryAccuracyData,
+        denominator: Number(accuracyBase.toFixed(3)),
+        ...(hasInventoryAccuracyData ? {} : { note: 'Sin inventario registrado' }),
+      },
+      {
+        code: 'KPI-04',
+        name: 'Tasa de Merma / Cuarentena',
+        value: shrinkagePct,
+        target: 2.5,
+        unit: '%',
+        status: !hasStockData ? 'AMBAR' : shrinkagePct <= 2.5 ? 'VERDE' : shrinkagePct <= 5 ? 'AMBAR' : 'ROJO',
+        origin: 'ERP + Clima IoT',
+        hasData: hasStockData,
+        denominator: Number(totalStockQty.toFixed(3)),
+        ...(hasStockData ? {} : { note: 'Sin stock disponible' }),
+      },
+      {
+        code: 'KPI-05',
+        name: 'Cumplimiento Proveedores (OTIF)',
+        value: otifPct,
+        target: 92,
+        unit: '%',
+        status: !hasReceptionsData ? 'AMBAR' : otifPct >= 92 ? 'VERDE' : otifPct >= 80 ? 'AMBAR' : 'ROJO',
+        origin: 'SCM',
+        hasData: hasReceptionsData,
+        denominator: receptionsAll.length,
+        ...(hasReceptionsData ? {} : { note: 'Sin recepciones SCM registradas' }),
+      },
+      {
+        code: 'KPI-06',
+        name: 'Tiempo Ciclo Aprobación OC',
+        value: avgApprovalHours,
+        target: 4,
+        unit: 'h',
+        status: !hasApprovalData ? 'AMBAR' : avgApprovalHours <= 4 ? 'VERDE' : avgApprovalHours <= 8 ? 'AMBAR' : 'ROJO',
+        origin: 'Workflow',
+        hasData: hasApprovalData,
+        denominator: decidedApprovals.length,
+        ...(hasApprovalData ? {} : { note: 'Sin aprobaciones decididas aún' }),
+      },
+      {
+        code: 'KPI-07',
+        name: 'Conversión Pipeline CRM',
+        value: crmConversionPct,
+        target: 28,
+        unit: '%',
+        status: !hasCrmData ? 'AMBAR' : crmConversionPct >= 28 ? 'VERDE' : crmConversionPct >= 18 ? 'AMBAR' : 'ROJO',
+        origin: 'CRM',
+        hasData: hasCrmData,
+        denominator: oppsClosed,
+        ...(hasCrmData ? {} : { note: 'Sin oportunidades cerradas aún' }),
+      },
+      {
+        code: 'KPI-08',
+        name: 'Rotación de Activos / Inventario',
+        value: inventoryTurnover,
+        target: 4.0,
+        unit: 'x',
+        status: !hasTurnoverData ? 'AMBAR' : inventoryTurnover >= 4 ? 'VERDE' : inventoryTurnover >= 2 ? 'AMBAR' : 'ROJO',
+        origin: 'ERP (Costo Ventas / Valor Inv.)',
+        hasData: hasTurnoverData,
+        denominator: Number(inventoryValueUsd.toFixed(2)),
+        ...(hasTurnoverData ? {} : { note: 'Sin valor de inventario registrado' }),
+      },
+      {
+        code: 'KPI-09',
+        name: 'Integridad Climática (IoT)',
+        value: climateIntegrityPct,
+        target: 98.5,
+        unit: '%',
+        status: climateSamples === 0 ? 'AMBAR' : climateIntegrityPct >= 98.5 ? 'VERDE' : climateIntegrityPct >= 95 ? 'AMBAR' : 'ROJO',
+        origin: 'IoT TimescaleDB',
+        hasData: climateSamples > 0,
+        denominator: climateSamples,
+        ...(climateNote ? { note: climateNote } : {}),
+      },
+      {
+        code: 'KPI-10',
+        name: 'Cumplimiento Biométrico (IoT)',
+        value: biometricCompliancePct,
+        target: 95,
+        unit: '%',
+        status: !hasBioData ? 'AMBAR' : biometricCompliancePct >= 95 ? 'VERDE' : biometricCompliancePct >= 85 ? 'AMBAR' : 'ROJO',
+        origin: 'IoT bio-01',
+        hasData: hasBioData,
+        denominator: bioTotal,
+        ...(hasBioData ? {} : { note: 'Sin eventos biométricos registrados' }),
+      },
     ];
 
     const response = {

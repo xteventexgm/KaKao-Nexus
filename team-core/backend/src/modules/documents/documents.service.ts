@@ -103,6 +103,42 @@ export class DocumentsService {
     return doc;
   }
 
+  async findAll(
+    user: AuthUser,
+    filters: { siteId?: string; entityType?: string; entityId?: string; limit?: number; offset?: number },
+  ) {
+    let effectiveSiteId = filters.siteId;
+    if (!GLOBAL_SCOPE_ROLES.has(user.role)) {
+      if (filters.siteId && filters.siteId !== user.siteId) {
+        throw new ForbiddenException(`Acceso cross-sede denegado a ${filters.siteId}`);
+      }
+      effectiveSiteId = user.siteId ?? '__none__';
+    }
+
+    const take = Math.min(Math.max(filters.limit ?? 50, 1), 200);
+    const skip = Math.max(filters.offset ?? 0, 0);
+    const where = {
+      ...(effectiveSiteId ? { siteId: effectiveSiteId } : {}),
+      ...(filters.entityType ? { entityType: filters.entityType } : {}),
+      ...(filters.entityId ? { entityId: filters.entityId } : {}),
+    };
+
+    const [items, total] = await this.prisma.$transaction([
+      this.prisma.document.findMany({
+        where,
+        include: {
+          uploader: { select: { id: true, fullName: true, email: true, role: true } },
+        },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        take,
+        skip,
+      }),
+      this.prisma.document.count({ where }),
+    ]);
+
+    return { items, total, limit: take, offset: skip };
+  }
+
   async getMetadata(id: string, user: AuthUser) {
     const doc = await this.prisma.document.findUnique({ where: { id } });
     if (!doc) {

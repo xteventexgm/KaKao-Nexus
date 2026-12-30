@@ -1,0 +1,106 @@
+{
+  "timestamp": "2026-12-30T03:55:48.293Z",
+  "commit": "159c724d1f1d2af3692e16bf08e9cd09e3885a74",
+  "opsRef": "42d6b924be87c7f3c1543c6ecfca9fbf1ce9eee1",
+  "environment": "http://127.0.0.1:4001/api/v1",
+  "site": "SEDE-MCH",
+  "scope": "Observacion API local posterior a retest H06, no reconciliacion BI",
+  "http": 200,
+  "kpis": [
+    {
+      "code": "KPI-01",
+      "value": 0,
+      "target": 85000,
+      "unit": "USD",
+      "status": "ROJO",
+      "hasData": false,
+      "denominator": 0
+    },
+    {
+      "code": "KPI-02",
+      "value": 0,
+      "target": 38,
+      "unit": "%",
+      "status": "AMBAR",
+      "hasData": false,
+      "denominator": 0,
+      "note": "Sin ventas facturadas/confirmadas"
+    },
+    {
+      "code": "KPI-03",
+      "value": 100,
+      "target": 98,
+      "unit": "%",
+      "status": "VERDE",
+      "hasData": true,
+      "denominator": 80
+    },
+    {
+      "code": "KPI-04",
+      "value": 0,
+      "target": 2.5,
+      "unit": "%",
+      "status": "VERDE",
+      "hasData": true,
+      "denominator": 80
+    },
+    {
+      "code": "KPI-05",
+      "value": 0,
+      "target": 92,
+      "unit": "%",
+      "status": "AMBAR",
+      "hasData": false,
+      "denominator": 0,
+      "note": "Sin recepciones SCM registradas"
+    },
+    {
+      "code": "KPI-06",
+      "value": 0,
+      "target": 4,
+      "unit": "h",
+      "status": "VERDE",
+      "hasData": true,
+      "denominator": 1
+    },
+    {
+      "code": "KPI-07",
+      "value": 0,
+      "target": 28,
+      "unit": "%",
+      "status": "AMBAR",
+      "hasData": false,
+      "denominator": 0,
+      "note": "Sin oportunidades cerradas aún"
+    },
+    {
+      "code": "KPI-08",
+      "value": 0,
+      "target": 4,
+      "unit": "x",
+      "status": "ROJO",
+      "hasData": true,
+      "denominator": 336
+    },
+    {
+      "code": "KPI-09",
+      "value": 0,
+      "target": 98.5,
+      "unit": "%",
+      "status": "AMBAR",
+      "hasData": false,
+      "denominator": 0,
+      "note": "Tabla iot.telemetry_climate aún no creada"
+    },
+    {
+      "code": "KPI-10",
+      "value": 0,
+      "target": 95,
+      "unit": "%",
+      "status": "AMBAR",
+      "hasData": false,
+      "denominator": 0,
+      "note": "Sin eventos biométricos registrados"
+    }
+  ]
+}

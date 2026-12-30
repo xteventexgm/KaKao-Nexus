@@ -1,0 +1,121 @@
+{
+  "timestamp": "2026-12-30T17:42:01.562Z",
+  "webCommit": "d2111b4",
+  "backendCommit": "c6f2361",
+  "scope": "read-only business data, demo Machala",
+  "checks": [
+    {
+      "id": "login",
+      "status": "PASS"
+    },
+    {
+      "id": "KPI grid",
+      "status": "PASS",
+      "apiCount": 10,
+      "uiCount": 10
+    }
+  ],
+  "indicators": [
+    {
+      "code": "KPI-01",
+      "value": 52.5,
+      "hasData": true,
+      "denominator": 7,
+      "status": "ROJO",
+      "rendered": "KPI-01 ROJO Ingresos por Sede $52,5 Meta: 85000 ERP",
+      "noDataIndicated": false,
+      "result": "NOT_APPLICABLE"
+    },
+    {
+      "code": "KPI-02",
+      "value": 44,
+      "hasData": true,
+      "denominator": 52.5,
+      "status": "VERDE",
+      "rendered": "KPI-02 VERDE Margen Bruto Promedio 44 % Meta: 38% ERP",
+      "noDataIndicated": false,
+      "result": "NOT_APPLICABLE"
+    },
+    {
+      "code": "KPI-03",
+      "value": 100,
+      "hasData": true,
+      "denominator": 73,
+      "status": "VERDE",
+      "rendered": "KPI-03 VERDE Exactitud de Inventario 100 % Meta: 98% ERP (Stock vs Mermas)",
+      "noDataIndicated": false,
+      "result": "NOT_APPLICABLE"
+    },
+    {
+      "code": "KPI-04",
+      "value": 0,
+      "hasData": true,
+      "denominator": 73,
+      "status": "VERDE",
+      "rendered": "KPI-04 VERDE Tasa de Merma / Cuarentena 0 % Meta: 2.5% ERP + Clima IoT",
+      "noDataIndicated": false,
+      "result": "NOT_APPLICABLE"
+    },
+    {
+      "code": "KPI-05",
+      "value": 0,
+      "hasData": false,
+      "denominator": 0,
+      "status": "AMBAR",
+      "rendered": "KPI-05 AMBAR Cumplimiento Proveedores (OTIF) 0 % Meta: 92% SCM",
+      "noDataIndicated": false,
+      "result": "FAIL"
+    },
+    {
+      "code": "KPI-06",
+      "value": 0,
+      "hasData": false,
+      "denominator": 0,
+      "status": "AMBAR",
+      "rendered": "KPI-06 AMBAR Tiempo Ciclo Aprobación OC 0 h Meta: 4h Workflow",
+      "noDataIndicated": false,
+      "result": "FAIL"
+    },
+    {
+      "code": "KPI-07",
+      "value": 0,
+      "hasData": false,
+      "denominator": 0,
+      "status": "AMBAR",
+      "rendered": "KPI-07 AMBAR Conversión Pipeline CRM 0 % Meta: 28% CRM",
+      "noDataIndicated": false,
+      "result": "FAIL"
+    },
+    {
+      "code": "KPI-08",
+      "value": 0.1,
+      "hasData": true,
+      "denominator": 306.6,
+      "status": "ROJO",
+      "rendered": "KPI-08 ROJO Rotación de Activos / Inventario 0,1 x Meta: 4x ERP (Costo Ventas / Valor Inv.)",
+      "noDataIndicated": false,
+      "result": "NOT_APPLICABLE"
+    },
+    {
+      "code": "KPI-09",
+      "value": 0,
+      "hasData": false,
+      "denominator": 0,
+      "status": "AMBAR",
+      "rendered": "KPI-09 AMBAR Integridad Climática (IoT) 0 % Meta: 98.5% IoT TimescaleDB",
+      "noDataIndicated": false,
+      "result": "FAIL"
+    },
+    {
+      "code": "KPI-10",
+      "value": 0,
+      "hasData": false,
+      "denominator": 0,
+      "status": "AMBAR",
+      "rendered": "KPI-10 AMBAR Cumplimiento Biométrico (IoT) 0 % Meta: 95% IoT bio-01",
+      "noDataIndicated": false,
+      "result": "FAIL"
+    }
+  ],
+  "result": "PARTIAL"
+}
