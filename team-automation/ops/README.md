@@ -13,43 +13,43 @@ Módulo de **Equipo 2 / Auto 2** con el stack Docker modular, OpenTelemetry Coll
 | `tempo` | `observability` | `3200` | Almacenamiento y consulta de trazas distribuidas |
 | `loki` | `observability` | `3100` | Ingesta OTLP y consulta de logs |
 | `prometheus` | `observability` | `9090` | Métricas de OTel Collector y servicios |
-| `grafana` | `observability` | `3002` | Dashboards unificados (`admin` / `dev_only_grafana_pass` en dev) |
+| `grafana` | `observability` | `3002` | Dashboards unificados (`GRAFANA_ADMIN_USER` / `GRAFANA_ADMIN_PASSWORD` desde `.env`) |
 | `metabase` | `bi` | `3001` | BI gerencial conectado al esquema `analytics.*` |
 
 > Reservados por otros módulos: `3000` (Web Next.js), `4000` (Backend NestJS), `8001` (`ai-assistant-svc`), `8081` (Expo), `1883`/`8883` (EMQX Auto 1).
 
 ## Inicio Rápido
 
-1. Opcional: copia `.env.example` como `.env` dentro de `team-automation/ops/` (nunca lo subas a Git).
+1. Copia `.env.example` como `.env` dentro de `team-automation/ops/` y reemplaza los `CHANGE_ME_*` (obligatorio desde la limpieza GitGuardian alineada con Core `11ad161`; **nunca** subas `.env` a Git).
 2. Levanta los perfiles que necesites desde la raíz del monorepo:
 
 ```powershell
 # Solo infraestructura base (PostgreSQL + TimescaleDB, Redis, RabbitMQ)
-docker compose -f team-automation/ops/docker-compose.yml up -d
+docker compose --env-file team-automation/ops/.env -f team-automation/ops/docker-compose.yml up -d
 
 # Base + Observabilidad (OTel Collector, Tempo, Loki, Prometheus, Grafana)
-docker compose -f team-automation/ops/docker-compose.yml --profile observability up -d
+docker compose --env-file team-automation/ops/.env -f team-automation/ops/docker-compose.yml --profile observability up -d
 
 # Todo (Base + Observabilidad + Metabase BI)
-docker compose -f team-automation/ops/docker-compose.yml --profile observability --profile bi up -d
+docker compose --env-file team-automation/ops/.env -f team-automation/ops/docker-compose.yml --profile observability --profile bi up -d
 
 # Ver estado y healthchecks
-docker compose -f team-automation/ops/docker-compose.yml --profile observability --profile bi ps
+docker compose --env-file team-automation/ops/.env -f team-automation/ops/docker-compose.yml --profile observability --profile bi ps
 ```
 
 ## Conectar `team-core/backend` (Arranque Integrado `REQ-QA-09` + OTel `REQ-QA-10`)
 
-El backend NestJS (desde `origin/feat/core-frontend-proposals` `159c724`) incluye `team-core/backend/docker-compose.ops-integration.yml` para unirse a `kakao-nexus-net` **sin duplicar** PostgreSQL, Redis, RabbitMQ ni volúmenes:
+El backend NestJS (desde `origin/feat/core-frontend-proposals` `11ad161`, imagen `node:24-alpine` con healthcheck `fetch`) incluye `team-core/backend/docker-compose.ops-integration.yml` para unirse a `kakao-nexus-net` **sin duplicar** PostgreSQL, Redis, RabbitMQ ni volúmenes:
 
 ```powershell
 # 1. Levantar stack base + observabilidad de Ops (crea red kakao-nexus-net)
-docker compose -f team-automation/ops/docker-compose.yml --profile observability up -d
+docker compose --env-file team-automation/ops/.env -f team-automation/ops/docker-compose.yml --profile observability up -d
 
-# 2. Unir el Backend (una vez integrado el archivo de Core)
+# 2. Unir el Backend (con las mismas credenciales DB/Redis/RabbitMQ en team-core/backend/.env)
 docker compose --env-file team-core/backend/.env -f team-core/backend/docker-compose.ops-integration.yml up -d --build
 ```
 
-Su `src/instrumentation.ts` envía **trazas (`/v1/traces`), métricas (`/v1/metrics` cada `15 s`) y logs (`/v1/logs`)** vía OTLP HTTP hacia `${OTEL_EXPORTER_OTLP_ENDPOINT}`:
+Su `src/instrumentation.ts` envía **trazas (`/v1/traces`), métricas (`/v1/metrics` cada `15 s`, incluyendo `http_server_requests_total` y `http_server_request_duration_ms` de baja cardinalidad) y logs sanitizados (`/v1/logs` en `201`/`403`)** vía OTLP HTTP hacia `${OTEL_EXPORTER_OTLP_ENDPOINT}`:
 
 ```env
 OTEL_SERVICE_NAME=kakao-nexus-backend
@@ -61,7 +61,7 @@ OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
 
 > **Sin doble scrape:** no se habilita scrape directo `/metrics` en `prometheus.yml` para el backend, evitando series duplicadas con el exportador `otel-collector:8889`.
 
-En Grafana (`http://localhost:3002`), los datasources **Prometheus**, **Tempo** y **Loki** se aprovisionan automáticamente con correlación `trace_id` ↔ logs/trazas, junto con el tablero **KAKAO NEXUS — Salud & OpenTelemetry** (`version: 2`, incluye métricas `kakao_nexus_*` por servicio).
+En Grafana (`http://localhost:3002`), los datasources **Prometheus**, **Tempo** y **Loki** se aprovisionan automáticamente con correlación `trace_id` ↔ logs/trazas, junto con el tablero **KAKAO NEXUS — Salud & OpenTelemetry** (`version: 3`, 13 paneles: salud OTel, series `kakao_nexus_*`, requests/s y latencia p95 HTTP).
 
 ## Documentación Detallada
 - [OPS_GUIDE.md](./docs/OPS_GUIDE.md) — Qué tiene, qué recibe, qué da y cómo funciona por dentro (con evidencia de verificación en vivo).
