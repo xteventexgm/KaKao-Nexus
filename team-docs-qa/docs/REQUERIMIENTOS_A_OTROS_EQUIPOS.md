@@ -107,3 +107,9 @@ REQ-QA-09/10: proponer sesion conjunta con Auto 2 usando stack integrado autoriz
 ## Regresion QA - 2026-12-29 23:09:26 -05:00
 
 Core 159c724, QA-04 PASS 30/5/25 y QA-01 Web d2111b4 PASS con fixture QR-MCH-WEB-001 50->49. Se cumplieron los criterios de las fixtures solicitadas REQ-QA-02/13 en este ambiente local. No hay nueva correccion requerida para esos dos casos. No reutilizar fixtures sin autorizacion; verificar en version final integrada. [Informe y evidencias](../reports/informe-pruebas.md).
+
+## Actualización QA integrada — 2026-12-30 11:22:56 -05:00
+
+Base main c6f2361 (Core 11ad161, Ops e IoT integrados). Core: H-08 retest de mitigacion Trivy 512->16 registros, 1->0 criticos, 119->3 altos (un CVE de BusyBox en tres paquetes); riesgo residual para acuerdo del lider, no exigir nueva migracion. KPI-01 sin ventas PASS; KPI-06 excluye liberacion de cuarentena PASS; H-06 12/12 y H-07 403 PASS en entorno local. Venta API 201 facturada y correlacionada Tempo/Loki. No hay peticion adicional a Dev 1 por estos casos.
+
+Ops (Auto 2): consulta de paneles Grafana muestra tres paneles sin series de contador interno OTEL por sufijo `_total`; nombres reales `otelcol_receiver_accepted_spans`, `otelcol_receiver_accepted_log_records`, `otelcol_exporter_sent_spans` (sin sufijo), con datos al consultar variantes. Revisar tambien paneles con fallback a cero. Ajuste de consultas propuesto, sin cambio de infraestructura. [Evidencia](../qa/evidence/retest-grafana-c6f2361.json). RPS y p95 tienen series; logs y trazas de venta 201 y 403 verificadas. Resto de dependencias mantiene prioridad academica; Auto 1: coordinar MQTT/lector fisico, sin simular firma como evidencia real.

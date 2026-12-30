@@ -80,3 +80,8 @@ API backend local 159c724: 12/12 PASS (fixture cuarentena 25, solicitud pendient
 ## H-02 ampliacion y KPI06 - 2026-12-29 22:57:17 -05:00
 
 API Core 159c724, SEDE-MCH tras H-06, 200: KPI01 value=0, hasData=false, denominator=0, status=ROJO, ausencia de note; contradice descripcion general §7.4 (AMBAR con nota sin datos). Solicitar a Core/lider aclarar y mantener UI Sin datos. KPI06 incluye una aprobacion de liberacion de cuarentena (denominator=1) aunque ninguna OC fue decidida; el codigo no filtra approvalType. Solicitar definicion y ajuste si debe medir solo OC. [Evidencia](../qa/evidence/kpi-contract-159c724.json). No se modifica codigo Core ni se declara defecto definitivo de formula hasta criterio gerencial. Ver [catalogo](../data-model/catalogo-kpi.md).
+
+
+## Retest de seguridad H-08 — 2026-12-30 11:18:42 -05:00
+
+Trivy 0.77.0, imagen integrada c6f2361 (Alpine 3.25.1): 16 registros frente a 512 (reduccion 96,88%), 0 criticos, 3 altos (un mismo CVE en tres paquetes BusyBox, versiones corregidas disponibles segun escaner), 10 medios, 3 bajos. Node: cuatro registros medios y cero altos/criticos. Se verifica mitigacion significativa; no es certificacion de seguridad ni ausencia de vulnerabilidades. H-08 backend: retest de mitigacion conforme, riesgo residual para revision del lider; no bloqueante por si solo para demo local, pendiente decision de equipo. H-08 Web/Movil permanece pendiente. Avisos Trivy sobre lista EOL y severidad de proveedores, sin interpretar como fin de soporte. [Evidencia minimizada](../qa/evidence/trivy-backend-c6f2361-minimized.json). No modificar imagen o dependencias desde QA; actualizacion compatible de paquetes como propuesta, no requisito adicional.

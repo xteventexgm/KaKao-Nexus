@@ -1,0 +1,195 @@
+{
+  "timestamp": "2026-12-30T11:21:55.4482458-05:00",
+  "commit": "c6f2361301fbd0c768e5b82469f2a2610675c2d8",
+  "dashboardUid": "kakao-nexus-overview",
+  "dashboardTitle": "KAKAO NEXUS — Salud & OpenTelemetry",
+  "panelCount": 13,
+  "panels": [
+    {
+      "title": "Servicios monitoreados UP",
+      "targets": [
+        {
+          "promql": "sum(up)",
+          "apiStatus": "success",
+          "series": 1,
+          "finiteSeries": 1
+        }
+      ]
+    },
+    {
+      "title": "Spans aceptados (OTel / min)",
+      "targets": [
+        {
+          "promql": "sum(rate(otelcol_receiver_accepted_spans_total[1m])) * 60",
+          "apiStatus": "success",
+          "series": 0,
+          "finiteSeries": 0
+        }
+      ]
+    },
+    {
+      "title": "Logs aceptados (OTel / min)",
+      "targets": [
+        {
+          "promql": "sum(rate(otelcol_receiver_accepted_log_records_total[1m])) * 60",
+          "apiStatus": "success",
+          "series": 0,
+          "finiteSeries": 0
+        }
+      ]
+    },
+    {
+      "title": "Spans rechazados / fallidos",
+      "targets": [
+        {
+          "promql": "sum(otelcol_receiver_refused_spans_total) or vector(0)",
+          "apiStatus": "success",
+          "series": 1,
+          "finiteSeries": 1
+        }
+      ]
+    },
+    {
+      "title": "Estado de Targets Prometheus (up)",
+      "targets": [
+        {
+          "promql": "up",
+          "apiStatus": "success",
+          "series": 5,
+          "finiteSeries": 5
+        }
+      ]
+    },
+    {
+      "title": "Spans recibidos vs exportados (OTel)",
+      "targets": [
+        {
+          "promql": "sum(rate(otelcol_receiver_accepted_spans_total[1m]))",
+          "apiStatus": "success",
+          "series": 0,
+          "finiteSeries": 0
+        },
+        {
+          "promql": "sum(rate(otelcol_exporter_sent_spans_total[1m]))",
+          "apiStatus": "success",
+          "series": 0,
+          "finiteSeries": 0
+        }
+      ]
+    },
+    {
+      "title": "Puntos métrica OTLP aceptados / min",
+      "targets": [
+        {
+          "promql": "sum(rate(otelcol_receiver_accepted_metric_points_total[1m])) * 60 or vector(0)",
+          "apiStatus": "success",
+          "series": 1,
+          "finiteSeries": 1
+        }
+      ]
+    },
+    {
+      "title": "Series de aplicaciones (kakao_nexus_*)",
+      "targets": [
+        {
+          "promql": "count({__name__=~\"kakao_nexus_.*\"}) or vector(0)",
+          "apiStatus": "success",
+          "series": 1,
+          "finiteSeries": 1
+        }
+      ]
+    },
+    {
+      "title": "Logs / métricas rechazados (OTel)",
+      "targets": [
+        {
+          "promql": "(sum(otelcol_receiver_refused_log_records_total) or vector(0)) + (sum(otelcol_receiver_refused_metric_points_total) or vector(0))",
+          "apiStatus": "success",
+          "series": 1,
+          "finiteSeries": 1
+        }
+      ]
+    },
+    {
+      "title": "Ingesta OTLP de aplicaciones (métricas y logs / s)",
+      "targets": [
+        {
+          "promql": "sum(rate(otelcol_receiver_accepted_metric_points_total[1m])) or vector(0)",
+          "apiStatus": "success",
+          "series": 1,
+          "finiteSeries": 1
+        },
+        {
+          "promql": "sum(rate(otelcol_receiver_accepted_log_records_total[1m])) or vector(0)",
+          "apiStatus": "success",
+          "series": 1,
+          "finiteSeries": 1
+        }
+      ]
+    },
+    {
+      "title": "Series kakao_nexus_* por servicio (OTLP)",
+      "targets": [
+        {
+          "promql": "count by (service_name) ({__name__=~\"kakao_nexus_.*\"})",
+          "apiStatus": "success",
+          "series": 2,
+          "finiteSeries": 2
+        }
+      ]
+    },
+    {
+      "title": "HTTP Requests/s por método y código (OTLP)",
+      "targets": [
+        {
+          "promql": "sum by (http_method, http_status_code) (rate(kakao_nexus_http_server_requests_total[1m]))",
+          "apiStatus": "success",
+          "series": 4,
+          "finiteSeries": 4
+        }
+      ]
+    },
+    {
+      "title": "Latencia HTTP p95 (ms, OTLP)",
+      "targets": [
+        {
+          "promql": "histogram_quantile(0.95, sum by (le, http_method) (rate({__name__=~\"kakao_nexus_http_server_request_duration_ms.*_bucket\"}[5m])))",
+          "apiStatus": "success",
+          "series": 2,
+          "finiteSeries": 2
+        }
+      ]
+    }
+  ],
+  "scope": "Grafana API confirma dashboard provisionado; consultas PromQL directas a Prometheus, no render visual",
+  "metricNameCheck": [
+    {
+      "query": "sum(rate(otelcol_receiver_accepted_spans[1m])) * 60",
+      "series": 1,
+      "values": [
+        "144.00640028445707"
+      ]
+    },
+    {
+      "query": "sum(rate(otelcol_receiver_accepted_log_records[1m])) * 60",
+      "series": 1,
+      "values": [
+        "6.666962976132273"
+      ]
+    },
+    {
+      "query": "sum(rate(otelcol_exporter_sent_spans[1m]))",
+      "series": 1,
+      "values": [
+        "2.400106671407618"
+      ]
+    },
+    {
+      "query": "sum(rate(otelcol_receiver_accepted_metric_points[1m])) * 60",
+      "series": 1,
+      "values": [
+        "376.01671185386016"
+      ]
+    }
+  ]
+}
