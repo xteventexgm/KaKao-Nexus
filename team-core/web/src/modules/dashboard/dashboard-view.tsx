@@ -48,6 +48,14 @@ function kpiTone(status: KpiCard['status']) {
   return 'critical' as const;
 }
 
+function humanizeKpiNote(note?: string): string | null {
+  if (!note) return null;
+  if (/iot\.telemetry_climate/i.test(note)) {
+    return 'Sin lecturas ambientales registradas';
+  }
+  return note;
+}
+
 function downloadCsv(filename: string, rows: Array<Record<string, string | number>>) {
   if (rows.length === 0) return;
   const headers = Object.keys(rows[0]);
@@ -208,10 +216,14 @@ export function DashboardView() {
           <StaggerContainer className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {(kpisQuery.data?.kpis ?? []).map((kpi) => {
               const isIot = kpi.code === 'KPI-09' || kpi.code === 'KPI-10';
+              const hasNoData = kpi.hasData === false;
               const lowerIsBetter = kpi.code === 'KPI-04' || kpi.code === 'KPI-06';
-              const pct = lowerIsBetter
-                ? Math.max(0, Math.min(100, (kpi.target / Math.max(kpi.value, 0.01)) * 100))
-                : Math.max(0, Math.min(100, kpi.target > 0 ? (kpi.value / kpi.target) * 100 : 0));
+              const pct = hasNoData
+                ? 0
+                : lowerIsBetter
+                  ? Math.max(0, Math.min(100, (kpi.target / Math.max(kpi.value, 0.01)) * 100))
+                  : Math.max(0, Math.min(100, kpi.target > 0 ? (kpi.value / kpi.target) * 100 : 0));
+              const friendlyNote = humanizeKpiNote(kpi.note);
 
               return (
                 <StaggerItem key={kpi.code}>
@@ -221,6 +233,7 @@ export function DashboardView() {
                         ? 'border-[var(--accent-aurea)]/55 bg-[var(--surface-elevated)]'
                         : 'border-[var(--border-hairline)] bg-[var(--surface-panel)]'
                     }`}
+                    title={friendlyNote ?? undefined}
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2">
@@ -237,26 +250,46 @@ export function DashboardView() {
                     </div>
 
                     <div className="mt-3">
-                      <p className="font-telemetry text-2xl font-semibold text-[var(--ink-parchment)]">
-                        {kpi.unit === 'USD'
-                          ? `$${kpi.value.toLocaleString('es-EC', { maximumFractionDigits: 2 })}`
-                          : `${kpi.value.toLocaleString('es-EC', { maximumFractionDigits: 2 })} ${kpi.unit}`}
-                      </p>
+                      {hasNoData ? (
+                        <div className="space-y-1">
+                          <p className="text-lg font-semibold text-[var(--status-warning)] leading-tight">
+                            Sin datos
+                          </p>
+                          {friendlyNote ? (
+                            <p className="text-[11px] text-[var(--ink-muted)] leading-snug">
+                              {friendlyNote}
+                            </p>
+                          ) : null}
+                        </div>
+                      ) : (
+                        <p className="font-telemetry text-2xl font-semibold text-[var(--ink-parchment)]">
+                          {kpi.unit === 'USD'
+                            ? `$${kpi.value.toLocaleString('es-EC', { maximumFractionDigits: 2 })}`
+                            : `${kpi.value.toLocaleString('es-EC', { maximumFractionDigits: 2 })} ${kpi.unit}`}
+                        </p>
+                      )}
                       <div className="mt-2 h-1 w-full bg-[var(--surface-inset)] overflow-hidden rounded-full">
                         <div
                           className={`h-full transition-[width] duration-300 ${
-                            kpi.status === 'VERDE'
-                              ? 'bg-[var(--status-optimal)]'
-                              : kpi.status === 'AMBAR'
-                                ? 'bg-[var(--status-warning)]'
-                                : 'bg-[var(--status-critical)]'
+                            hasNoData
+                              ? 'bg-[var(--border-strong)]'
+                              : kpi.status === 'VERDE'
+                                ? 'bg-[var(--status-optimal)]'
+                                : kpi.status === 'AMBAR'
+                                  ? 'bg-[var(--status-warning)]'
+                                  : 'bg-[var(--status-critical)]'
                           }`}
                           style={{ width: `${pct}%` }}
                         />
                       </div>
-                      <div className="mt-1.5 flex items-center justify-between text-[11px] text-[var(--ink-muted)]">
-                        <span className="font-telemetry">Meta: {kpi.target}{kpi.unit === 'USD' ? '' : kpi.unit}</span>
-                        <span>{kpi.origin}</span>
+                      <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px] text-[var(--ink-muted)]">
+                        <span className="font-telemetry">
+                          Meta: {kpi.target}{kpi.unit === 'USD' ? '' : kpi.unit}
+                          {!hasNoData && typeof kpi.denominator === 'number' && kpi.denominator > 0
+                            ? ` · Base: ${kpi.denominator}`
+                            : ''}
+                        </span>
+                        <span className="truncate">{kpi.origin}</span>
                       </div>
                     </div>
                   </div>

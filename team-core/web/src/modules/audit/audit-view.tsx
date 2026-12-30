@@ -2,21 +2,25 @@
 
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ExternalLink, ShieldAlert } from 'lucide-react';
+import { Download, ExternalLink, ShieldAlert } from 'lucide-react';
 import { useAuth } from '@/lib/auth/auth-provider';
 import { fetchAuditLogs } from '@/lib/api/domain';
+import { downloadDocumentBlob, fetchDocuments } from '@/lib/api/scm';
 import { apiFetch, ApiError } from '@/lib/api/client';
 import { isReadOnlyAuditor } from '@/lib/rbac/permissions';
 import { APP_CONFIG } from '@/lib/config';
 import { useToast } from '@/components/ui/toast';
 import { Badge, Button, PageHeading, Panel, PanelHeader } from '@/components/ui/primitives';
-import { Drawer, EmptyState, ErrorBanner, Skeleton } from '@/components/ui/overlays';
+import { Drawer, EmptyState, ErrorBanner, Skeleton, TabsNav } from '@/components/ui/overlays';
 import type { AuditLogItem } from '@/types/api';
 
+type AuditTab = 'logs' | 'documents';
+
 export function AuditView() {
-  const { user } = useAuth();
+  const { user, accessToken } = useAuth();
   const { pushToast } = useToast();
 
+  const [tab, setTab] = useState<AuditTab>('logs');
   const [siteId, setSiteId] = useState('');
   const [action, setAction] = useState('');
   const [entityType, setEntityType] = useState('');
@@ -33,7 +37,43 @@ export function AuditView() {
         trace_id: traceId || undefined,
         limit: 80,
       }),
+    enabled: tab === 'logs',
   });
+
+  const docsQuery = useQuery({
+    queryKey: ['audit-documents', siteId, entityType],
+    queryFn: () =>
+      fetchDocuments({
+        site_id: siteId || undefined,
+        entity_type: entityType || undefined,
+        limit: 80,
+      }),
+    enabled: tab === 'documents',
+  });
+
+  const handleDownload = async (id: string, name: string, expectedSha: string) => {
+    if (!accessToken) return;
+    try {
+      const { blob, sha256Header } = await downloadDocumentBlob(id, accessToken);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(url);
+      pushToast({
+        tone: 'success',
+        title: 'Evidencia descargada',
+        description: sha256Header && sha256Header === expectedSha ? 'Hash SHA-256 verificado.' : name,
+      });
+    } catch (err) {
+      pushToast({
+        tone: 'error',
+        title: 'Error descargando evidencia',
+        description: err instanceof Error ? err.message : 'Error',
+      });
+    }
+  };
 
   const testAuditor403 = async () => {
     try {
@@ -66,7 +106,18 @@ export function AuditView() {
         }
       />
 
-      <Panel className="p-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <TabsNav
+        tabs={[
+          { id: 'logs', label: 'Bitácora Inmutable', count: query.data?.total },
+          { id: 'documents', label: 'Evidencias SHA-256', count: docsQuery.data?.total },
+        ]}
+        active={tab}
+        onChange={setTab}
+      />
+
+      {tab === 'logs' ? (
+        <>
+          <Panel className="p-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <select
           value={siteId}
           onChange={(e) => setSiteId(e.target.value)}
@@ -167,6 +218,58 @@ export function AuditView() {
           </table>
         )}
       </Panel>
+        </>
+      ) : (
+        <Panel className="overflow-x-auto">
+          <PanelHeader
+            title={`Evidencias documentales (${docsQuery.data?.total ?? 0})`}
+            description="Inspección y descarga con verificación del header X-Content-SHA256."
+          />
+          {docsQuery.isLoading ? (
+            <div className="p-5"><Skeleton className="h-44" /></div>
+          ) : (docsQuery.data?.items ?? []).length === 0 ? (
+            <div className="p-5">
+              <EmptyState title="Sin evidencias registradas" description="Las fotos y guías SHA-256 subidas en SCM aparecerán aquí." />
+            </div>
+          ) : (
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-[var(--border-hairline)] bg-[var(--surface-elevated)] text-[var(--ink-ash)]">
+                <tr>
+                  <th className="px-4 py-2.5">Archivo</th>
+                  <th className="px-4 py-2.5">Entidad</th>
+                  <th className="px-4 py-2.5">Sede</th>
+                  <th className="px-4 py-2.5">Subido por</th>
+                  <th className="px-4 py-2.5">SHA-256</th>
+                  <th className="px-4 py-2.5 text-right">Descarga</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border-hairline)]">
+                {docsQuery.data?.items.map((doc) => (
+                  <tr key={doc.id}>
+                    <td className="px-4 py-2.5 font-semibold">{doc.originalName}</td>
+                    <td className="px-4 py-2.5 font-telemetry text-[11px]">{doc.entityType ?? '—'}</td>
+                    <td className="px-4 py-2.5 font-telemetry text-[11px]">{doc.siteId ?? 'GLOBAL'}</td>
+                    <td className="px-4 py-2.5 text-[var(--ink-ash)]">{doc.uploader?.fullName ?? '—'}</td>
+                    <td className="px-4 py-2.5 font-telemetry text-[11px] text-[var(--accent-aurea)]" title={doc.sha256Hash}>
+                      {doc.sha256Hash.slice(0, 18)}…
+                    </td>
+                    <td className="px-4 py-2.5 text-right">
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => void handleDownload(doc.id, doc.originalName, doc.sha256Hash)}
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                        Descargar
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </Panel>
+      )}
 
       <Drawer
         open={Boolean(selected)}

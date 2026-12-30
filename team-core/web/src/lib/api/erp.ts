@@ -1,10 +1,12 @@
 import { apiFetch, apiFetchWithMeta, buildQuery } from '@/lib/api/client';
 import type {
+  ApprovalRequestItem,
   BatchCertificateResponse,
   BatchItem,
   InvoiceItem,
   KardexResponse,
   ProductItem,
+  PublicBatchCertificateResponse,
   SalesOrderItem,
 } from '@/types/api';
 
@@ -46,6 +48,23 @@ export function createBatch(payload: {
 
 export function fetchBatchByQr(qrCode: string) {
   return apiFetch<BatchCertificateResponse>(`/erp/batches/${encodeURIComponent(qrCode)}`);
+}
+
+export function fetchPublicBatchByQr(qrCode: string) {
+  return apiFetch<PublicBatchCertificateResponse>(
+    `/public/batches/${encodeURIComponent(qrCode)}`,
+    { token: null, skipAuthRefresh: true },
+  );
+}
+
+export function requestBatchRelease(qrCode: string, reason: string) {
+  return apiFetch<ApprovalRequestItem>(
+    `/erp/batches/${encodeURIComponent(qrCode)}/request-release`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ reason }),
+    },
+  );
 }
 
 export function createSaleWithMeta(

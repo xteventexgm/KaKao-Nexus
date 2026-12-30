@@ -10,7 +10,7 @@ import { useAuth } from '@/lib/auth/auth-provider';
 import { useRealtime } from '@/lib/realtime/realtime-provider';
 import { fetchSites, unblockWarehouseDispatch } from '@/lib/api/sites';
 import { fetchBatches } from '@/lib/api/erp';
-import { canUnblockDispatch, isReadOnlyAuditor } from '@/lib/rbac/permissions';
+import { canAcknowledgeAlert, canUnblockDispatch } from '@/lib/rbac/permissions';
 import { ApiError } from '@/lib/api/client';
 import { useToast } from '@/components/ui/toast';
 import { Badge, Button, PageHeading, Panel, PanelHeader } from '@/components/ui/primitives';
@@ -47,7 +47,7 @@ export function TwinView({ compact = false }: { compact?: boolean }) {
     deviceStatuses,
     alerts,
     eventsLog,
-    acknowledgeAlertLocal,
+    acknowledgeAlert,
     injectDiagnosticEvent,
     clearEventsLog,
   } = useRealtime();
@@ -387,7 +387,7 @@ export function TwinView({ compact = false }: { compact?: boolean }) {
           <Panel>
             <PanelHeader
               title="Alertas climáticas y biométricas"
-              description="Resumen de alertas recientes y notificaciones en tiempo real. Al marcarlas como vistas se ocultan durante tu sesión actual."
+              description="Alertas persistentes sincronizadas en tiempo real entre todas las sesiones activas."
               actions={
                 <select
                   aria-label="Filtrar severidad"
@@ -429,13 +429,15 @@ export function TwinView({ compact = false }: { compact?: boolean }) {
                           {a.ruleCode} · {a.warehouseId ?? a.siteId} · {new Date(a.timestamp).toLocaleTimeString('es-EC')}
                         </p>
                       </div>
-                      {!a.acknowledged && !isReadOnlyAuditor(user?.role) ? (
-                        <Button size="sm" variant="secondary" onClick={() => acknowledgeAlertLocal(a.id)}>
+                      {!a.acknowledged && canAcknowledgeAlert(user?.role) ? (
+                        <Button size="sm" variant="secondary" onClick={() => void acknowledgeAlert(a.id)}>
                           <Check className="h-3 w-3" />
-                          Marcar vista
+                          Reconocer alerta
                         </Button>
                       ) : (
-                        <Badge tone="neutral">{a.acknowledged ? 'Vista' : 'Solo lectura'}</Badge>
+                        <Badge tone={a.acknowledged ? 'optimal' : 'neutral'}>
+                          {a.acknowledged ? 'Reconocida' : 'Solo lectura'}
+                        </Badge>
                       )}
                     </div>
                   </div>

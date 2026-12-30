@@ -13,9 +13,10 @@ import {
   fetchCustomers,
   fetchLeads,
   fetchOpportunities,
+  updateOpportunity,
 } from '@/lib/api/domain';
 import { ApiError } from '@/lib/api/client';
-import { canMutateCrm, isReadOnlyAuditor } from '@/lib/rbac/permissions';
+import { canMutateCrm, canUpdateOpportunity, isReadOnlyAuditor } from '@/lib/rbac/permissions';
 import { useToast } from '@/components/ui/toast';
 import { Badge, Button, PageHeading, Panel, PanelHeader } from '@/components/ui/primitives';
 import { Drawer, EmptyState, TabsNav } from '@/components/ui/overlays';
@@ -38,8 +39,11 @@ export function CrmView() {
   const queryClient = useQueryClient();
 
   const canWrite = !isReadOnlyAuditor(user?.role) && canMutateCrm(user?.role);
+  const canMoveOpp = !isReadOnlyAuditor(user?.role) && canUpdateOpportunity(user?.role);
   const [tab, setTab] = useState<CrmTab>('customers');
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null);
+  const [draggingOppId, setDraggingOppId] = useState<string | null>(null);
+  const [dragOverStage, setDragOverStage] = useState<OpportunityStage | null>(null);
 
   // Forms
   const [custCode, setCustCode] = useState('');
@@ -126,6 +130,28 @@ export function CrmView() {
       pushToast({ tone: 'success', title: 'Oportunidad creada en pipeline' });
       setOppTitle('');
       void queryClient.invalidateQueries({ queryKey: ['crm-opps'] });
+    },
+  });
+
+  const moveOpp = useMutation({
+    mutationFn: ({ id, stage }: { id: string; stage: OpportunityStage }) =>
+      updateOpportunity(id, { stage }),
+    onSuccess: (updated) => {
+      pushToast({
+        tone: 'success',
+        title: `Etapa actualizada: ${updated.stage}`,
+        description: updated.title,
+      });
+      void queryClient.invalidateQueries({ queryKey: ['crm-opps'] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard-kpis'] });
+    },
+    onError: (err) => {
+      pushToast({
+        tone: 'error',
+        title: 'No se pudo mover la oportunidad',
+        description: err instanceof ApiError ? err.message : 'Error de red',
+        traceId: err instanceof ApiError ? err.trace_id : undefined,
+      });
     },
   });
 
@@ -337,20 +363,78 @@ export function CrmView() {
           <div className="grid gap-3 md:grid-cols-3 xl:grid-cols-6">
             {STAGES.map((stage) => {
               const items = (oppsQuery.data ?? []).filter((o) => o.stage === stage);
+              const isDropActive = dragOverStage === stage;
               return (
-                <div key={stage} className="border border-[var(--border-hairline)] bg-[var(--surface-panel)] p-3 rounded-sm">
+                <div
+                  key={stage}
+                  onDragOver={(e) => {
+                    if (!canMoveOpp) return;
+                    e.preventDefault();
+                    setDragOverStage(stage);
+                  }}
+                  onDragLeave={() => {
+                    if (dragOverStage === stage) setDragOverStage(null);
+                  }}
+                  onDrop={(e) => {
+                    if (!canMoveOpp) return;
+                    e.preventDefault();
+                    const oppId = e.dataTransfer.getData('text/plain') || draggingOppId;
+                    setDragOverStage(null);
+                    setDraggingOppId(null);
+                    if (oppId) {
+                      const current = (oppsQuery.data ?? []).find((x) => x.id === oppId);
+                      if (current && current.stage !== stage) {
+                        moveOpp.mutate({ id: oppId, stage });
+                      }
+                    }
+                  }}
+                  className={`border p-3 rounded-sm transition-colors ${
+                    isDropActive
+                      ? 'border-[var(--accent-aurea)] bg-[var(--accent-aurea-soft)]'
+                      : 'border-[var(--border-hairline)] bg-[var(--surface-panel)]'
+                  }`}
+                >
                   <div className="flex items-center justify-between mb-3">
                     <span className="font-telemetry text-[11px] font-semibold text-[var(--ink-ash)]">{stage}</span>
                     <Badge mono>{items.length}</Badge>
                   </div>
-                  <div className="space-y-2">
+                  <div className="space-y-2 min-h-[60px]">
                     {items.map((o) => (
-                      <div key={o.id} className="border border-[var(--border-hairline)] bg-[var(--surface-inset)] p-2.5 rounded-sm text-xs">
+                      <div
+                        key={o.id}
+                        draggable={canMoveOpp}
+                        onDragStart={(e) => {
+                          setDraggingOppId(o.id);
+                          e.dataTransfer.setData('text/plain', o.id);
+                        }}
+                        onDragEnd={() => {
+                          setDraggingOppId(null);
+                          setDragOverStage(null);
+                        }}
+                        className={`border border-[var(--border-hairline)] bg-[var(--surface-inset)] p-2.5 rounded-sm text-xs ${
+                          canMoveOpp ? 'cursor-grab active:cursor-grabbing' : ''
+                        }`}
+                      >
                         <p className="font-semibold text-[var(--ink-parchment)] leading-snug">{o.title}</p>
                         <p className="mt-1 text-[11px] text-[var(--ink-ash)]">{o.customer?.name}</p>
                         <p className="mt-1 font-telemetry text-[var(--accent-aurea)]">
                           ${Number(o.expectedValueUsd).toLocaleString('es-EC')} ({o.probabilityPct}%)
                         </p>
+                        {canMoveOpp ? (
+                          <select
+                            aria-label={`Cambiar etapa de ${o.title}`}
+                            value={o.stage}
+                            disabled={moveOpp.isPending}
+                            onChange={(e) =>
+                              moveOpp.mutate({ id: o.id, stage: e.target.value as OpportunityStage })
+                            }
+                            className="mt-2 h-7 w-full rounded-sm border border-[var(--border-strong)] bg-[var(--surface-panel)] px-1.5 text-[10px] font-telemetry text-[var(--ink-parchment)]"
+                          >
+                            {STAGES.map((st) => (
+                              <option key={st} value={st}>{st}</option>
+                            ))}
+                          </select>
+                        ) : null}
                       </div>
                     ))}
                   </div>

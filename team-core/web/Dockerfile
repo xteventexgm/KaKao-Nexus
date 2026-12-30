@@ -1,12 +1,12 @@
 # ==============================================================================
-# KAKAO NEXUS — Frontend Web Dockerfile (Multi-stage, Node.js 24 LTS, no-root)
+# KAKAO NEXUS — Frontend Web Dockerfile (Multi-stage, Node.js 24 Alpine, no-root)
+# Alineado con hardening Trivy del Backend (sin curl ni npm/npx/yarn globales en runner)
 # Build context: team-core/web
 #   docker build -t kakao-nexus-web team-core/web
 # ==============================================================================
 
-FROM node:24-slim AS base
+FROM node:24-alpine AS base
 WORKDIR /app
-RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates && rm -rf /var/lib/apt/lists/*
 
 FROM base AS deps
 COPY package.json package-lock.json* ./
@@ -28,16 +28,21 @@ ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
     NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
 
-FROM base AS runner
+FROM node:24-alpine AS runner
+WORKDIR /app
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \
     HOSTNAME=0.0.0.0
+
+# Retirar npm/npx/yarn/corepack del stage runner para reducir superficie Trivy (H-08)
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/yarn /usr/local/bin/yarnpkg /usr/local/lib/node_modules/corepack /usr/local/bin/corepack
+
 COPY --from=builder --chown=node:node /app/.next/standalone ./
 COPY --from=builder --chown=node:node /app/.next/static ./.next/static
 COPY --from=builder --chown=node:node /app/public ./public
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=3 \
-  CMD curl -fsS http://localhost:3000/api/health || exit 1
+  CMD node -e "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 CMD ["node", "server.js"]

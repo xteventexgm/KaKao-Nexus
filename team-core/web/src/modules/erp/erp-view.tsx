@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { QrCode, RefreshCw, Repeat2 } from 'lucide-react';
+import { QrCode, RefreshCw, Repeat2, Unlock } from 'lucide-react';
 import { useAuth } from '@/lib/auth/auth-provider';
 import {
   createAdjustment,
@@ -15,6 +15,7 @@ import {
   fetchKardex,
   fetchProducts,
   fetchSalesOrders,
+  requestBatchRelease,
 } from '@/lib/api/erp';
 import { fetchCustomers } from '@/lib/api/domain';
 import { ApiError, createUuid } from '@/lib/api/client';
@@ -22,11 +23,12 @@ import {
   canAdjustInventory,
   canCreateSale,
   canMutateCrm,
+  canRequestQuarantineRelease,
   isReadOnlyAuditor,
 } from '@/lib/rbac/permissions';
 import { useToast } from '@/components/ui/toast';
 import { Badge, Button, PageHeading, Panel, PanelHeader } from '@/components/ui/primitives';
-import { EmptyState, Skeleton, TabsNav } from '@/components/ui/overlays';
+import { EmptyState, Modal, Skeleton, TabsNav } from '@/components/ui/overlays';
 import type { SiteId } from '@/types/api';
 
 type ErpTab = 'products' | 'batches' | 'sale' | 'adjust' | 'kardex' | 'orders';
@@ -46,12 +48,15 @@ export function ErpView() {
   const readOnly = isReadOnlyAuditor(user?.role);
   const canSell = !readOnly && canCreateSale(user?.role);
   const canAdjust = !readOnly && canAdjustInventory(user?.role);
+  const canReqRelease = !readOnly && canRequestQuarantineRelease(user?.role);
   const canReadSalesAndCrm = user?.role !== 'OPERADOR_BODEGA';
   const canCreateProd =
     !readOnly &&
     (user?.role === 'SUPER_ADMIN' || user?.role === 'GERENTE_GENERAL' || user?.role === 'GERENTE_SEDE');
 
   const [tab, setTab] = useState<ErpTab>('batches');
+  const [releaseQr, setReleaseQr] = useState<string | null>(null);
+  const [releaseReason, setReleaseReason] = useState('Inspección de calidad aprobada: lote apto para despacho');
 
   // Sale state
   const [saleSiteId, setSaleSiteId] = useState<SiteId>(user?.siteId ?? 'SEDE-MCH');
@@ -238,6 +243,28 @@ export function ErpView() {
     },
   });
 
+  const releaseMutation = useMutation({
+    mutationFn: ({ qr, reason }: { qr: string; reason: string }) => requestBatchRelease(qr, reason),
+    onSuccess: (approval) => {
+      pushToast({
+        tone: 'success',
+        title: `Liberación solicitada: ${approval.approvalCode}`,
+        description: 'Enviada a Aprobaciones para revisión gerencial o biométrica.',
+      });
+      setReleaseQr(null);
+      void queryClient.invalidateQueries({ queryKey: ['approvals'] });
+      void queryClient.invalidateQueries({ queryKey: ['erp-batches'] });
+    },
+    onError: (err) => {
+      pushToast({
+        tone: 'error',
+        title: 'No se pudo solicitar la liberación',
+        description: err instanceof ApiError ? err.message : 'Error inesperado',
+        traceId: err instanceof ApiError ? err.trace_id : undefined,
+      });
+    },
+  });
+
   const availableTabs: Array<{ id: ErpTab; label: string; count?: number }> = [
     { id: 'products', label: 'Catálogo', count: productsQuery.data?.length },
     { id: 'batches', label: 'Lotes QR y Stock', count: batchesQuery.data?.length },
@@ -392,12 +419,27 @@ export function ErpView() {
                       </div>
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <Link href={`/batches/${encodeURIComponent(b.qrCode)}`}>
-                        <Button size="sm" variant="secondary">
-                          <QrCode className="h-3.5 w-3.5" />
-                          Ver QR
-                        </Button>
-                      </Link>
+                      <div className="inline-flex items-center justify-end gap-1.5">
+                        {b.status === 'CUARENTENA_CALIDAD' && canReqRelease ? (
+                          <Button
+                            size="sm"
+                            variant="optimal"
+                            onClick={() => {
+                              setReleaseQr(b.qrCode);
+                              setReleaseReason('Inspección de calidad aprobada: lote apto para despacho');
+                            }}
+                          >
+                            <Unlock className="h-3.5 w-3.5" />
+                            Solicitar liberación
+                          </Button>
+                        ) : null}
+                        <Link href={`/batches/${encodeURIComponent(b.qrCode)}`}>
+                          <Button size="sm" variant="secondary">
+                            <QrCode className="h-3.5 w-3.5" />
+                            Ver QR
+                          </Button>
+                        </Link>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -822,6 +864,40 @@ export function ErpView() {
           </Panel>
         </div>
       ) : null}
+
+      <Modal
+        open={Boolean(releaseQr)}
+        title={`Solicitar liberación — ${releaseQr ?? ''}`}
+        description="Genera una aprobación formal de liberación de cuarentena en la bandeja SoD."
+        onClose={() => setReleaseQr(null)}
+      >
+        <div className="space-y-4">
+          <div>
+            <label htmlFor="erp-release-reason" className="block text-xs font-medium text-[var(--ink-ash)] mb-1.5">
+              Motivo de liberación (mínimo 5 caracteres)
+            </label>
+            <textarea
+              id="erp-release-reason"
+              rows={3}
+              value={releaseReason}
+              onChange={(e) => setReleaseReason(e.target.value)}
+              className="w-full rounded-sm border border-[var(--border-strong)] bg-[var(--surface-inset)] p-2.5 text-sm text-[var(--ink-parchment)]"
+            />
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button variant="ghost" onClick={() => setReleaseQr(null)}>Cancelar</Button>
+            <Button
+              variant="primary"
+              disabled={releaseMutation.isPending || releaseReason.trim().length < 5}
+              onClick={() => {
+                if (releaseQr) releaseMutation.mutate({ qr: releaseQr, reason: releaseReason.trim() });
+              }}
+            >
+              {releaseMutation.isPending ? 'Enviando...' : 'Enviar solicitud'}
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

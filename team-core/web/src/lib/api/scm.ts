@@ -1,6 +1,8 @@
-import { apiFetch, apiFetchWithMeta } from '@/lib/api/client';
+import { apiFetch, apiFetchWithMeta, buildQuery, createUuid } from '@/lib/api/client';
+import { APP_CONFIG } from '@/lib/config';
 import type {
   ApprovalRequestItem,
+  DocumentsListResponse,
   DocumentUploadResponse,
   PurchaseOrderItem,
   ReorderSuggestionItem,
@@ -88,4 +90,35 @@ export function uploadEvidenceDocument(
     method: 'POST',
     body: form,
   });
+}
+
+export function fetchDocuments(filters?: {
+  site_id?: string;
+  entity_type?: string;
+  entity_id?: string;
+  limit?: number;
+  offset?: number;
+}) {
+  return apiFetch<DocumentsListResponse>(`/documents${buildQuery(filters)}`);
+}
+
+export async function downloadDocumentBlob(id: string, token: string): Promise<{
+  blob: Blob;
+  sha256Header: string | null;
+}> {
+  const res = await fetch(`${APP_CONFIG.apiUrl}/documents/${encodeURIComponent(id)}/download`, {
+    method: 'GET',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'X-Trace-Id': createUuid(),
+    },
+    cache: 'no-store',
+  });
+  if (!res.ok) {
+    throw new Error(`No se pudo descargar el documento (HTTP ${res.status})`);
+  }
+  return {
+    blob: await res.blob(),
+    sha256Header: res.headers.get('x-content-sha256'),
+  };
 }

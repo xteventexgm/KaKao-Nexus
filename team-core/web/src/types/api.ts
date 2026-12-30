@@ -112,6 +112,9 @@ export interface KpiCard {
   unit: string;
   status: 'VERDE' | 'AMBAR' | 'ROJO';
   origin: string;
+  hasData?: boolean;
+  denominator?: number;
+  note?: string;
 }
 
 export interface DashboardKpisResponse {
@@ -149,7 +152,16 @@ export interface IotAlertRecord {
   title: string;
   message: string;
   payloadJson?: Record<string, unknown> | null;
+  acknowledgedBy?: string | null;
+  acknowledgedAt?: string | null;
   createdAt: string;
+}
+
+export interface AlertsListResponse {
+  items: IotAlertRecord[];
+  total: number;
+  limit: number;
+  offset: number;
 }
 
 export interface ShrinkageDrilldownResponse {
@@ -275,6 +287,21 @@ export interface BatchCertificateResponse extends BatchItem {
   climateHistory: ClimateHistoryPoint[];
 }
 
+export interface PublicBatchCertificateResponse {
+  qrCode: string;
+  productName: string;
+  sku: string;
+  originFarm: string;
+  harvestDate: string;
+  expiryDate?: string | null;
+  status: BatchStatus;
+  climateSummary: {
+    avgTempC: number | null;
+    avgHumidityPct: number | null;
+    samplesCount: number;
+  };
+}
+
 export interface KardexResponse {
   items: StockMovementItem[];
   total: number;
@@ -372,6 +399,24 @@ export interface DocumentUploadResponse {
   storageKey: string;
   siteId?: string | null;
   createdAt: string;
+}
+
+export interface DocumentListItem extends DocumentUploadResponse {
+  entityType?: string | null;
+  entityId?: string | null;
+  uploader?: {
+    id: string;
+    fullName: string;
+    email: string;
+    role: Role;
+  };
+}
+
+export interface DocumentsListResponse {
+  items: DocumentListItem[];
+  total: number;
+  limit: number;
+  offset: number;
 }
 
 export interface CustomerItem {

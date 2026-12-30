@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import QRCode from 'qrcode';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   CartesianGrid,
   Line,
@@ -14,11 +15,14 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Printer, ShieldCheck } from 'lucide-react';
-import { fetchBatchByQr } from '@/lib/api/erp';
+import { ExternalLink, Printer, ShieldCheck, Unlock } from 'lucide-react';
+import { useAuth } from '@/lib/auth/auth-provider';
+import { fetchBatchByQr, requestBatchRelease } from '@/lib/api/erp';
+import { canRequestQuarantineRelease } from '@/lib/rbac/permissions';
 import { ApiError } from '@/lib/api/client';
+import { useToast } from '@/components/ui/toast';
 import { Badge, Button, Panel } from '@/components/ui/primitives';
-import { EmptyState, ErrorBanner, Skeleton } from '@/components/ui/overlays';
+import { EmptyState, ErrorBanner, Modal, Skeleton } from '@/components/ui/overlays';
 import { ThreeErrorBoundary } from '@/components/three/three-error-boundary';
 
 const CacaoHero3D = dynamic(
@@ -27,16 +31,48 @@ const CacaoHero3D = dynamic(
 );
 
 export function BatchCertificateView({ code }: { code: string }) {
+  const { user } = useAuth();
+  const { pushToast } = useToast();
+  const queryClient = useQueryClient();
+
   const [qrSvg, setQrSvg] = useState<string>('');
+  const [releaseOpen, setReleaseOpen] = useState(false);
+  const [releaseReason, setReleaseReason] = useState('Inspección de calidad aprobada: lote apto para despacho');
 
   const query = useQuery({
     queryKey: ['batch-cert', code],
     queryFn: () => fetchBatchByQr(code),
   });
 
+  const releaseMutation = useMutation({
+    mutationFn: () => requestBatchRelease(code, releaseReason.trim()),
+    onSuccess: (approval) => {
+      pushToast({
+        tone: 'success',
+        title: `Solicitud creada: ${approval.approvalCode}`,
+        description: 'Enviada a la bandeja de Aprobaciones para firma gerencial o biométrica.',
+      });
+      setReleaseOpen(false);
+      void queryClient.invalidateQueries({ queryKey: ['approvals'] });
+      void queryClient.invalidateQueries({ queryKey: ['erp-batches'] });
+      void queryClient.invalidateQueries({ queryKey: ['batch-cert', code] });
+    },
+    onError: (err) => {
+      pushToast({
+        tone: 'error',
+        title: 'No se pudo solicitar la liberación',
+        description: err instanceof ApiError ? err.message : 'Error de red',
+        traceId: err instanceof ApiError ? err.trace_id : undefined,
+      });
+    },
+  });
+
   useEffect(() => {
     let active = true;
-    const url = typeof window !== 'undefined' ? window.location.href : `https://aureakakao.ec/batches/${code}`;
+    const url =
+      typeof window !== 'undefined'
+        ? `${window.location.origin}/lote/${encodeURIComponent(code)}`
+        : `https://aureakakao.ec/lote/${encodeURIComponent(code)}`;
     QRCode.toString(url, { type: 'svg', margin: 2, color: { dark: '#1F1611', light: '#FFFFFF' } })
       .then((svg) => {
         if (active) setQrSvg(svg);
@@ -75,19 +111,33 @@ export function BatchCertificateView({ code }: { code: string }) {
 
   return (
     <div className="space-y-5">
-      <div className="print-hide flex items-center justify-between gap-3">
+      <div className="print-hide flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl text-[var(--ink-parchment)]">
             Certificado Finca-a-Barra
           </h1>
           <p className="text-xs text-[var(--ink-ash)]">
-            Documento imprimible A4 con QR real y línea temporal climática.
+            Documento imprimible A4 con QR público y línea temporal climática.
           </p>
         </div>
-        <Button variant="primary" onClick={() => window.print()}>
-          <Printer className="h-4 w-4" />
-          Imprimir certificado A4
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          {batch.status === 'CUARENTENA_CALIDAD' && canRequestQuarantineRelease(user?.role) ? (
+            <Button variant="optimal" onClick={() => setReleaseOpen(true)}>
+              <Unlock className="h-4 w-4" />
+              Solicitar liberación
+            </Button>
+          ) : null}
+          <Link href={`/lote/${encodeURIComponent(batch.qrCode)}`}>
+            <Button variant="secondary">
+              <ExternalLink className="h-4 w-4" />
+              Ver ficha pública
+            </Button>
+          </Link>
+          <Button variant="primary" onClick={() => window.print()}>
+            <Printer className="h-4 w-4" />
+            Imprimir certificado A4
+          </Button>
+        </div>
       </div>
 
       <Panel className="print-sheet p-6 lg:p-8 space-y-6 print:space-y-4">
@@ -239,6 +289,38 @@ export function BatchCertificateView({ code }: { code: string }) {
           <span className="font-telemetry">{batch.qrCode}</span>
         </footer>
       </Panel>
+
+      <Modal
+        open={releaseOpen}
+        title={`Solicitar liberación de ${batch.qrCode}`}
+        description="Creará una solicitud formal en Aprobaciones (LIBERACION_CUARENTENA) con segregación de funciones."
+        onClose={() => setReleaseOpen(false)}
+      >
+        <div className="space-y-4">
+          <div>
+            <label htmlFor="release-reason" className="block text-xs font-medium text-[var(--ink-ash)] mb-1.5">
+              Motivo de liberación (mínimo 5 caracteres)
+            </label>
+            <textarea
+              id="release-reason"
+              rows={3}
+              value={releaseReason}
+              onChange={(e) => setReleaseReason(e.target.value)}
+              className="w-full rounded-sm border border-[var(--border-strong)] bg-[var(--surface-inset)] p-2.5 text-sm text-[var(--ink-parchment)]"
+            />
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button variant="ghost" onClick={() => setReleaseOpen(false)}>Cancelar</Button>
+            <Button
+              variant="primary"
+              disabled={releaseMutation.isPending || releaseReason.trim().length < 5}
+              onClick={() => releaseMutation.mutate()}
+            >
+              {releaseMutation.isPending ? 'Enviando solicitud...' : 'Enviar solicitud'}
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

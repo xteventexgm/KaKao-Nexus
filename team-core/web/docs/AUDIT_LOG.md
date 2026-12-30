@@ -35,6 +35,16 @@
 - **Documentación PowerShell y UTF-8 (`RUNBOOK_LEVANTAMIENTO_Y_PRUEBAS.md`):** Se añadió guía de errores comunes (ejecución en PowerShell y no en F12, lectura automática de `INTERNAL_API_KEY` desde `team-core/backend/.env`, y helper `Send-IotJson` con `charset=utf-8` + `UTF8.GetBytes` para evitar símbolos `` en tildes y `°C`).
 - **Impresión A4 oficial del Certificado QR (`globals.css`, `portal-shell.tsx`, `batch-certificate-view.tsx`):** `@media print` ahora sobrescribe todas las variables CSS (`:root`, `[data-theme="dark"]`, `[data-theme="light"]`) a paleta clara de papel oficial (fondo blanco, bordes pergamino, tinta cacao oscuro y acento Oro Aurea) para ahorro de tinta y contraste AAA. Se compactó la cabecera en `print:flex-nowrap` con `aurea-kakao-logo-dark.svg`, se eliminó el margen oscuro lateral (`.print-reset-main`) y se añadió pie oficial visible solo al imprimir para que entre en **1 sola página A4**.
 
+## Adaptación a Cambios Integrados de `origin/main` (`f8277ba` — PR #6, #8, #9, #10, #11)
+- **Alertas persistentes + WS `alert.acknowledged`:** `src/lib/api/alerts.ts`, `ws-schemas.ts`, `realtime-provider.tsx` y `twin-view.tsx` consumen `GET /api/v1/alerts` y `PATCH /api/v1/alerts/:id/acknowledge` (con respaldo silencioso a `404`/`501`).
+- **KPIs honestos (`H-01..H-03` / cierre visual `H-02`):** `dashboard-view.tsx` renderiza `Sin datos` cuando `hasData === false`, barra `0%` y nota humanizada conservando los selectores exactos de `smoke-web-qa.mjs`.
+- **Vista pública QR (`/lote/[qr]`):** `PublicBatchView` consume `@Public()` `GET /api/v1/public/batches/:qr` sin JWT ni datos financieros; el QR impreso en `/batches/[code]` apunta ahora a `/lote/[qr]`.
+- **Liberación de cuarentena (`H-06`):** Modal accesible conectado a `POST /api/v1/erp/batches/:qr/request-release` en `/batches/[code]` y `/erp`.
+- **CRM Kanban y Evidencias SHA-256:** Drag-and-drop HTML5 + selector de etapa en `/crm` (`PATCH /crm/opportunities/:id`); nueva pestaña **Evidencias SHA-256** en `/scm` y `/audit` (`GET /documents` + verificación de header `X-Content-SHA256`).
+- **Hardening Docker (`H-08`):** `Dockerfile` migrado a `node:24-alpine` multi-stage sin `npm`/`npx`/`yarn`/`corepack` en `runner` y `HEALTHCHECK` con `fetch` nativo de Node 24.
+- **`npm audit --omit=dev`:** `1` alerta alta (`zod@3.24.2`, excepción justificada por alineación con `@kakao-nexus/contracts` y Backend).
+
+
 
 
 

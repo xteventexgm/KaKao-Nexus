@@ -101,7 +101,7 @@ export function getDefaultRoute(role: Role): string {
 }
 
 export function canAccessRoute(role: Role, pathname: string): boolean {
-  if (pathname.startsWith('/batches/')) return true;
+  if (pathname.startsWith('/batches/') || pathname.startsWith('/lote/')) return true;
   if (pathname === '/presentation') return true;
   const entry = Object.entries(ROUTE_ACCESS).find(
     ([route]) => pathname === route || pathname.startsWith(`${route}/`),
@@ -168,4 +168,31 @@ export function canMutateCrm(role?: Role | null): boolean {
 
 export function canViewUsers(role?: Role | null): boolean {
   return role === 'SUPER_ADMIN' || role === 'GERENTE_GENERAL' || role === 'AUDITOR';
+}
+
+export function canAcknowledgeAlert(role?: Role | null): boolean {
+  return (
+    role === 'SUPER_ADMIN' ||
+    role === 'GERENTE_GENERAL' ||
+    role === 'GERENTE_SEDE' ||
+    role === 'OPERADOR_BODEGA'
+  );
+}
+
+export function canRequestQuarantineRelease(role?: Role | null): boolean {
+  return (
+    role === 'OPERADOR_BODEGA' ||
+    role === 'GERENTE_SEDE' ||
+    role === 'GERENTE_GENERAL' ||
+    role === 'SUPER_ADMIN'
+  );
+}
+
+export function canUpdateOpportunity(role?: Role | null): boolean {
+  return (
+    role === 'VENDEDOR_CRM' ||
+    role === 'GERENTE_SEDE' ||
+    role === 'GERENTE_GENERAL' ||
+    role === 'SUPER_ADMIN'
+  );
 }

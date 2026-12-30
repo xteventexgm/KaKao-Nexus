@@ -1,11 +1,16 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import {
   canAccessRoute,
+  canAcknowledgeAlert,
   canHydrateAlerts,
+  canRequestQuarantineRelease,
+  canUpdateOpportunity,
   getDefaultRoute,
   isReadOnlyAuditor,
 } from '@/lib/rbac/permissions';
 import { apiFetchWithMeta, ApiError, buildQuery } from '@/lib/api/client';
+import { acknowledgeAlertRequest, fetchAlerts } from '@/lib/api/alerts';
+import { fetchPublicBatchByQr, requestBatchRelease } from '@/lib/api/erp';
 import { WsEventSchema } from '@/lib/realtime/ws-schemas';
 import { motionTokens, springs } from '@/lib/motion-tokens';
 
@@ -47,6 +52,26 @@ describe('RBAC permissions matrix (6 roles)', () => {
     expect(isReadOnlyAuditor('AUDITOR')).toBe(true);
     expect(canAccessRoute('AUDITOR', '/audit')).toBe(true);
     expect(canHydrateAlerts('AUDITOR')).toBe(true);
+    expect(canAcknowledgeAlert('AUDITOR')).toBe(false);
+    expect(canRequestQuarantineRelease('AUDITOR')).toBe(false);
+    expect(canUpdateOpportunity('AUDITOR')).toBe(false);
+  });
+
+  it('matches PR #6 RBAC for alerts acknowledge, quarantine release, and CRM opportunities', () => {
+    expect(canAcknowledgeAlert('SUPER_ADMIN')).toBe(true);
+    expect(canAcknowledgeAlert('GERENTE_GENERAL')).toBe(true);
+    expect(canAcknowledgeAlert('GERENTE_SEDE')).toBe(true);
+    expect(canAcknowledgeAlert('OPERADOR_BODEGA')).toBe(true);
+    expect(canAcknowledgeAlert('VENDEDOR_CRM')).toBe(false);
+
+    expect(canRequestQuarantineRelease('OPERADOR_BODEGA')).toBe(true);
+    expect(canRequestQuarantineRelease('GERENTE_SEDE')).toBe(true);
+    expect(canRequestQuarantineRelease('VENDEDOR_CRM')).toBe(false);
+
+    expect(canUpdateOpportunity('VENDEDOR_CRM')).toBe(true);
+    expect(canUpdateOpportunity('GERENTE_SEDE')).toBe(true);
+    expect(canUpdateOpportunity('OPERADOR_BODEGA')).toBe(false);
+    expect(canAccessRoute('VENDEDOR_CRM', '/lote/QR-DEMO-CONC-001')).toBe(true);
   });
 });
 
@@ -178,6 +203,58 @@ describe('WebSocket/SSE contract schemas & motion tokens', () => {
         timestamp: ts,
       }).success,
     ).toBe(true);
+
+    expect(
+      WsEventSchema.safeParse({
+        event: 'alert.acknowledged',
+        alert_id: 'al-1',
+        site_id: 'SEDE-MCH',
+        status: 'RECONOCIDA',
+        acknowledged_by: 'usr-ger-01',
+        acknowledged_at: ts,
+      }).success,
+    ).toBe(true);
+  });
+
+  it('calls new PR #6 endpoints for alerts, public batch QR, and quarantine release', async () => {
+    const ts = '2026-12-30T10:00:00.000Z';
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+    fetchSpy.mockResolvedValueOnce(
+      new Response(JSON.stringify({ items: [], total: 0, limit: 50, offset: 0 }), { status: 200 }),
+    );
+    await fetchAlerts({ site_id: 'SEDE-MCH', limit: 50 });
+    expect(String(fetchSpy.mock.calls[0]?.[0])).toContain('/alerts?site_id=SEDE-MCH&limit=50');
+
+    fetchSpy.mockResolvedValueOnce(
+      new Response(JSON.stringify({ id: 'al-1', status: 'RECONOCIDA' }), { status: 200 }),
+    );
+    await acknowledgeAlertRequest('al-1');
+    expect(String(fetchSpy.mock.calls[1]?.[0])).toContain('/alerts/al-1/acknowledge');
+
+    fetchSpy.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          qrCode: 'QR-DEMO-CONC-001',
+          productName: 'Cacao Arriba',
+          sku: 'CAC-ARR-001',
+          originFarm: 'El Oro',
+          harvestDate: ts,
+          status: 'DISPONIBLE',
+          climateSummary: { avgTempC: 20.1, avgHumidityPct: 58.2, samplesCount: 4 },
+        }),
+        { status: 200 },
+      ),
+    );
+    const pub = await fetchPublicBatchByQr('QR-DEMO-CONC-001');
+    expect(pub.climateSummary.samplesCount).toBe(4);
+    const pubHeaders = (fetchSpy.mock.calls[2]?.[1] as RequestInit | undefined)?.headers as Record<string, string>;
+    expect(pubHeaders.Authorization).toBeUndefined();
+
+    fetchSpy.mockResolvedValueOnce(
+      new Response(JSON.stringify({ id: 'apr-1', approvalCode: 'APR-2026-9999' }), { status: 201 }),
+    );
+    await requestBatchRelease('QR-DEMO-CONC-001', 'Calidad aprobada tras inspección');
+    expect(String(fetchSpy.mock.calls[3]?.[0])).toContain('/erp/batches/QR-DEMO-CONC-001/request-release');
   });
 
   it('keeps stagger tokens inside the 0.05-0.10s rule', () => {

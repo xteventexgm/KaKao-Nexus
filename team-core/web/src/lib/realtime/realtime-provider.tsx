@@ -12,6 +12,8 @@ import { io, type Socket } from 'socket.io-client';
 import { useQueryClient } from '@tanstack/react-query';
 import { APP_CONFIG } from '@/lib/config';
 import { useAuth } from '@/lib/auth/auth-provider';
+import { ApiError } from '@/lib/api/client';
+import { acknowledgeAlertRequest, fetchAlerts } from '@/lib/api/alerts';
 import { fetchShrinkageDrilldown } from '@/lib/api/dashboard';
 import { fetchAiBiometricAlerts } from '@/lib/api/domain';
 import { canHydrateAlerts } from '@/lib/rbac/permissions';
@@ -72,6 +74,7 @@ interface RealtimeContextValue {
   eventsLog: WsEvent[];
   alerts: FeedAlertItem[];
   lastApprovalUpdate: ApprovalUpdatedWsEvent | null;
+  acknowledgeAlert: (id: string) => Promise<void>;
   acknowledgeAlertLocal: (id: string) => void;
   injectDiagnosticEvent: (evt: WsEvent) => void;
   clearEventsLog: () => void;
@@ -170,6 +173,13 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
         void queryClient.invalidateQueries({ queryKey: ['scm-reorders'] });
         void queryClient.invalidateQueries({ queryKey: ['dashboard-kpis'] });
         void queryClient.invalidateQueries({ queryKey: ['dashboard-shrinkage'] });
+      } else if (evt.event === WS_EVENT_NAMES.ALERT_ACKNOWLEDGED) {
+        setAlerts((prev) =>
+          prev.map((a) =>
+            a.id === evt.alert_id ? { ...a, acknowledged: true } : a,
+          ),
+        );
+        void queryClient.invalidateQueries({ queryKey: ['dashboard-shrinkage'] });
       } else if (evt.event === WS_EVENT_NAMES.BIOMETRIC_EVENT) {
         setVaultStates((prev) => {
           const existing = prev[evt.warehouse_id] ?? {
@@ -232,10 +242,46 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
     [pushToast, queryClient],
   );
 
-  // Hidrata alertas iniciales solo para roles permitidos (sin ruido 403)
+  // Hidrata alertas persistentes desde GET /api/v1/alerts (todos los roles autenticados)
+  // con respaldo silencioso a shrinkage/biometric-alerts si el backend es anterior a PR #6.
   const hydrateAlerts = useCallback(async () => {
-    if (!accessToken || !user || !canHydrateAlerts(user.role)) return;
+    if (!accessToken || !user) return;
     const siteParam = user.siteId ?? undefined;
+
+    try {
+      const res = await fetchAlerts({ site_id: siteParam, limit: 50 });
+      const items: FeedAlertItem[] = (res.items ?? []).map((a) => ({
+        id: a.id,
+        siteId: a.siteId,
+        warehouseId: a.warehouseId,
+        deviceId: a.deviceId,
+        ruleCode: a.ruleCode,
+        severity: a.severity,
+        title: a.title,
+        message: a.message,
+        timestamp: a.createdAt,
+        source: 'HYDRATED',
+        acknowledged: a.status !== 'ACTIVA',
+      }));
+      setAlerts((prev) => {
+        const byId = new Map<string, FeedAlertItem>();
+        for (const item of [...items, ...prev]) {
+          const existing = byId.get(item.id);
+          if (!existing) byId.set(item.id, item);
+          else if (item.acknowledged) byId.set(item.id, { ...existing, acknowledged: true });
+        }
+        return Array.from(byId.values())
+          .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+          .slice(0, 60);
+      });
+      return;
+    } catch (err) {
+      if (!(err instanceof ApiError) || (err.statusCode !== 404 && err.statusCode !== 501)) {
+        return;
+      }
+    }
+
+    if (!canHydrateAlerts(user.role)) return;
     const [shrinkageRes, bioRes] = await Promise.allSettled([
       fetchShrinkageDrilldown(siteParam),
       fetchAiBiometricAlerts(siteParam),
@@ -410,6 +456,33 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
     setAlerts((prev) => prev.map((a) => (a.id === id ? { ...a, acknowledged: true } : a)));
   }, []);
 
+  const acknowledgeAlert = useCallback(
+    async (id: string) => {
+      try {
+        await acknowledgeAlertRequest(id);
+        acknowledgeAlertLocal(id);
+        pushToast({
+          tone: 'success',
+          title: 'Alerta reconocida',
+          description: 'Estado sincronizado en tiempo real con todas las sesiones activas.',
+        });
+        void queryClient.invalidateQueries({ queryKey: ['dashboard-shrinkage'] });
+      } catch (err) {
+        if (err instanceof ApiError && err.statusCode === 404) {
+          acknowledgeAlertLocal(id);
+          return;
+        }
+        pushToast({
+          tone: 'error',
+          title: 'No se pudo reconocer la alerta',
+          description: err instanceof ApiError ? err.message : 'Error de red',
+          traceId: err instanceof ApiError ? err.trace_id : undefined,
+        });
+      }
+    },
+    [acknowledgeAlertLocal, pushToast, queryClient],
+  );
+
   const injectDiagnosticEvent = useCallback(
     (evt: WsEvent) => {
       processEvent(evt);
@@ -432,6 +505,7 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
         eventsLog,
         alerts,
         lastApprovalUpdate,
+        acknowledgeAlert,
         acknowledgeAlertLocal,
         injectDiagnosticEvent,
         clearEventsLog,

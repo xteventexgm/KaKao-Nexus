@@ -2,11 +2,13 @@
 
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { FileCheck2, UploadCloud } from 'lucide-react';
+import { Download, FileCheck2, UploadCloud } from 'lucide-react';
 import { useAuth } from '@/lib/auth/auth-provider';
 import {
   createPurchaseOrderWithMeta,
   createReception,
+  downloadDocumentBlob,
+  fetchDocuments,
   fetchPurchaseOrders,
   fetchReorderSuggestions,
   fetchSuppliers,
@@ -24,10 +26,10 @@ import { Badge, Button, PageHeading, Panel, PanelHeader } from '@/components/ui/
 import { EmptyState, TabsNav } from '@/components/ui/overlays';
 import type { DocumentUploadResponse, SiteId } from '@/types/api';
 
-type ScmTab = 'orders' | 'receptions' | 'suppliers' | 'reorders';
+type ScmTab = 'orders' | 'receptions' | 'suppliers' | 'reorders' | 'evidences';
 
 export function ScmView() {
-  const { user } = useAuth();
+  const { user, accessToken } = useAuth();
   const { pushToast } = useToast();
   const queryClient = useQueryClient();
 
@@ -36,6 +38,7 @@ export function ScmView() {
   const canRec = !readOnly && canReceiveScm(user?.role);
 
   const [tab, setTab] = useState<ScmTab>('orders');
+  const [docEntityFilter, setDocEntityFilter] = useState('');
 
   // Create PO form
   const [poSite, setPoSite] = useState<SiteId>(user?.siteId ?? 'SEDE-MCH');
@@ -59,6 +62,39 @@ export function ScmView() {
   const posQuery = useQuery({ queryKey: ['scm-pos'], queryFn: fetchPurchaseOrders });
   const reordersQuery = useQuery({ queryKey: ['scm-reorders'], queryFn: fetchReorderSuggestions });
   const productsQuery = useQuery({ queryKey: ['erp-products'], queryFn: fetchProducts });
+  const docsQuery = useQuery({
+    queryKey: ['documents-list', docEntityFilter],
+    queryFn: () => fetchDocuments({ entity_type: docEntityFilter || undefined, limit: 50 }),
+    enabled: tab === 'evidences',
+  });
+
+  const handleDownloadEvidence = async (id: string, name: string, expectedSha: string) => {
+    if (!accessToken) return;
+    try {
+      const { blob, sha256Header } = await downloadDocumentBlob(id, accessToken);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(url);
+      pushToast({
+        tone: 'success',
+        title: 'Evidencia descargada',
+        description: sha256Header
+          ? sha256Header === expectedSha
+            ? 'Integridad SHA-256 confirmada con cabecera del servidor.'
+            : 'Advertencia: el hash recibido difiere del registrado.'
+          : name,
+      });
+    } catch (err) {
+      pushToast({
+        tone: 'error',
+        title: 'Error descargando evidencia',
+        description: err instanceof Error ? err.message : 'Error de red',
+      });
+    }
+  };
 
   const poTotal = Number(poQty) * Number(poCost);
   const willRequireApproval = poTotal > 2000;
@@ -197,6 +233,7 @@ export function ScmView() {
           ...(canRec ? [{ id: 'receptions' as ScmTab, label: 'Recepción + Evidencia' }] : []),
           { id: 'suppliers', label: 'Proveedores', count: suppliersQuery.data?.length },
           { id: 'reorders', label: 'Sugerencias Reposición', count: reordersQuery.data?.length },
+          { id: 'evidences', label: 'Evidencias SHA-256', count: docsQuery.data?.total },
         ]}
         active={tab}
         onChange={setTab}
@@ -509,6 +546,73 @@ export function ScmView() {
               ))}
             </div>
           )}
+        </Panel>
+      ) : null}
+
+      {tab === 'evidences' ? (
+        <Panel>
+          <PanelHeader
+            title="Evidencias documentales SHA-256"
+            description="Archivos respaldados con verificación de integridad criptográfica."
+            actions={
+              <select
+                aria-label="Filtrar tipo de entidad"
+                value={docEntityFilter}
+                onChange={(e) => setDocEntityFilter(e.target.value)}
+                className="h-8 rounded-sm border border-[var(--border-strong)] bg-[var(--surface-inset)] px-2 text-xs font-telemetry"
+              >
+                <option value="">Todas las entidades</option>
+                <option value="receptions">receptions</option>
+                <option value="customers">customers</option>
+              </select>
+            }
+          />
+          <div className="overflow-x-auto">
+            {(docsQuery.data?.items ?? []).length === 0 ? (
+              <div className="p-5">
+                <EmptyState
+                  title="Aún no hay evidencias documentales"
+                  description="Sube una foto o guía de remisión al confirmar una recepción física para verla listada aquí."
+                />
+              </div>
+            ) : (
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-[var(--border-hairline)] bg-[var(--surface-elevated)] text-[var(--ink-ash)]">
+                  <tr>
+                    <th className="px-4 py-2.5">Archivo</th>
+                    <th className="px-4 py-2.5">Entidad</th>
+                    <th className="px-4 py-2.5">Sede</th>
+                    <th className="px-4 py-2.5">Subido por</th>
+                    <th className="px-4 py-2.5">SHA-256</th>
+                    <th className="px-4 py-2.5 text-right">Descarga</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-hairline)]">
+                  {docsQuery.data?.items.map((doc) => (
+                    <tr key={doc.id}>
+                      <td className="px-4 py-2.5 font-semibold">{doc.originalName}</td>
+                      <td className="px-4 py-2.5 font-telemetry text-[11px]">{doc.entityType ?? '—'}</td>
+                      <td className="px-4 py-2.5 font-telemetry text-[11px]">{doc.siteId ?? 'GLOBAL'}</td>
+                      <td className="px-4 py-2.5 text-[var(--ink-ash)]">{doc.uploader?.fullName ?? '—'}</td>
+                      <td className="px-4 py-2.5 font-telemetry text-[11px] text-[var(--accent-aurea)]" title={doc.sha256Hash}>
+                        {doc.sha256Hash.slice(0, 18)}…
+                      </td>
+                      <td className="px-4 py-2.5 text-right">
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => void handleDownloadEvidence(doc.id, doc.originalName, doc.sha256Hash)}
+                        >
+                          <Download className="h-3.5 w-3.5" />
+                          Descargar
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
         </Panel>
       ) : null}
     </div>

@@ -60,6 +60,21 @@ export const createOpportunity = (payload: {
     body: JSON.stringify(payload),
   });
 
+export const updateOpportunity = (
+  id: string,
+  payload: {
+    title?: string;
+    stage?: OpportunityStage;
+    expectedValueUsd?: number;
+    probabilityPct?: number;
+    expectedCloseDate?: string;
+  },
+) =>
+  apiFetch<OpportunityItem>(`/crm/opportunities/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+
 export const fetchCrmAlerts = () => apiFetch<CustomerItem[]>('/crm/alerts');
 
 // Rules

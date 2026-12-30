@@ -13,34 +13,38 @@
 | Asistente IA (pendiente Equipo 2) | `8001` |
 | Expo Mobile (`team-core/mobile`) | `8081` |
 
-## 2. Infraestructura Base Docker + Backend + Web
+## 2. Infraestructura Docker (4 Contenedores Backend) + Web
+
+> **Actualizado tras PR #6 / PR #8 / PR #9 / PR #11 (`origin/main` `f8277ba`):** el Backend ahora levanta en un único `docker compose` de 4 contenedores (incluyendo `prisma migrate deploy` + seed automático) y **sin secretos por defecto** (GitGuardian).
+
 ```powershell
-# A) Levantar Postgres 18 + TimescaleDB, Redis 7 y RabbitMQ
-cd c:\Users\Usuario\Desktop\Steven\SIG\KaKao-Nexus\team-core\backend
-docker compose -f docker-compose.dev.yml up -d
+# A) Actualizar repositorio y copiar .env del backend
+cd c:\Users\Usuario\Desktop\Steven\SIG\KaKao-Nexus
+git pull origin main
 
-# B) Compilar contratos compartidos
-cd c:\Users\Usuario\Desktop\Steven\SIG\KaKao-Nexus\packages\contracts
-npm install
-npm run build
-
-# C) Migrar, poblar seed y levantar backend (:4000)
 cd c:\Users\Usuario\Desktop\Steven\SIG\KaKao-Nexus\team-core\backend
-Copy-Item .env.example .env -ErrorAction SilentlyContinue
-# Configura JWT_SECRET (min 32 chars) e INTERNAL_API_KEY=dev-internal-api-key-kakao-nexus-local en .env
-npm install
-npx prisma generate
-npx prisma migrate deploy
-npm run seed
-npm run start:dev
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+# Completa obligatoriamente en team-core/backend/.env:
+#   POSTGRES_PASSWORD, REDIS_PASSWORD, RABBITMQ_PASSWORD, INTERNAL_API_KEY, JWT_SECRET
+
+# B) Levantar clúster de 4 contenedores (postgres-timescale, redis, rabbitmq, backend :4000)
+docker compose --env-file .env -f docker-compose.dev.yml up -d --build
+
+# (Opcional — Subsistema IoT real SecuGen bio-01 + EMQX 5.8 + simuladores + ingestion-svc)
+# Revisa team-automation/README_IOT.md
+
+# (Opcional — Observabilidad Grafana :3002 + Metabase :3001)
+# cd c:\Users\Usuario\Desktop\Steven\SIG\KaKao-Nexus\team-automation\ops
+# docker compose --profile observability --profile bi up -d
 ```
 
 ```powershell
-# D) En otra terminal PowerShell: levantar Frontend Web (:3000)
+# C) En otra terminal PowerShell: levantar Frontend Web (:3000)
 cd c:\Users\Usuario\Desktop\Steven\SIG\KaKao-Nexus\team-core\web
-Copy-Item .env.example .env.local -ErrorAction SilentlyContinue
+if (-not (Test-Path .env.local)) { Copy-Item .env.example .env.local }
 npm install
 npm run dev
+# Abre http://localhost:3000, /lote/QR-DEMO-CONC-001 (público) o /presentation
 ```
 
 ## 3. Simulación en Vivo IoT / Biometría (`x-internal-api-key`)
