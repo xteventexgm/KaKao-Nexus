@@ -46,3 +46,13 @@ Los umbrales, duración, efecto y reglas reales deberán cotejarse con el motor 
 5. Publicar log redactado y captura en qa/evidence con commit y responsable. Identificar claramente simulación vs lector real.
 
 **Estado:** contratos disponibles y diseño BPMN preparado. Faltan código/DDL final de ingesta, ACL efectiva, logs físicos, reglas y prueba integrada. Ver [pruebas](../qa/plan-pruebas.md) y DOC-03 §§2–3.
+
+## Retest IoT integrado c6f2361 - 2026-12-30 12:16:05 -05:00
+
+| Caso | Resultado | Limite / evidencia |
+|---|---|---|
+| QA-02 | PASS funcional API/MQTT, 14/14 + DB/auditoria PASS | UI pendiente; simulador env-02, GYE 120 -> 120, cuarentena, alerta, sugerencia, venta 409, no duplicado, Machala intacta. [API](../qa/evidence/QA-02-climate-c6f2361.json), [DB](../qa/evidence/QA-02-db-c6f2361.json) |
+| QA-09 | PASS local de transporte e ingesta | 4/4 ACL/TLS + 7/7 ingesta + 8/8 sesion; QoS 0/1/2, reconexion/buffer del broker, LWT, retain, idempotencia, tardio y dead letter. [ACL](../qa/evidence/QA-09-mqtt-acl-tls-c6f2361.json), [ingesta](../qa/evidence/QA-09-ingestion-c6f2361.json), [sesion](../qa/evidence/QA-09-session-c6f2361.json) |
+| QA-03 | PENDIENTE | Firma fisica y OC critica coordinada; no simular huella. |
+
+[Protocolo y detalle del arranque](../qa/retest-iot-c6f2361.md). Healthcheck HTTP local verificado; no cambio de tecnologia ni fuente de Auto 1. Observacion comunicada por Kevin al equipo. QA-02 no se declara E2E visual completo hasta validar Web; QA-09 no certifica hardware ni buffer local del firmware.

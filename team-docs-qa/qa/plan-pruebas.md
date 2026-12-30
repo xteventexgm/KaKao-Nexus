@@ -36,3 +36,5 @@ Actualizacion 29/12/2026 22:05:58 UTC-05:00: QA-10 PASS local, 8/8 etapas, 5/5 c
 
 
 Actualizacion 2026-12-29 23:09:26 -05:00 : QA-01 y QA-04 retests PASS sobre Core 159c724 (Web d2111b4). QA-01 stock 50->49 y factura; QA-04 30 intentos, 5 ventas facturadas, 25 conflictos de stock, stock cero, p95 234.44 ms, kardex consistente. [Informe](../reports/informe-pruebas.md). H-06 y H-07 API local aprobados; QA-02/03, integracion Ops y tratamiento H-08 pendientes.
+
+Actualizacion 2026-12-30 12:16:05 -05:00 : QA-02 PASS funcional API/MQTT (14/14 mas DB y auditoria PASS), pendiente evidencia UI. QA-09 transporte/simulador local PASS (ACL/TLS, QoS 0/1/2, sesiones, LWT, retain e ingesta). QA-03 fisico pendiente. [Informe](../reports/informe-pruebas.md), [detalle](retest-iot-c6f2361.md).

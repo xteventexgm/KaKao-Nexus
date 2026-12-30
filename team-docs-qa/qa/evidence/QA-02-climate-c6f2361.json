@@ -1,0 +1,195 @@
+{
+  "commit": "c6f2361",
+  "runId": "14915a8e-0d2b-4169-b3ce-b61aa0742ade",
+  "at": "2026-12-30T17:12:06.098Z",
+  "scope": "QA-02 API y MQTT real de simulador env-02; QA-09 deduplicacion observable; no UI ni sensor fisico",
+  "checks": [
+    {
+      "name": "INGESTION_READY",
+      "status": "PASS",
+      "actual": {
+        "status": "ready",
+        "mqtt": "up"
+      }
+    },
+    {
+      "name": "ROL_AUTORIZADO",
+      "status": "PASS",
+      "actual": {
+        "role": "GERENTE_GENERAL"
+      }
+    },
+    {
+      "name": "REGLA_CLIMATICA",
+      "status": "PASS",
+      "actual": {
+        "active": true,
+        "params": {
+          "tempMaxC": 22,
+          "peakTempC": 25,
+          "humidityMaxPct": 65,
+          "consecutiveCount": 2
+        }
+      }
+    },
+    {
+      "name": "FIXTURE_AISLADO",
+      "status": "PASS",
+      "actual": {
+        "before": {
+          "id": "cmyabzvld000wox479w1jn8dg",
+          "productId": "cmyabzvku000oox47liioevvm",
+          "status": "DISPONIBLE",
+          "qty": 120,
+          "blocked": false,
+          "moves": 0
+        },
+        "others": [
+          {
+            "id": "cmyabzvlk0010ox4734ln38mh",
+            "productId": "cmyabzvkq000nox47h3wsijj6",
+            "status": "DISPONIBLE",
+            "qty": 50,
+            "blocked": false,
+            "moves": 0
+          },
+          {
+            "id": "cmyabzvl3000sox47g10o6ujm",
+            "productId": "cmyabzvkq000nox47h3wsijj6",
+            "status": "DISPONIBLE",
+            "qty": 5,
+            "blocked": false,
+            "moves": 0
+          }
+        ],
+        "targetLots": [
+          "QR-GYE-COB-001"
+        ]
+      }
+    },
+    {
+      "name": "SIN_VENTAS_PREVIAS",
+      "status": "PASS",
+      "actual": {
+        "count": 0,
+        "alertsBefore": 0,
+        "suggestionsBefore": 0
+      }
+    },
+    {
+      "name": "MQTT_PUBLICACION_QOS1",
+      "status": "PASS",
+      "actual": {
+        "connack": 0,
+        "tls": true,
+        "suback": [],
+        "puback": 0
+      }
+    },
+    {
+      "name": "CUARENTENA_AUTOMATICA",
+      "status": "PASS",
+      "actual": {
+        "after": {
+          "id": "cmyabzvld000wox479w1jn8dg",
+          "productId": "cmyabzvku000oox47liioevvm",
+          "status": "CUARENTENA_CALIDAD",
+          "qty": 120,
+          "blocked": false,
+          "moves": 0
+        }
+      }
+    },
+    {
+      "name": "ALERTA_PERSISTENTE",
+      "status": "PASS",
+      "actual": {
+        "count": 1,
+        "ids": [
+          "cmyae7asl000uox01mavhi0ie"
+        ],
+        "severity": "CRITICA"
+      }
+    },
+    {
+      "name": "SUGERENCIA_SCM",
+      "status": "PASS",
+      "actual": {
+        "count": 1,
+        "ids": [
+          "cmyae7asp000wox01m3o8m21l"
+        ],
+        "qty": "100"
+      }
+    },
+    {
+      "name": "VENTA_RECHAZADA_POR_CUARENTENA",
+      "status": "PASS",
+      "actual": {
+        "http": 409,
+        "quarantineReason": true,
+        "traceId": "2037c0e961b5d8827e7538d409f36ed2"
+      }
+    },
+    {
+      "name": "STOCK_SIN_DESCUENTO",
+      "status": "PASS",
+      "actual": {
+        "qty": 120,
+        "movements": 0,
+        "salesCount": 0
+      }
+    },
+    {
+      "name": "REENVIO_MISMO_ID_QOS1",
+      "status": "PASS",
+      "actual": {
+        "connack": 0,
+        "tls": true,
+        "suback": [],
+        "puback": 0
+      }
+    },
+    {
+      "name": "SIN_DUPLICAR_ALERTA_SCM",
+      "status": "PASS",
+      "actual": {
+        "alerts": 1,
+        "suggestions": 1
+      }
+    },
+    {
+      "name": "MACHALA_INTACTA",
+      "status": "PASS",
+      "actual": [
+        {
+          "id": "cmyabzvlk0010ox4734ln38mh",
+          "productId": "cmyabzvkq000nox47h3wsijj6",
+          "status": "DISPONIBLE",
+          "qty": 50,
+          "blocked": false,
+          "moves": 0
+        },
+        {
+          "id": "cmyabzvl3000sox47g10o6ujm",
+          "productId": "cmyabzvkq000nox47h3wsijj6",
+          "status": "DISPONIBLE",
+          "qty": 5,
+          "blocked": false,
+          "moves": 0
+        }
+      ]
+    }
+  ],
+  "event": {
+    "message_id": "e174795d-e475-462a-8ae8-2ebe92247dfc",
+    "device_id": "env-02",
+    "site_id": "SEDE-GYE",
+    "warehouse_id": "BOD-GYE-PT",
+    "timestamp": "2026-12-30T17:12:06.375Z",
+    "temperature_c": 30,
+    "humidity_pct": 55,
+    "replayed": false
+  },
+  "result": "PASS_FUNCIONAL_API_MQTT"
+}
