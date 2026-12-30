@@ -32,3 +32,15 @@
 
 ## Rutina diaria
 Actualizar main local, incorporar cambios de main a la rama de Docs/QA sin modificar trabajo ajeno, revisar diferencias del esquema y contratos, registrar artefactos y evidencias y realizar commits pequeños (p. ej. `docs(bpmn): modelar procesos AS-IS`, `test(qa): verificar autorización negativa`). El líder revisa y decide el merge.
+
+
+## Ajuste de seguimiento — 2026-12-30 12:44:40 -05:00
+
+Se conserva la fecha oficial y la meta personal; no se modifica el cronograma del curso. Día 3: modelos BPMN 4/4 validados en Bizagi, C4 y 6 ADR preparados; DER actualizado, DDL IoT incorporado; QA-01/02/04/09/10 locales ejecutadas antes de los días previstos, sin sustituir las verificaciones finales y hardware. Manual ejecutivo incluye capturas reales; manual instalación incluye entorno y restore local. [Corte de rúbrica](control-rubrica.md).
+
+- 30–31 dic: cerrar versión documental revisable (C4/despliegue coherente, índice, manuales con límites, incidentes); revisión H-02 ya comunicada, no nuevos requisitos.
+- 1 enero: integrar insumos disponibles de BI/IA, móvil y hardware; identificar brechas según guía, no ampliar alcance.
+- 2–3 enero: retests únicamente sobre los cambios relevantes y QA-03/IA/Ops cuando responsables estén listos; mantener feature freeze 3 ene 20:00.
+- 4 enero: paquete revisable y ensayo; meta personal 18:00, depende de integraciones. 5 enero margen de correcciones; 6 enero verificar y entregar antes 11:30.
+
+Desde el bloque b1c95c2 se agrupan commits por entregable revisado y evidencias, no por cada edición; el líder integra a main. Solo avisar a otros equipos de dependencias oficiales o fallos comprobados que afecten su trabajo. No subir secretos, dumps ni .env.

@@ -90,3 +90,28 @@ QA-01 Web d2111b4 + Core c6f2361: Playwright 1/1 PASS (3727 ms, 0 retries), lote
 ## Retest integrado QA-10 - 2026-12-30 12:37:29 -05:00
 
 QA-10 PASS local integrado c6f2361: 8/8 etapas, 5/5 comparaciones, 36 tablas y 142 filas (public 32/136, iot 4/6: 4 muestras clima y 2 dead letters), tres esquemas, extensiones pgcrypto 1.4 y TimescaleDB 2.32.3. Dump completo 117175 bytes, duracion 20,97 s (local); 7 ventas, 7 facturas, 33 registros auditoria, stock agregado 193, movimientos -7 y una aprobacion pendiente coinciden; fuente estable segun checks, base y archivo temporales eliminados. Advertencia de FK circular continuous_agg no bloqueante en esta corrida, sin desactivar constraints. El esquema analytics existe pero no tiene tablas en esta captura; no se certifica restauracion de datos ETL ni recuperacion de toda la infraestructura. No es RTO/RPO productivo. [Evidencia](../qa/evidence/QA-10-local-restore-dbeb70288d5648fcb3105b71b0d16df7.json). QA-03 pendiente de lector fisico; BI se conserva pendiente de evidencia segun alcance de su responsable.
+
+
+## Corte de revisión de los 15 entregables — 2026-12-30 12:44:40 -05:00
+
+Referencia DOC-04 pp. 6–7 y DOC-01 p. 9; Día 3 del cronograma. Candidato integrado c6f2361, evidencia local, no versión final desplegada. Esta tabla distingue avance propio de aceptación grupal; no es una puntuación del docente.
+
+| N.º | Entregable | Avance comprobable | Qué falta para aceptación | Responsable de cierre |
+|---|---|---|---|---|
+| 1 | Repositorio | Rama docs/qa-kevin publicada b1c95c2 | Revisión PR, historial, CODEOWNERS y tag final | Líder/todos |
+| 2 | Web + móvil | Web local QA-01/02 PASS | HTTPS, APK conectado y recepción/QR; H-02 visual | Dev 2/Ops |
+| 3 | Backend/API | Core integrado healthy, API y contrato existentes | Despliegue definitivo, Swagger en URL final | Dev 1/Ops |
+| 4 | Broker/dispositivos | EMQX 5.8.4, MQTTS, ACL/QoS/LWT, sensor simulado | Lector físico y deberes de puerta/tolva | Auto 1 |
+| 5 | DER/diccionario | 31 modelos public, DDL IoT versionado, índices y reportes EXPLAIN previos | Confirmar SQL/ETL analytics e índices finales con responsables | QA/Dev 1/Auto 2 |
+| 6 | C4 | Tres niveles y PNG disponibles | Contrastar estado de servicios/versión final | QA |
+| 7 | Despliegue | Diagrama preliminar, puertos y red QA comprobados | Cloud HTTPS y diagrama final | QA/Ops |
+| 8 | BPMN | Cuatro modelos y matriz, validación sin errores Bizagi | Revisión funcional conjunta | QA |
+| 9 | BI/KPI | Catálogo 10, tablero Core 10/10 visible | Metabase 3 drill-downs, predicción MAE/RMSE/MAPE, fórmulas y H-02 | Auto 2/QA |
+| 10 | Informe IoT | Informe, MQTT/ingesta y cuarentena local | Foto/log lector físico y reglas restantes | QA/Auto 1 |
+| 11 | Arquitectura, seguridad, IA y OTel | 6 ADR, riesgos, RBAC/SoD, Trivy mitigado, correlación OTLP local | Evidencia IA/costo/inyección, degradación y paneles definitivos | QA/Auto 2 |
+| 12 | Pruebas | QA-01/02/04/09/10 local PASS; resultados unit/int del equipo, incidentes y negativas Core | QA-03 firma real, negativa IA, evidencia final de otros equipos, restore Ops | QA/todos |
+| 13 | Manual instalación | Anexo local y restore probado | Cloud, lector y procedimiento Ops final | QA/Ops/Auto 1 |
+| 14 | Manual ejecutivo | Capturas reales tablero, lote, gemelo, certificado/rechazo | Móvil, Metabase, IA y firma real | QA/Dev 2/Auto 1/2 |
+| 15 | Defensa | Guion 20 min y evidencia inicial | Presentación/ensayo cronometrado, demo final | Todos |
+
+Prioridad: completar documentación que depende de QA sin esperar todo el equipo. No exigir cambios de tecnología, no etiquetar observaciones como bloqueantes sin acuerdo. La ausencia de tablas analytics en c6f2361 es una dependencia de avance, no un incidente nuevo. No declarar 15/15 hasta comprobar todos los criterios.

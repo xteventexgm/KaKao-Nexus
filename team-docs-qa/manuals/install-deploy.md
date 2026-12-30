@@ -69,3 +69,27 @@ bash scripts/restore-test.sh backups/<archivo-generado>.dump
 No ejecutar literalmente el marcador: usar nombre real; confirmar que restore-test opera en base temporal y no en producción. Comparar conteos y una consulta clave, conservar logs redactados, restringir archivo dump. No ejecutar docker compose down -v: borra volúmenes. En caso de fallo, escalar a Auto 2 y no improvisar destrucción/recreación de datos.
 
 **Referencias:** team-automation/ops/README.md y docs/OPS_GUIDE.md; team-core/backend/docs/BACKEND_GUIDE.md; team-core/web y mobile docs/RUNBOOK_LEVANTAMIENTO_Y_PRUEBAS.md. Pendiente validar cada comando en versión integrada.
+
+
+## Anexo de instalación local verificada — 2026-12-30 12:43:57 -05:00
+
+Candidato main c6f2361, Windows con WSL 3.0.5, Docker Desktop 4.103.0 y Compose 5.8.1. Se trabajó en copia QA aislada y variables privadas externas al repositorio, sin tocar los ambientes previos. Puertos loopback efectivamente usados: Web 3003, Core 4002, PostgreSQL 15434, Redis 26379, RabbitMQ 5674/15674, MQTT 11883, MQTTS 18883, dashboard EMQX 18084, ingesta 4012. No son los puertos de despliegue final; el equipo Ops define ese compose. Los overrides de QA fueron locales, no son archivos de main.
+
+Verificación sin mutaciones desde PowerShell con el entorno ya iniciado:
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:4002/api/v1/health/ready
+Invoke-RestMethod http://127.0.0.1:4002/api/v1/health/live
+Invoke-WebRequest -UseBasicParsing http://127.0.0.1:18084/status
+Invoke-WebRequest -UseBasicParsing http://127.0.0.1:3003/login
+```
+
+Antes de exponer o iniciar servicios, configurar las variables secretas exigidas en los `.env.example` respectivos; mantener valores privados fuera de Git, no publicar salida de configuración. La configuración de arranque EMQX requirió ajuste local de data_dir y healthcheck HTTP comprobado; no es corrección de fuente de Auto 1. [Detalle](../qa/retest-iot-c6f2361.md).
+
+El respaldo integrado de QA se ejecutó correctamente desde la raíz:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\team-docs-qa\qa\backup-restore\verify-local-restore.ps1 -Confirm FIXTURE_DEMO_AUTORIZADO -Target c6f2361
+```
+
+[Resultado](../qa/evidence/QA-10-local-restore-dbeb70288d5648fcb3105b71b0d16df7.json): 8/8 etapas, 36 tablas/142 filas, limpieza temporal y fuente estable; el esquema analytics no tenía tablas. No sustituye el procedimiento Ops de backup.sh/restore-test.sh ni demuestra Cloud HTTPS. Pendiente validar con responsables el despliegue final, el APK, la conexión de bio-01 y los scripts finales. No iniciar el entorno antiguo junto al integrado ni borrar volúmenes.

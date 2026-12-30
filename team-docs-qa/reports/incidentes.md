@@ -85,3 +85,8 @@ API Core 159c724, SEDE-MCH tras H-06, 200: KPI01 value=0, hasData=false, denomin
 ## Retest de seguridad H-08 — 2026-12-30 11:18:42 -05:00
 
 Trivy 0.77.0, imagen integrada c6f2361 (Alpine 3.25.1): 16 registros frente a 512 (reduccion 96,88%), 0 criticos, 3 altos (un mismo CVE en tres paquetes BusyBox, versiones corregidas disponibles segun escaner), 10 medios, 3 bajos. Node: cuatro registros medios y cero altos/criticos. Se verifica mitigacion significativa; no es certificacion de seguridad ni ausencia de vulnerabilidades. H-08 backend: retest de mitigacion conforme, riesgo residual para revision del lider; no bloqueante por si solo para demo local, pendiente decision de equipo. H-08 Web/Movil permanece pendiente. Avisos Trivy sobre lista EOL y severidad de proveedores, sin interpretar como fin de soporte. [Evidencia minimizada](../qa/evidence/trivy-backend-c6f2361-minimized.json). No modificar imagen o dependencias desde QA; actualizacion compatible de paquetes como propuesta, no requisito adicional.
+
+
+## Retest H-02 — 2026-12-30 12:43:57 -05:00
+
+Web d2111b4 y Core c6f2361, gerente de Machala, tablero 10/10 tarjetas y login PASS. Cinco KPI sin muestra (05, 06, 07, 09, 10; hasData=false, denominator=0, AMBAR) todavía se dibujan como 0 %/0 h, sin texto sin datos. El hallazgo existente H-02 se confirma, no se abren cinco incidentes ni se solicita alterar fórmulas/tecnología. [JSON](../qa/evidence/web-dashboard-c6f2361.json) y [captura](../qa/evidence/web-dashboard-c6f2361-kpis.png). Pendiente de Dev 2, previamente comunicado; revalidar cuando haya cambio. Ejemplo Machala, no evaluar GYE con esta captura.

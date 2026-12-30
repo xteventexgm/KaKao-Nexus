@@ -150,3 +150,8 @@ QA-01 Web d2111b4 + Core c6f2361: Playwright 1/1 PASS (3727 ms, 0 retries), lote
 ## Retest integrado QA-10 - 2026-12-30 12:37:29 -05:00
 
 QA-10 PASS local integrado c6f2361: 8/8 etapas, 5/5 comparaciones, 36 tablas y 142 filas (public 32/136, iot 4/6: 4 muestras clima y 2 dead letters), tres esquemas, extensiones pgcrypto 1.4 y TimescaleDB 2.32.3. Dump completo 117175 bytes, duracion 20,97 s (local); 7 ventas, 7 facturas, 33 registros auditoria, stock agregado 193, movimientos -7 y una aprobacion pendiente coinciden; fuente estable segun checks, base y archivo temporales eliminados. Advertencia de FK circular continuous_agg no bloqueante en esta corrida, sin desactivar constraints. El esquema analytics existe pero no tiene tablas en esta captura; no se certifica restauracion de datos ETL ni recuperacion de toda la infraestructura. No es RTO/RPO productivo. [Evidencia](../qa/evidence/QA-10-local-restore-dbeb70288d5648fcb3105b71b0d16df7.json). QA-03 pendiente de lector fisico; BI se conserva pendiente de evidencia segun alcance de su responsable.
+
+
+## Retest visual dashboard — 2026-12-30 12:43:57 -05:00
+
+Login y 10/10 KPI visibles PASS; H-02 permanece reproducible para 05/06/07/09/10, mismo hallazgo de representación sin datos. [Resultado](../qa/evidence/web-dashboard-c6f2361.json). No se declaran aprobadas fórmulas ni dashboards Metabase/IA.
