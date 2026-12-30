@@ -1,7 +1,12 @@
 # ==============================================================================
-# KAKAO NEXUS — Compose provisional de dependencias locales para Equipo 1 Backend
-# El docker-compose.yml raiz permanece reservado para Equipo 2 (stack completo).
-# Uso: docker compose -f docker-compose.dev.yml up -d
+# KAKAO NEXUS — Cluster Completo Backend en Docker (4 contenedores)
+# Levanta PostgreSQL 18 + TimescaleDB, Redis 7, RabbitMQ 3.13 y Backend NestJS :4000
+# con migraciones y seed idempotente automáticos.
+#
+# Uso (desde la raíz del monorepo KaKao-Nexus/):
+#   docker compose --env-file team-core/backend/.env -f team-core/backend/docker-compose.dev.yml up -d --build
+# Actualizar solo backend tras git pull:
+#   docker compose --env-file team-core/backend/.env -f team-core/backend/docker-compose.dev.yml up -d --build backend
 # ==============================================================================
 
 services:
@@ -12,7 +17,7 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-kakao_nexus}
       POSTGRES_USER: ${POSTGRES_USER:-kakao_app}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dev_only_local_pass}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       TZ: ${TZ:-America/Guayaquil}
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
@@ -29,13 +34,13 @@ services:
     image: redis:7-alpine
     container_name: kakao-dev-redis
     restart: unless-stopped
-    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:-dev_only_redis_pass}"]
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}"]
     ports:
       - "${REDIS_PORT:-6379}:6379"
     volumes:
       - kakao_dev_redisdata:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-dev_only_redis_pass}", "ping"]
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -46,7 +51,7 @@ services:
     restart: unless-stopped
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-kakao_mq}
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-dev_only_mq_pass}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
     ports:
       - "${RABBITMQ_PORT:-5672}:5672"
       - "${RABBITMQ_MGMT_PORT:-15672}:15672"
@@ -58,7 +63,52 @@ services:
       timeout: 5s
       retries: 10
 
+  backend:
+    build:
+      context: ../..
+      dockerfile: team-core/backend/Dockerfile
+    container_name: kakao-dev-backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      APP_ENV: ${APP_ENV:-development}
+      PORT: 4000
+      TZ: ${TZ:-America/Guayaquil}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:8081}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-kakao_app}:${POSTGRES_PASSWORD}@postgres-timescale:5432/${POSTGRES_DB:-kakao_nexus}?schema=public
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-kakao_mq}:${RABBITMQ_PASSWORD}@rabbitmq:5672
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1h}
+      AI_ASSISTANT_URL: ${AI_ASSISTANT_URL:-http://host.docker.internal:8001}
+      AI_TIMEOUT_MS: ${AI_TIMEOUT_MS:-4000}
+      UPLOAD_DIR: ./tmp/uploads
+      REQUIRE_RECEPTION_DOCUMENT: ${REQUIRE_RECEPTION_DOCUMENT:-false}
+      RUN_SEED_ON_BOOT: ${RUN_SEED_ON_BOOT:-true}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      OTEL_SERVICE_NAME: ${OTEL_SERVICE_NAME:-kakao-nexus-backend}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+    ports:
+      - "${PORT:-4000}:4000"
+    volumes:
+      - kakao_dev_uploads:/app/team-core/backend/tmp/uploads
+    depends_on:
+      postgres-timescale:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/api/v1/health/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
 volumes:
   kakao_dev_pgdata:
   kakao_dev_redisdata:
   kakao_dev_mqdata:
+  kakao_dev_uploads:

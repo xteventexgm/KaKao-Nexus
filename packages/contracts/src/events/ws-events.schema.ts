@@ -3,6 +3,7 @@ import { z } from 'zod';
 export const WS_EVENT_NAMES = {
   TELEMETRY_UPDATED: 'telemetry.updated',
   ALERT_TRIGGERED: 'alert.triggered',
+  ALERT_ACKNOWLEDGED: 'alert.acknowledged',
   BIOMETRIC_EVENT: 'biometric.event',
   DEVICE_STATUS: 'device.status',
   APPROVAL_UPDATED: 'approval.updated',
@@ -67,9 +68,19 @@ export const ApprovalUpdatedWsEventSchema = z.object({
   decided_at: z.string().datetime({ offset: true }).optional(),
 });
 
+export const AlertAcknowledgedWsEventSchema = z.object({
+  event: z.literal(WS_EVENT_NAMES.ALERT_ACKNOWLEDGED),
+  alert_id: z.string(),
+  site_id: z.enum(['SEDE-MCH', 'SEDE-GYE', 'SEDE-UIO']),
+  status: z.literal('RECONOCIDA'),
+  acknowledged_by: z.string(),
+  acknowledged_at: z.string().datetime({ offset: true }),
+});
+
 export const WsEventSchema = z.discriminatedUnion('event', [
   TelemetryUpdatedEventSchema,
   AlertTriggeredEventSchema,
+  AlertAcknowledgedWsEventSchema,
   BiometricWsEventSchema,
   DeviceStatusWsEventSchema,
   ApprovalUpdatedWsEventSchema,

@@ -20,6 +20,11 @@ export const EnvSchema = z.object({
   AI_ASSISTANT_URL: z.string().default('http://localhost:8001'),
   AI_TIMEOUT_MS: z.coerce.number().int().min(500).max(30000).default(4000),
   UPLOAD_DIR: z.string().default('./tmp/uploads'),
+  REQUIRE_RECEPTION_DOCUMENT: z
+    .string()
+    .optional()
+    .transform((v) => v === 'true'),
+  RUN_SEED_ON_BOOT: z.string().optional(),
 });
 
 export type EnvConfig = z.infer<typeof EnvSchema>;

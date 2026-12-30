@@ -256,6 +256,51 @@ async function main() {
     create: { warehouseId: 'BOD-GYE-PT', batchId: batchGye.id, qtyOnHand: 120 },
   });
 
+  // 9b. Fixtures QA independientes (REQ-QA-02 / QA-01 / H-06) en BOD-MCH-B
+  const batchWebQa = await prisma.batch.upsert({
+    where: { qrCode: 'QR-MCH-WEB-001' },
+    update: { status: BatchStatus.DISPONIBLE, quarantineNote: null },
+    create: {
+      productId: productMap.get('CAC-ARR-001')!,
+      qrCode: 'QR-MCH-WEB-001',
+      originFarm: 'Finca El Paraíso — El Oro',
+      harvestDate: new Date('2026-11-20'),
+      expiryDate: new Date('2028-11-20'),
+      status: BatchStatus.DISPONIBLE,
+    },
+  });
+
+  await prisma.inventoryStock.upsert({
+    where: { warehouseId_batchId: { warehouseId: 'BOD-MCH-B', batchId: batchWebQa.id } },
+    update: { qtyOnHand: 50 },
+    create: { warehouseId: 'BOD-MCH-B', batchId: batchWebQa.id, qtyOnHand: 50 },
+  });
+
+  const batchQuarantineQa = await prisma.batch.upsert({
+    where: { qrCode: 'QR-MCH-QUAR-001' },
+    update: {
+      status: BatchStatus.CUARENTENA_CALIDAD,
+      quarantineNote:
+        'Fixture QA (H-06): lote en cuarentena preventiva para probar solicitud y aprobación SoD de liberación',
+    },
+    create: {
+      productId: productMap.get('CAC-ARR-001')!,
+      qrCode: 'QR-MCH-QUAR-001',
+      originFarm: 'Asociación Santa Rosa — El Oro',
+      harvestDate: new Date('2026-11-10'),
+      expiryDate: new Date('2028-11-10'),
+      status: BatchStatus.CUARENTENA_CALIDAD,
+      quarantineNote:
+        'Fixture QA (H-06): lote en cuarentena preventiva para probar solicitud y aprobación SoD de liberación',
+    },
+  });
+
+  await prisma.inventoryStock.upsert({
+    where: { warehouseId_batchId: { warehouseId: 'BOD-MCH-B', batchId: batchQuarantineQa.id } },
+    update: { qtyOnHand: 25 },
+    create: { warehouseId: 'BOD-MCH-B', batchId: batchQuarantineQa.id, qtyOnHand: 25 },
+  });
+
   // 10. Clientes y oportunidades demo
   const customer1 = await prisma.customer.upsert({
     where: { code: 'CLI-B2B-001' },

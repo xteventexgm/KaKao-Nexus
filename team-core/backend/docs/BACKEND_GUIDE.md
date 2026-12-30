@@ -449,6 +449,22 @@ El backend está construido con **Node.js 24 LTS + NestJS 11 + TypeScript + Pris
 | `biometric.event` | `R-BIO-02` (acceso `bio-01`) | `site_id`, `warehouse_id`, `device_id`, `event_type`, `mode`, `consecutive_failures`, `dispatch_blocked` |
 | `approval.updated` | `R-BIO-03` (firma física) | `approval_id`, `site_id`, `status`, `verification_method`, `decided_by`, `decided_at` |
 
+- **Eventos en vivo adicionales:**
+  - `alert.acknowledged`: emitido al ejecutar `PATCH /api/v1/alerts/:id/acknowledge` (`alert_id`, `site_id`, `status: "RECONOCIDA"`, `acknowledged_by`, `acknowledged_at`).
+- **Nuevos endpoints añadidos por propuestas de Frontend (Web + Móvil) y QA (Eq. 3):**
+  - `GET /api/v1/alerts` y `PATCH /api/v1/alerts/:id/acknowledge` (persistencia de alertas + WS `alert.acknowledged`).
+  - `GET /api/v1/public/batches/:qr` (`@Public()`, certificado QR sin datos financieros ni clientes).
+  - `PATCH /api/v1/crm/opportunities/:id` (edición de etapa/probabilidad/monto en CRM con SoD/sede).
+  - `GET /api/v1/documents` (listado paginado de evidencias SHA-256 por sede/entidad).
+  - `POST /api/v1/users/me/push-token` y `DELETE /api/v1/users/me/push-token` (Expo Push Notifications).
+  - `POST /api/v1/erp/batches/:qr/request-release` (solicitud explícita `LIBERACION_CUARENTENA` — `H-06`).
+  - CORS ahora expone `X-Idempotency-Replayed`, `X-Trace-Id` y `X-Content-SHA256` (`exposedHeaders`).
+  - KPIs (`GET /api/v1/dashboard/kpis`) incluyen `hasData`, `denominator` y `note?` (`H-01..H-03`).
+  - `GET /api/v1/erp/batches/:qr` y `GET /api/v1/erp/kardex` aplican aislamiento cross-sede (`H-04`).
+  - `REQUIRE_RECEPTION_DOCUMENT=false|true` controla si `documentId` es obligatorio en `POST /scm/receptions` (`H-05`).
+- **Docker (4 contenedores en 1 comando):**
+  - `docker compose --env-file team-core/backend/.env -f team-core/backend/docker-compose.dev.yml up -d --build` (auto-migra y ejecuta seed idempotente vía `docker-entrypoint.sh`).
+
 ### 3.3 Eventos Asíncronos en RabbitMQ
 
 - **Exchange:** `kakao.events` (tipo `topic`, `durable: true`)

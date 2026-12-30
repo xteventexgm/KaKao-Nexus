@@ -1,6 +1,6 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { LoggerModule } from 'nestjs-pino';
 import { validateEnv } from './config/env.schema';
@@ -22,11 +22,12 @@ import { ScmModule } from './modules/scm/scm.module';
 import { DocumentsModule } from './modules/documents/documents.module';
 import { AiProxyModule } from './modules/ai-proxy/ai-proxy.module';
 import { ChaosModule } from './modules/chaos/chaos.module';
+import { AlertsModule } from './modules/alerts/alerts.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { AuditorReadOnlyGuard } from './common/guards/auditor-readonly.guard';
 import { RolesGuard } from './common/guards/roles.guard';
 import { SiteScopeGuard } from './common/guards/site-scope.guard';
-import { TraceIdInterceptor } from './common/interceptors/trace-id.interceptor';
+import { TraceIdMiddleware } from './common/middleware/trace-id.middleware';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 
 @Module({
@@ -73,6 +74,7 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
     DocumentsModule,
     AiProxyModule,
     ChaosModule,
+    AlertsModule,
     HealthModule,
   ],
   providers: [
@@ -81,8 +83,11 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
     { provide: APP_GUARD, useClass: AuditorReadOnlyGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
     { provide: APP_GUARD, useClass: SiteScopeGuard },
-    { provide: APP_INTERCEPTOR, useClass: TraceIdInterceptor },
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
   ],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer): void {
+    consumer.apply(TraceIdMiddleware).forRoutes('*');
+  }
+}

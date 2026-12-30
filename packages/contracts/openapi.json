@@ -140,6 +140,64 @@
         ]
       }
     },
+    "/api/v1/users/me/push-token": {
+      "post": {
+        "operationId": "AuthController_registerPushToken",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterPushTokenDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Registrar token de notificación push Expo (Android/iOS)",
+        "tags": [
+          "Auth & Users"
+        ]
+      },
+      "delete": {
+        "operationId": "AuthController_unregisterPushToken",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnregisterPushTokenDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Eliminar token push Expo al cerrar sesión",
+        "tags": [
+          "Auth & Users"
+        ]
+      }
+    },
     "/api/v1/users": {
       "get": {
         "operationId": "AuthController_listUsers",
@@ -987,6 +1045,45 @@
         ]
       }
     },
+    "/api/v1/crm/opportunities/{id}": {
+      "patch": {
+        "operationId": "CrmController_updateOpportunity",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOpportunityDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Actualizar etapa, probabilidad o monto de una oportunidad CRM",
+        "tags": [
+          "CRM 360"
+        ]
+      }
+    },
     "/api/v1/crm/alerts": {
       "get": {
         "operationId": "CrmController_getAlerts",
@@ -1126,7 +1223,46 @@
             "bearer": []
           }
         ],
-        "summary": "Certificado QR de trazabilidad Finca-a-Barra",
+        "summary": "Certificado QR de trazabilidad Finca-a-Barra (filtrado por sede)",
+        "tags": [
+          "ERP Multi-Sede"
+        ]
+      }
+    },
+    "/api/v1/erp/batches/{qr}/request-release": {
+      "post": {
+        "operationId": "ErpController_requestRelease",
+        "parameters": [
+          {
+            "name": "qr",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestReleaseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Solicitar aprobación SoD para liberar un lote en CUARENTENA_CALIDAD (H-06)",
         "tags": [
           "ERP Multi-Sede"
         ]
@@ -1267,7 +1403,7 @@
             "bearer": []
           }
         ],
-        "summary": "Consultar kardex inmutable de movimientos de inventario",
+        "summary": "Consultar kardex inmutable de movimientos de inventario (filtrado por sede)",
         "tags": [
           "ERP Multi-Sede"
         ]
@@ -1290,6 +1426,30 @@
         "summary": "Listar facturas simuladas filtradas por sede",
         "tags": [
           "ERP Multi-Sede"
+        ]
+      }
+    },
+    "/api/v1/public/batches/{qr}": {
+      "get": {
+        "operationId": "PublicBatchesController_getPublicBatch",
+        "parameters": [
+          {
+            "name": "qr",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Certificado QR público de trazabilidad (sin JWT ni datos financieros)",
+        "tags": [
+          "Public Traceability"
         ]
       }
     },
@@ -1492,6 +1652,67 @@
           }
         ],
         "summary": "Subir evidencia (JPEG/PNG/PDF, máx. 5 MB) y almacenar hash SHA-256",
+        "tags": [
+          "Documents & Evidence (SHA-256)"
+        ]
+      }
+    },
+    "/api/v1/documents": {
+      "get": {
+        "operationId": "DocumentsController_findAll",
+        "parameters": [
+          {
+            "name": "site_id",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entity_type",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entity_id",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "offset",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar evidencias documentales SHA-256 filtradas por sede y entidad",
         "tags": [
           "Documents & Evidence (SHA-256)"
         ]
@@ -1705,6 +1926,104 @@
         ]
       }
     },
+    "/api/v1/alerts": {
+      "get": {
+        "operationId": "AlertsController_findAll",
+        "parameters": [
+          {
+            "name": "site_id",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "severity",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "rule_code",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "offset",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar alertas IoT/biométricas (todos los roles, filtrado por sede)",
+        "tags": [
+          "Alerts (IoT & Security)"
+        ]
+      }
+    },
+    "/api/v1/alerts/{id}/acknowledge": {
+      "patch": {
+        "operationId": "AlertsController_acknowledge",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reconocer alerta, auditar y emitir WS/SSE alert.acknowledged",
+        "tags": [
+          "Alerts (IoT & Security)"
+        ]
+      }
+    },
     "/api/v1/health/live": {
       "get": {
         "operationId": "HealthController_getLive",
@@ -1784,6 +2103,39 @@
         },
         "required": [
           "refreshToken"
+        ]
+      },
+      "RegisterPushTokenDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "example": "ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]"
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "android",
+              "ios"
+            ],
+            "example": "android"
+          }
+        },
+        "required": [
+          "token",
+          "platform"
+        ]
+      },
+      "UnregisterPushTokenDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "example": "ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]"
+          }
+        },
+        "required": [
+          "token"
         ]
       },
       "BindBiometricDto": {
@@ -1975,6 +2327,36 @@
           "expectedValueUsd"
         ]
       },
+      "UpdateOpportunityDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "PROSPECTO",
+              "CALIFICACION",
+              "PROPUESTA",
+              "NEGOCIACION",
+              "GANADA",
+              "PERDIDA"
+            ]
+          },
+          "expectedValueUsd": {
+            "type": "number",
+            "example": 20000
+          },
+          "probabilityPct": {
+            "type": "number",
+            "example": 75
+          },
+          "expectedCloseDate": {
+            "type": "string"
+          }
+        }
+      },
       "CreateProductDto": {
         "type": "object",
         "properties": {
@@ -2043,6 +2425,18 @@
           "qrCode",
           "originFarm",
           "harvestDate"
+        ]
+      },
+      "RequestReleaseDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "example": "Inspección de calidad aprobada: lote apto para despacho"
+          }
+        },
+        "required": [
+          "reason"
         ]
       },
       "SaleItemDto": {

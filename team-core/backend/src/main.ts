@@ -7,6 +7,7 @@ import helmet from 'helmet';
 import { Logger } from 'nestjs-pino';
 import { AppModule } from './app.module';
 import { EnvService } from './config/env.service';
+import { traceIdMiddleware } from './common/middleware/trace-id.middleware';
 
 export function buildOpenApiDocument(app: Awaited<ReturnType<typeof NestFactory.create>>) {
   const swaggerConfig = new DocumentBuilder()
@@ -28,12 +29,37 @@ async function bootstrap() {
   const env = app.get(EnvService);
 
   app.useLogger(logger);
+  app.use(traceIdMiddleware);
   app.use(helmet());
+  const isProd = env.nodeEnv === 'production';
+  const allowDevOrigin = (origin: string) =>
+    origin.startsWith('exp://') ||
+    /^https?:\/\/127\.0\.0\.1(?::\d+)?$/i.test(origin) ||
+    /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/i.test(origin) ||
+    /^https:\/\/[a-z0-9-]+\.ngrok-free\.app$/i.test(origin);
+
   app.enableCors({
-    origin: env.allowedOrigins,
+    origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
+      if (!origin || env.allowedOrigins.includes(origin)) {
+        callback(null, true);
+        return;
+      }
+      if (!isProd && allowDevOrigin(origin)) {
+        callback(null, true);
+        return;
+      }
+      callback(null, false);
+    },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key', 'X-Trace-Id', 'x-internal-api-key'],
+    allowedHeaders: [
+      'Content-Type',
+      'Authorization',
+      'Idempotency-Key',
+      'X-Trace-Id',
+      'x-internal-api-key',
+    ],
+    exposedHeaders: ['X-Idempotency-Replayed', 'X-Trace-Id', 'X-Content-SHA256'],
   });
 
   app.setGlobalPrefix('api/v1');

@@ -10,6 +10,7 @@ import { PrismaService } from '../../infra/prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { AuthUser } from '../../common/types/auth-user.interface';
 import { BindBiometricDto } from './dto/bind-biometric.dto';
+import { RegisterPushTokenDto } from './dto/push-token.dto';
 
 @Injectable()
 export class AuthService {
@@ -191,6 +192,22 @@ export class AuthService {
     });
 
     return biometric;
+  }
+
+  async registerPushToken(userId: string, dto: RegisterPushTokenDto) {
+    return this.prisma.userPushToken.upsert({
+      where: { expoPushToken: dto.token },
+      update: { userId, platform: dto.platform },
+      create: { userId, expoPushToken: dto.token, platform: dto.platform },
+      select: { id: true, platform: true, expoPushToken: true, updatedAt: true },
+    });
+  }
+
+  async unregisterPushToken(userId: string, token: string) {
+    const result = await this.prisma.userPushToken.deleteMany({
+      where: { userId, expoPushToken: token },
+    });
+    return { removed: result.count > 0, count: result.count };
   }
 
   private async issueTokens(user: AuthUser) {

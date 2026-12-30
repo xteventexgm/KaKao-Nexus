@@ -4,6 +4,7 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  Optional,
   UnauthorizedException,
 } from '@nestjs/common';
 import {
@@ -24,6 +25,7 @@ import {
   WS_EVENT_NAMES,
 } from '@kakao-nexus/contracts';
 import { PrismaService } from '../../infra/prisma/prisma.service';
+import { RedisService } from '../../infra/redis/redis.service';
 import { AuditService } from '../audit/audit.service';
 import { ApprovalsService } from '../approvals/approvals.service';
 import { AuthUser, GLOBAL_SCOPE_ROLES } from '../../common/types/auth-user.interface';
@@ -47,6 +49,7 @@ export class IotBridgeService {
     private readonly auditService: AuditService,
     private readonly approvalsService: ApprovalsService,
     private readonly realtimeGateway: RealtimeGateway,
+    @Optional() private readonly redis?: RedisService,
   ) {}
 
   async handleQuarantine(rawPayload: unknown, traceId?: string) {
@@ -55,6 +58,28 @@ export class IotBridgeService {
       throw new BadRequestException(parsed.error.flatten());
     }
     const payload = parsed.data;
+
+    // Deduplicación defensiva por message_id (Obs. #4 QA)
+    if (this.redis) {
+      const dedupKey = `iot:dedup:quarantine:${payload.message_id}`;
+      try {
+        if (this.redis.client.status === 'wait') {
+          await this.redis.client.connect();
+        }
+        const acquired = await this.redis.client.set(dedupKey, '1', 'EX', 86400, 'NX');
+        if (acquired === null) {
+          return {
+            deduplicated: true,
+            messageId: payload.message_id,
+            warehouseId: payload.warehouse_id,
+            quarantinedBatches: 0,
+            suggestionsCreated: 0,
+          };
+        }
+      } catch {
+        // Fallback seguro si Redis no está disponible temporalmente
+      }
+    }
 
     const warehouse = await this.prisma.warehouse.findUnique({
       where: { id: payload.warehouse_id },

@@ -73,4 +73,8 @@ export class EnvService {
   get uploadDir(): string {
     return this.config.get('UPLOAD_DIR', { infer: true });
   }
+
+  get requireReceptionDocument(): boolean {
+    return Boolean(this.config.get('REQUIRE_RECEPTION_DOCUMENT', { infer: true }));
+  }
 }

@@ -10,6 +10,7 @@ import {
   CreateBatchDto,
   CreateProductDto,
   CreateSaleDto,
+  RequestReleaseDto,
 } from './dto/erp.dto';
 import { ErpService } from './erp.service';
 
@@ -46,9 +47,21 @@ export class ErpController {
   }
 
   @Get('batches/:qr')
-  @ApiOperation({ summary: 'Certificado QR de trazabilidad Finca-a-Barra' })
-  async getBatchByQr(@Param('qr') qr: string) {
-    return this.erpService.getBatchByQr(qr);
+  @ApiOperation({ summary: 'Certificado QR de trazabilidad Finca-a-Barra (filtrado por sede)' })
+  async getBatchByQr(@Param('qr') qr: string, @CurrentUser() user: AuthUser) {
+    return this.erpService.getBatchByQr(qr, user);
+  }
+
+  @Post('batches/:qr/request-release')
+  @Roles(Role.OPERADOR_BODEGA, Role.GERENTE_SEDE, Role.GERENTE_GENERAL, Role.SUPER_ADMIN)
+  @ApiOperation({ summary: 'Solicitar aprobación SoD para liberar un lote en CUARENTENA_CALIDAD (H-06)' })
+  async requestRelease(
+    @Param('qr') qr: string,
+    @Body() dto: RequestReleaseDto,
+    @CurrentUser() actor: AuthUser,
+    @Req() req: Request & { traceId?: string },
+  ) {
+    return this.erpService.requestQuarantineRelease(qr, dto.reason, actor, req.ip, req.traceId);
   }
 
   @Post('sales')
@@ -80,14 +93,16 @@ export class ErpController {
   }
 
   @Get('kardex')
-  @ApiOperation({ summary: 'Consultar kardex inmutable de movimientos de inventario' })
+  @ApiOperation({ summary: 'Consultar kardex inmutable de movimientos de inventario (filtrado por sede)' })
   async getKardex(
+    @CurrentUser() user: AuthUser,
     @Query('warehouse_id') warehouseId?: string,
     @Query('batch_id') batchId?: string,
     @Query('limit') limit?: string,
     @Query('offset') offset?: string,
   ) {
     return this.erpService.getKardex(
+      user,
       warehouseId,
       batchId,
       limit ? Number(limit) : undefined,

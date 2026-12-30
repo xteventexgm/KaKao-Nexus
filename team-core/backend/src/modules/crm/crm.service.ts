@@ -3,7 +3,12 @@ import { CustomerSegment } from '@prisma/client';
 import { PrismaService } from '../../infra/prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { AuthUser, GLOBAL_SCOPE_ROLES } from '../../common/types/auth-user.interface';
-import { CreateCustomerDto, CreateLeadDto, CreateOpportunityDto } from './dto/crm.dto';
+import {
+  CreateCustomerDto,
+  CreateLeadDto,
+  CreateOpportunityDto,
+  UpdateOpportunityDto,
+} from './dto/crm.dto';
 
 @Injectable()
 export class CrmService {
@@ -126,6 +131,61 @@ export class CrmService {
         expectedCloseDate: dto.expectedCloseDate ? new Date(dto.expectedCloseDate) : null,
       },
     });
+  }
+
+  async updateOpportunity(
+    id: string,
+    dto: UpdateOpportunityDto,
+    actor: AuthUser,
+    ip?: string,
+    traceId?: string,
+  ) {
+    const existing = await this.prisma.opportunity.findUnique({
+      where: { id },
+      include: { customer: { select: { siteId: true } } },
+    });
+    if (!existing) {
+      throw new NotFoundException(`Oportunidad ${id} no encontrada`);
+    }
+    if (!GLOBAL_SCOPE_ROLES.has(actor.role) && existing.customer.siteId !== actor.siteId) {
+      throw new ForbiddenException(`Acceso cross-sede denegado a ${existing.customer.siteId}`);
+    }
+
+    const updated = await this.prisma.opportunity.update({
+      where: { id },
+      data: {
+        ...(dto.title !== undefined ? { title: dto.title } : {}),
+        ...(dto.stage !== undefined ? { stage: dto.stage } : {}),
+        ...(dto.expectedValueUsd !== undefined ? { expectedValueUsd: dto.expectedValueUsd } : {}),
+        ...(dto.probabilityPct !== undefined ? { probabilityPct: dto.probabilityPct } : {}),
+        ...(dto.expectedCloseDate !== undefined
+          ? { expectedCloseDate: new Date(dto.expectedCloseDate) }
+          : {}),
+      },
+    });
+
+    await this.auditService.record({
+      actorId: actor.sub,
+      role: actor.role,
+      siteId: existing.customer.siteId,
+      action: 'CRM_OPPORTUNITY_UPDATED',
+      entityType: 'opportunities',
+      entityId: id,
+      beforeJson: {
+        stage: existing.stage,
+        probabilityPct: existing.probabilityPct,
+        expectedValueUsd: Number(existing.expectedValueUsd),
+      },
+      afterJson: {
+        stage: updated.stage,
+        probabilityPct: updated.probabilityPct,
+        expectedValueUsd: Number(updated.expectedValueUsd),
+      },
+      ip,
+      traceId,
+    });
+
+    return updated;
   }
 
   async getAlerts(user: AuthUser) {

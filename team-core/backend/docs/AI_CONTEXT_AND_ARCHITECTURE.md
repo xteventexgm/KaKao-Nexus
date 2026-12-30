@@ -297,3 +297,20 @@ SELECT create_hypertable('iot.telemetry_climate', 'ts', if_not_exists => TRUE);
   - `auditor` → `POST /api/v1/documents/upload` (`403`)
   - `gerente.mch` → `POST /api/v1/approvals/APR-2027-0042/decide` (`403` SoD)
   - Confirmar filas `action = 'ACCESS_DENIED'` en `GET /api/v1/audit/logs` (como `auditor` o `admin`).
+
+---
+
+## 7. Actualizaciones de Integración (`feat/core-frontend-proposals`)
+
+- **CORS `exposedHeaders`:** `main.ts` expone `X-Idempotency-Replayed`, `X-Trace-Id`, `X-Content-SHA256`. En `NODE_ENV !== 'production'` permite además `exp://`, `*.trycloudflare.com` y `*.ngrok-free.app`.
+- **Nuevo módulo `alerts/`:** `GET /api/v1/alerts` (todos los roles, filtrado por sede) y `PATCH /api/v1/alerts/:id/acknowledge` (`SUPER_ADMIN`, `GERENTE_GENERAL`, `GERENTE_SEDE`, `OPERADOR_BODEGA`) → audita `ALERT_ACKNOWLEDGED` y emite WS `alert.acknowledged`.
+- **QR público sin JWT:** `GET /api/v1/public/batches/:qr` (`@Public()`, cero datos financieros; incluye `climateSummary`).
+- **CRM Pipeline editable:** `PATCH /api/v1/crm/opportunities/:id` (`camelCase`: `title`, `stage`, `expectedValueUsd`, `probabilityPct`, `expectedCloseDate`; audita before/after y valida sede).
+- **Documentos listado:** `GET /api/v1/documents?site_id=&entity_type=&entity_id=&limit=&offset=`.
+- **Push Notifications Expo (Decisión A — Incluido):** nueva migración inmutable `20261229000000_add_user_push_tokens` (`user_push_tokens`), `POST/DELETE /api/v1/users/me/push-token` (`{ token, platform: 'android'|'ios' }`) y `ExpoPushService` best-effort (timeout 3 s) llamado desde `OutboxWorker` en `iot.quarantine.triggered` e `iot.biometric.alert`.
+- **Resoluciones QA Equipo 3 (Decisión B — `H-01..H-06`):**
+  - `H-01/H-02/H-03`: `KPI-03`, `KPI-05`, `KPI-08`, `KPI-09`, `KPI-10` ahora exponen `hasData`, `denominator` y `note?` (sin inventar `98.8` ni `100` falsos), y `KPI-08` usa valor monetario de inventario.
+  - `H-04`: `GET /erp/batches/:qr` y `GET /erp/kardex` bloquean cross-sede con `403`.
+  - `H-05`: `REQUIRE_RECEPTION_DOCUMENT=false` por defecto (activable a `true` en `.env` para volver obligatorio `documentId` en `POST /scm/receptions`).
+  - `H-06`: `POST /api/v1/erp/batches/:qr/request-release` (`{ reason }`) crea solicitud formal `LIBERACION_CUARENTENA`.
+- **Cluster Docker de 4 Contenedores:** `team-core/backend/docker-compose.dev.yml` ahora incluye el servicio `backend` con `docker-entrypoint.sh` (ejecuta `prisma migrate deploy` + seed idempotente si `RUN_SEED_ON_BOOT=true` + `node dist/main.js`). Comando único: `docker compose --env-file team-core/backend/.env -f team-core/backend/docker-compose.dev.yml up -d --build`.
