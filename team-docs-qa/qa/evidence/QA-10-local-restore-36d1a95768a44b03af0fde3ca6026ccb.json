@@ -1,0 +1,233 @@
+﻿{
+    "runId":  "36d1a95768a44b03af0fde3ca6026ccb",
+    "timestamp":  "2026-12-29T22:05:36.9366283-05:00",
+    "backendCommit":  "34fbf16",
+    "scope":  "local demo only, same PostgreSQL instance, independent temporary database",
+    "sourceContainer":  "kakao-qa-34fbf16-postgres",
+    "sourceDb":  "kakao_nexus",
+    "temporaryDb":  "kakao_qa_restore_36d1a95768a44b03af0fde3ca6026ccb",
+    "result":  "PASS",
+    "stages":  [
+                   {
+                       "name":  "preflight",
+                       "status":  "PASS",
+                       "time":  "2026-12-29T22:05:38.0001008-05:00"
+                   },
+                   {
+                       "name":  "snapshot-source-before",
+                       "status":  "PASS",
+                       "time":  "2026-12-29T22:05:43.9314398-05:00"
+                   },
+                   {
+                       "name":  "pg-dump",
+                       "status":  "PASS",
+                       "time":  "2026-12-29T22:05:44.7190853-05:00"
+                   },
+                   {
+                       "name":  "create-temporary-db",
+                       "status":  "PASS",
+                       "time":  "2026-12-29T22:05:45.1460674-05:00"
+                   },
+                   {
+                       "name":  "timescaledb-pre-restore",
+                       "status":  "PASS",
+                       "time":  "2026-12-29T22:05:45.6029633-05:00"
+                   },
+                   {
+                       "name":  "pg-restore",
+                       "status":  "PASS",
+                       "time":  "2026-12-29T22:05:46.3996964-05:00"
+                   },
+                   {
+                       "name":  "timescaledb-post-restore",
+                       "status":  "PASS",
+                       "time":  "2026-12-29T22:05:46.5664899-05:00"
+                   },
+                   {
+                       "name":  "verify-source-and-restored",
+                       "status":  "PASS",
+                       "time":  "2026-12-29T22:05:58.5509453-05:00"
+                   }
+               ],
+    "dumpBytes":  100966,
+    "dumpSha256":  "91e4deb0480a79ec22a8248c4a0e3f12054e07f8ced807514b996b6ef489a816",
+    "sourceBefore":  {
+                         "schemas":  [
+                                         "analytics",
+                                         "iot",
+                                         "public"
+                                     ],
+                         "extensions":  [
+                                            "pgcrypto:1.4",
+                                            "timescaledb:2.32.3"
+                                        ],
+                         "tables":  {
+                                        "public._prisma_migrations":  2,
+                                        "public.approval_requests":  1,
+                                        "public.approval_rules":  3,
+                                        "public.audit_logs":  34,
+                                        "public.batches":  3,
+                                        "public.biometric_access_logs":  0,
+                                        "public.customer_interactions":  0,
+                                        "public.customers":  1,
+                                        "public.documents":  0,
+                                        "public.idempotency_keys":  7,
+                                        "public.inventory_stocks":  3,
+                                        "public.invoices":  6,
+                                        "public.iot_alert_rules":  4,
+                                        "public.iot_alerts":  0,
+                                        "public.iot_devices":  7,
+                                        "public.leads":  0,
+                                        "public.opportunities":  1,
+                                        "public.outbox_events":  12,
+                                        "public.products":  4,
+                                        "public.purchase_items":  2,
+                                        "public.purchase_orders":  2,
+                                        "public.receptions":  1,
+                                        "public.reorder_suggestions":  0,
+                                        "public.sales_items":  6,
+                                        "public.sales_orders":  6,
+                                        "public.sites":  3,
+                                        "public.stock_movements":  7,
+                                        "public.suppliers":  1,
+                                        "public.user_biometrics":  1,
+                                        "public.user_push_tokens":  0,
+                                        "public.users":  7,
+                                        "public.warehouses":  5
+                                    },
+                         "metrics":  {
+                                         "salesCount":  6,
+                                         "salesAmount":  45.00,
+                                         "stockUnits":  121.000,
+                                         "movementsDelta":  -4.000,
+                                         "invoices":  6,
+                                         "auditRecords":  34,
+                                         "pendingApprovals":  1
+                                     }
+                     },
+    "restored":  {
+                     "schemas":  [
+                                     "analytics",
+                                     "iot",
+                                     "public"
+                                 ],
+                     "extensions":  [
+                                        "pgcrypto:1.4",
+                                        "timescaledb:2.32.3"
+                                    ],
+                     "tables":  {
+                                    "public._prisma_migrations":  2,
+                                    "public.approval_requests":  1,
+                                    "public.approval_rules":  3,
+                                    "public.audit_logs":  34,
+                                    "public.batches":  3,
+                                    "public.biometric_access_logs":  0,
+                                    "public.customer_interactions":  0,
+                                    "public.customers":  1,
+                                    "public.documents":  0,
+                                    "public.idempotency_keys":  7,
+                                    "public.inventory_stocks":  3,
+                                    "public.invoices":  6,
+                                    "public.iot_alert_rules":  4,
+                                    "public.iot_alerts":  0,
+                                    "public.iot_devices":  7,
+                                    "public.leads":  0,
+                                    "public.opportunities":  1,
+                                    "public.outbox_events":  12,
+                                    "public.products":  4,
+                                    "public.purchase_items":  2,
+                                    "public.purchase_orders":  2,
+                                    "public.receptions":  1,
+                                    "public.reorder_suggestions":  0,
+                                    "public.sales_items":  6,
+                                    "public.sales_orders":  6,
+                                    "public.sites":  3,
+                                    "public.stock_movements":  7,
+                                    "public.suppliers":  1,
+                                    "public.user_biometrics":  1,
+                                    "public.user_push_tokens":  0,
+                                    "public.users":  7,
+                                    "public.warehouses":  5
+                                },
+                     "metrics":  {
+                                     "salesCount":  6,
+                                     "salesAmount":  45.00,
+                                     "stockUnits":  121.000,
+                                     "movementsDelta":  -4.000,
+                                     "invoices":  6,
+                                     "auditRecords":  34,
+                                     "pendingApprovals":  1
+                                 }
+                 },
+    "sourceAfter":  {
+                        "schemas":  [
+                                        "analytics",
+                                        "iot",
+                                        "public"
+                                    ],
+                        "extensions":  [
+                                           "pgcrypto:1.4",
+                                           "timescaledb:2.32.3"
+                                       ],
+                        "tables":  {
+                                       "public._prisma_migrations":  2,
+                                       "public.approval_requests":  1,
+                                       "public.approval_rules":  3,
+                                       "public.audit_logs":  34,
+                                       "public.batches":  3,
+                                       "public.biometric_access_logs":  0,
+                                       "public.customer_interactions":  0,
+                                       "public.customers":  1,
+                                       "public.documents":  0,
+                                       "public.idempotency_keys":  7,
+                                       "public.inventory_stocks":  3,
+                                       "public.invoices":  6,
+                                       "public.iot_alert_rules":  4,
+                                       "public.iot_alerts":  0,
+                                       "public.iot_devices":  7,
+                                       "public.leads":  0,
+                                       "public.opportunities":  1,
+                                       "public.outbox_events":  12,
+                                       "public.products":  4,
+                                       "public.purchase_items":  2,
+                                       "public.purchase_orders":  2,
+                                       "public.receptions":  1,
+                                       "public.reorder_suggestions":  0,
+                                       "public.sales_items":  6,
+                                       "public.sales_orders":  6,
+                                       "public.sites":  3,
+                                       "public.stock_movements":  7,
+                                       "public.suppliers":  1,
+                                       "public.user_biometrics":  1,
+                                       "public.user_push_tokens":  0,
+                                       "public.users":  7,
+                                       "public.warehouses":  5
+                                   },
+                        "metrics":  {
+                                        "salesCount":  6,
+                                        "salesAmount":  45.00,
+                                        "stockUnits":  121.000,
+                                        "movementsDelta":  -4.000,
+                                        "invoices":  6,
+                                        "auditRecords":  34,
+                                        "pendingApprovals":  1
+                                    }
+                    },
+    "checks":  {
+                   "sourceStable":  true,
+                   "schemasMatch":  true,
+                   "extensionsMatch":  true,
+                   "tableCountsMatch":  true,
+                   "businessAggregatesMatch":  true
+               },
+    "cleanup":  [
+                    {
+                        "temporaryDatabase":  "removed",
+                        "sourceDatabase":  "kakao_nexus"
+                    },
+                    {
+                        "temporaryDump":  "removed"
+                    }
+                ],
+    "end":  "2026-12-29T22:05:58.9536752-05:00"
+}

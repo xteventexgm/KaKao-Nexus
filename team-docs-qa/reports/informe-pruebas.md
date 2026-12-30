@@ -11,7 +11,7 @@
 | Carga | PASS en backend local | [QA-04 k6](../qa/load-k6/README.md); 30 intentos, 5/25, stock final 0, p95 225.26 ms; falta regresion integrada |
 | Negativa | Parcialmente ejecutada en API local | [RBAC/SoD](../qa/negative-auth/README.md); chat injection aparte |
 | Escaneo | Parcial: npm audit ejecutado | [QA-12](../qa/security/README.md); hallazgos en Core/Web/Movil, Gitleaks y Trivy pendientes |
-| Backup/restore | Pendiente | Comparar conteos y consultas en BD temporal; solicitar salida Auto 2 |
+| Backup/restore | PASS local | [QA-10](../qa/backup-restore/README.md); 32 tablas, 129 filas, 5/5 comparaciones; falta regresion integrada |
 | Incidentes | Inspección iniciada | [hallazgos](incidentes.md); reproducir, corregir, retest |
 
 Los reportes de terceros no se presentan como pruebas propias. No extrapolar los resultados de 20 intentos del backend al caso de 30 de k6. Preflight y seguridad: [entorno QA](../qa/entorno-pruebas.md). Cada prueba deberá ir con commit, ambiente, hora, fixture, resultado esperado y observado, estado REAL, responsable y evidencia redactada.
@@ -88,3 +88,8 @@ npm audit, lockfiles verificados contra Git, sin actualizaciones: backend 34fbf1
 
 
 Actualizacion QA-10 (29/12/2026): se preparo un verificador de backup/restore para el entorno local 34fbf16, restringido a contenedor QA, base temporal, comparacion de esquemas/extension/conteos y agregados. Validacion sintactica OK; ejecucion bloqueada por permisos Docker de la sesion del asistente. Pendiente ejecucion en PowerShell normal y evidencia. Ver [procedimiento](../qa/backup-restore/README.md). No se declaran resultados.
+
+
+## QA-10 - Backup y restore ejecutado (29/12/2026 22:05:36-22:05:58 UTC-05:00)
+
+Kevin (Docs/QA) ejecuto en PowerShell normal el verificador sobre PostgreSQL/TimescaleDB local QA (Core 34fbf16). 8 etapas PASS, dump 100966 bytes, SHA-256 registrado, base temporal unica restaurada, 5/5 comparaciones PASS: fuente estable, esquemas, extensiones, conteos de tablas y agregados de negocio. 32 tablas public, 129 filas antes y despues; seis ventas (USD 45), 121 unidades en stock, seis facturas, siete movimientos, 34 auditorias y una aprobacion pendiente conservados. Limpieza confirmada de base temporal y dump; la BD fuente no se sobrescribio. Duracion aproximada 22.02 s (no RTO de produccion). pg_dump advirtio restricciones circulares continuous_agg; restauracion completa con --exit-on-error y pre/post Timescale PASS sin desactivar restricciones. [Evidencia](../qa/evidence/QA-10-local-restore-36d1a95768a44b03af0fde3ca6026ccb.json). Resultado PASS local; iot/analytics solo esquemas existentes, sin tablas de negocio en este stack. Pendiente restore integrado y archivos/otros servicios; no afirmar igualdad de todos los campos ni recuperacion de produccion.

@@ -68,3 +68,6 @@ Por cada ejecución: ID, requisito, ambiente, commit, hora, datos demo, resultad
 
 
 - 29/12/2026 21:59:46 UTC-05:00: QA-12 parcial, npm audit de 4 lockfiles completado con evidencia de versiones y resultados; H-08 abierto. Gitleaks/Trivy y escaneo de version integrada pendientes.
+
+
+- 29/12/2026 22:05:58 UTC-05:00: QA-10 respaldo/restauracion PASS en PostgreSQL/TimescaleDB local, 8/8 etapas, 5/5 comparaciones, 32 tablas/129 filas, limpieza confirmada. Evidencia JSON revisada. Regresion integrada pendiente.

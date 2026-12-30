@@ -30,3 +30,6 @@ Actualizacion 29/12/2026 21:44:08 UTC-05:00: QA-01 PASS (Playwright 1/1, caso 49
 
 
 Actualizacion 29/12/2026 21:59:46 UTC-05:00: QA-12 npm audit ejecutado en backend/web/movil/Playwright, hallazgos H-08 registrados. Ver [detalle](security/README.md). Gitleaks/Trivy no ejecutados, resultado global parcial.
+
+
+Actualizacion 29/12/2026 22:05:58 UTC-05:00: QA-10 PASS local, 8/8 etapas, 5/5 comparaciones, 32 tablas/129 filas, fuente estable y temporales eliminados. [Evidencia](evidence/QA-10-local-restore-36d1a95768a44b03af0fde3ca6026ccb.json). Repetir restore con version integrada y datos IoT/analytics poblados.
