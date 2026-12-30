@@ -1,15 +1,16 @@
-param([Parameter(Mandatory=$true)][ValidateSet('FIXTURE_DEMO_AUTORIZADO')][string]$Confirm)
+param([Parameter(Mandatory=$true)][ValidateSet('FIXTURE_DEMO_AUTORIZADO')][string]$Confirm, [ValidateSet('34fbf16','c6f2361')][string]$Target='34fbf16')
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $docker = 'C:\Program Files\Docker\Docker\resources\bin\docker.exe'
-$container = 'kakao-qa-34fbf16-postgres'
+$container = "kakao-qa-$Target-postgres"
+$expectedPort = if ($Target -eq 'c6f2361') { '127.0.0.1:15434' } else { '127.0.0.1:15432' }
 $db = 'kakao_nexus'
 $user = 'kakao_app'
 $run = [Guid]::NewGuid().ToString('N')
 $tempDb = "kakao_qa_restore_$run"
 $dump = "/tmp/kakao_qa_restore_$run.dump"
 $reportFile = Join-Path (Join-Path $PSScriptRoot '../evidence') "QA-10-local-restore-$run.json"
-$report = [ordered]@{runId=$run; timestamp=(Get-Date).ToString('o'); backendCommit='34fbf16'; scope='local demo only, same PostgreSQL instance, independent temporary database'; sourceContainer=$container; sourceDb=$db; temporaryDb=$tempDb; result='BLOCKED'; stages=@(); dumpBytes=$null; dumpSha256=$null; sourceBefore=$null; restored=$null; sourceAfter=$null; checks=$null; cleanup=@()}
+$report = [ordered]@{runId=$run; timestamp=(Get-Date).ToString('o'); backendCommit=$Target; scope='local demo only, same PostgreSQL instance, independent temporary database'; sourceContainer=$container; sourceDb=$db; temporaryDb=$tempDb; result='BLOCKED'; stages=@(); dumpBytes=$null; dumpSha256=$null; sourceBefore=$null; restored=$null; sourceAfter=$null; checks=$null; cleanup=@()}
 $created = $false
 $dumpAttempted = $false
 $stage = 'preflight'
@@ -52,7 +53,7 @@ try {
     if (!(Test-Path -LiteralPath $docker)) { throw 'Docker CLI not found' }
     if ((Invoke-Docker @('inspect','--format','{{.Name}}',$container)) -ne "/$container") { throw 'Container mismatch' }
     if ((Invoke-Docker @('inspect','--format','{{.State.Health.Status}}',$container)) -ne 'healthy') { throw 'PostgreSQL not healthy' }
-    if ((Invoke-Docker @('port',$container,'5432/tcp')) -ne '127.0.0.1:15432') { throw 'Expected local QA port not found; stop' }
+    if ((Invoke-Docker @('port',$container,'5432/tcp')) -ne $expectedPort) { throw 'Expected local QA port not found; stop' }
     if ((Invoke-Docker @('exec',$container,'printenv','POSTGRES_DB')) -ne $db -or (Invoke-Docker @('exec',$container,'printenv','POSTGRES_USER')) -ne $user) { throw 'Unexpected database or user; stop' }
     if ((Query $db 'SELECT current_database();') -ne $db) { throw 'Database mismatch' }
     if ($tempDb -notmatch '^kakao_qa_restore_[a-f0-9]{32}$' -or $tempDb -eq $db) { throw 'Invalid generated temporary database' }
@@ -62,6 +63,10 @@ try {
     $stage='snapshot-source-before'
     $report.sourceBefore=Snapshot $db
     if ($report.sourceBefore.tables.Count -lt 10) { throw 'Source does not contain expected base tables' }
+    if ($Target -eq 'c6f2361') {
+        if (-not $report.sourceBefore.tables.Contains('iot.telemetry_climate') -or $report.sourceBefore.tables['iot.telemetry_climate'] -lt 1) { throw 'Integrated source requires populated IoT climate telemetry; stop' }
+        if (-not ($report.sourceBefore.schemas -contains 'analytics')) { throw 'Analytics schema missing; stop' }
+    }
     Add-Stage $stage
     $stage='pg-dump'
     $dumpAttempted=$true

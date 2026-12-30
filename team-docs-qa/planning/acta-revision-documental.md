@@ -43,3 +43,8 @@ El integrante instaló Playwright desde su PowerShell normal y reportó descarga
 ## Adenda de k6 (29/12/2026)
 
 Ejecutable local Grafana k6 v2.4.0 verificado; PATH de máquina incluye el directorio de instalación. Inspección offline del script QA-04 con valores ficticios: 30 VU × 1 iteración, 90 s de duración máxima, umbrales exactos 30/5/25/0 y stock final cero. La configuración incluye p95; aún no se dispone de latencia medida. No se ejecutó carga ni se contactó al SIG.
+
+
+## Cierre documental revisable (sin nueva prueba funcional) - 2026-12-30 16:03:33 -0500
+
+Rama docs/qa-kevin, candidato local c6f2361, ocho ramas remotas sin diferencias respecto a referencias consultadas. C4 y despliegue local actualizados; informe de arquitectura/seguridad/OTel e incidentes ahora consolidan las pruebas reales ya registradas; indice de evidencias y guion de defensa actualizados. Version revisable por el lider segun meta del 01/01, no aceptacion final. No se modificaron ramas ajenas, no se iniciaron contenedores ni se repitieron pruebas sobre fixtures consumidos. Quedan pendientes los insumos oficiales del equipo, QA-03 y QA-08, Cloud y ensayo. Las fechas de la guia se mantienen. Agrupar el bloque en un commit y solicitar revision despues de publicarlo.

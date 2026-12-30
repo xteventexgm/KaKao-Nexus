@@ -1,0 +1,73 @@
+{
+  "runId": "e10adae0-8fdb-4c8a-9025-5177df5d1c4f",
+  "timestamp": "2026-12-30T16:19:12.779Z",
+  "commit": "c6f2361301fbd0c768e5b82469f2a2610675c2d8",
+  "environment": "http://127.0.0.1:4002/api/v1",
+  "scope": "QA local integrado, lectura y login demo; sin mutaciones de negocio",
+  "results": [
+    {
+      "id": "INTEGRATED-HEALTH",
+      "status": "PASS",
+      "liveHttp": 200,
+      "readyHttp": 200,
+      "checks": {
+        "postgres": {
+          "status": "up"
+        },
+        "redis": {
+          "status": "up"
+        },
+        "rabbitmq": {
+          "status": "up"
+        }
+      }
+    },
+    {
+      "id": "LOGIN",
+      "status": "PASS",
+      "http": 201,
+      "traceId": "027b23bc1b7a31658e27251e5f46a4d2"
+    },
+    {
+      "id": "KPI-01-NO-SALES",
+      "status": "PASS",
+      "http": 200,
+      "card": {
+        "code": "KPI-01",
+        "value": 0,
+        "status": "AMBAR",
+        "hasData": false,
+        "denominator": 0,
+        "note": "Sin ventas facturadas/confirmadas"
+      },
+      "traceId": "bc4c51848616df61acc2f0b32ed37b45"
+    },
+    {
+      "id": "KPI-06-OC",
+      "status": "PASS",
+      "http": 200,
+      "approvalsHttp": 200,
+      "card": {
+        "code": "KPI-06",
+        "value": 0,
+        "status": "AMBAR",
+        "hasData": false,
+        "denominator": 0,
+        "note": "Sin aprobaciones decididas aún"
+      },
+      "totalApprovals": 2,
+      "decidedOC": 0,
+      "decidedOther": 1,
+      "expectedHours": 0,
+      "discriminationExercised": true,
+      "limitation": null
+    },
+    {
+      "id": "H07-CROSS-SITE",
+      "status": "PASS",
+      "http": 403,
+      "traceId": "496894ab5ae0278f337516bd767d5689",
+      "bodyTraceMatches": true
+    }
+  ]
+}

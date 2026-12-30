@@ -1,0 +1,183 @@
+{
+  "timestamp": "2026-12-30T16:18:42.3490117+00:00",
+  "scanner": "Trivy 0.77.0",
+  "scanCreatedAt": "2026-12-30T11:16:18.9616112-05:00",
+  "sourceReport": "trivy-backend-c6f2361.json",
+  "sourceSha256": "C77324167982F3AC5A059E373A6E2C1B5D7D4D539684730106C0948C2A83A248",
+  "comparisonSha256": "0F59F327ADE2D2F75EECD4DB42AB798A0278405CA3AF42673CB468DD503F50A1",
+  "commit": "c6f2361301fbd0c768e5b82469f2a2610675c2d8",
+  "image": "kakao-qa-c6f2361-core-backend:latest",
+  "imageId": "sha256:4b8f7d129265108ea263d2bb1cf89c03f2089e822d221fb4342673b75796f839",
+  "os": {
+    "Family": "alpine",
+    "Name": "3.25.1"
+  },
+  "scan": "image --scanners vuln",
+  "oldTotal": 512,
+  "totalFindings": 16,
+  "uniqueIds": 8,
+  "reductionPercent": 96.88,
+  "severity": [
+    {
+      "name": "CRITICAL",
+      "before": 1,
+      "after": 0
+    },
+    {
+      "name": "HIGH",
+      "before": 119,
+      "after": 3
+    },
+    {
+      "name": "MEDIUM",
+      "before": 199,
+      "after": 10
+    },
+    {
+      "name": "LOW",
+      "before": 181,
+      "after": 3
+    },
+    {
+      "name": "UNKNOWN",
+      "before": 12,
+      "after": 0
+    }
+  ],
+  "findings": [
+    {
+      "VulnerabilityID": "CVE-2026-124747",
+      "PkgName": "busybox",
+      "InstalledVersion": "1.38.0-r9",
+      "FixedVersion": "1.38.0-r12",
+      "Severity": "HIGH",
+      "Status": "fixed"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-38753",
+      "PkgName": "busybox",
+      "InstalledVersion": "1.38.0-r9",
+      "FixedVersion": "1.38.0-r10",
+      "Severity": "MEDIUM",
+      "Status": "fixed"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-38755",
+      "PkgName": "busybox",
+      "InstalledVersion": "1.38.0-r9",
+      "FixedVersion": "1.38.0-r13",
+      "Severity": "MEDIUM",
+      "Status": "fixed"
+    },
+    {
+      "VulnerabilityID": "CVE-2025-60876",
+      "PkgName": "busybox",
+      "InstalledVersion": "1.38.0-r9",
+      "FixedVersion": "1.38.0-r11",
+      "Severity": "LOW",
+      "Status": "fixed"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-124747",
+      "PkgName": "busybox-binsh",
+      "InstalledVersion": "1.38.0-r9",
+      "FixedVersion": "1.38.0-r12",
+      "Severity": "HIGH",
+      "Status": "fixed"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-38753",
+      "PkgName": "busybox-binsh",
+      "InstalledVersion": "1.38.0-r9",
+      "FixedVersion": "1.38.0-r10",
+      "Severity": "MEDIUM",
+      "Status": "fixed"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-38755",
+      "PkgName": "busybox-binsh",
+      "InstalledVersion": "1.38.0-r9",
+      "FixedVersion": "1.38.0-r13",
+      "Severity": "MEDIUM",
+      "Status": "fixed"
+    },
+    {
+      "VulnerabilityID": "CVE-2025-60876",
+      "PkgName": "busybox-binsh",
+      "InstalledVersion": "1.38.0-r9",
+      "FixedVersion": "1.38.0-r11",
+      "Severity": "LOW",
+      "Status": "fixed"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-124747",
+      "PkgName": "ssl_client",
+      "InstalledVersion": "1.38.0-r9",
+      "FixedVersion": "1.38.0-r12",
+      "Severity": "HIGH",
+      "Status": "fixed"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-38753",
+      "PkgName": "ssl_client",
+      "InstalledVersion": "1.38.0-r9",
+      "FixedVersion": "1.38.0-r10",
+      "Severity": "MEDIUM",
+      "Status": "fixed"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-38755",
+      "PkgName": "ssl_client",
+      "InstalledVersion": "1.38.0-r9",
+      "FixedVersion": "1.38.0-r13",
+      "Severity": "MEDIUM",
+      "Status": "fixed"
+    },
+    {
+      "VulnerabilityID": "CVE-2025-60876",
+      "PkgName": "ssl_client",
+      "InstalledVersion": "1.38.0-r9",
+      "FixedVersion": "1.38.0-r11",
+      "Severity": "LOW",
+      "Status": "fixed"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-118773",
+      "PkgName": "glob",
+      "InstalledVersion": "13.0.6",
+      "FixedVersion": "14.0.2, 13.0.7",
+      "Severity": "MEDIUM",
+      "Status": "fixed"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-137196",
+      "PkgName": "glob",
+      "InstalledVersion": "13.0.6",
+      "FixedVersion": "14.0.6",
+      "Severity": "MEDIUM",
+      "Status": "fixed"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-118764",
+      "PkgName": "minimatch",
+      "InstalledVersion": "10.2.6",
+      "FixedVersion": "11.0.1",
+      "Severity": "MEDIUM",
+      "Status": "fixed"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-140006",
+      "PkgName": "minimatch",
+      "InstalledVersion": "10.2.6",
+      "FixedVersion": "11.0.8",
+      "Severity": "MEDIUM",
+      "Status": "fixed"
+    }
+  ],
+  "limitations": [
+    "Scanner report only; each CVE/package combination is a finding, not necessarily a unique CVE or an exploitable issue.",
+    "Alpine EOL-list warning and vendor severity selection reported by scanner.",
+    "FixedVersion is available according to scanner, not installed.",
+    "No guarantee of total security; H-08 other components remain outside this re-scan."
+  ]
+}

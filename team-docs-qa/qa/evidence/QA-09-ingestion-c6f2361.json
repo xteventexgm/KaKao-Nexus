@@ -1,0 +1,156 @@
+{
+  "at": "2026-12-30T17:13:39.036Z",
+  "commit": "c6f2361",
+  "scope": "QA-09 MQTT QoS y persistencia, tardio, validacion fisica y sanitizacion, solo demo env-02",
+  "checks": [
+    {
+      "name": "PREFLIGHT_STOCK",
+      "status": "PASS",
+      "actual": {
+        "alerts": 1,
+        "suggestions": 1,
+        "stock": 120
+      }
+    },
+    {
+      "name": "QOS0_PERSISTENCIA",
+      "status": "PASS",
+      "actual": {
+        "transport": {
+          "connack": 0,
+          "tls": true,
+          "suback": [],
+          "writeCompleted": true
+        },
+        "db": {
+          "rows": 1,
+          "late": false,
+          "dead": 0,
+          "reason": null,
+          "redacted": null
+        }
+      }
+    },
+    {
+      "name": "QOS2_PERSISTENCIA",
+      "status": "PASS",
+      "actual": {
+        "transport": {
+          "connack": 0,
+          "tls": true,
+          "suback": [],
+          "puback": 0,
+          "pubcomp": 0
+        },
+        "db": {
+          "rows": 1,
+          "late": false,
+          "dead": 0,
+          "reason": null,
+          "redacted": null
+        }
+      }
+    },
+    {
+      "name": "TARDIO_NO_DISPARA_REGLA",
+      "status": "PASS",
+      "actual": {
+        "transport": {
+          "connack": 0,
+          "tls": true,
+          "suback": [],
+          "puback": 0
+        },
+        "db": {
+          "rows": 1,
+          "late": true,
+          "dead": 0,
+          "reason": null,
+          "redacted": null
+        }
+      }
+    },
+    {
+      "name": "RANGO_FISICO_INVALIDO",
+      "status": "PASS",
+      "actual": {
+        "transport": {
+          "connack": 0,
+          "tls": true,
+          "suback": [],
+          "puback": 0
+        },
+        "db": {
+          "rows": 0,
+          "late": null,
+          "dead": 1,
+          "reason": "SCHEMA_OR_RANGE_VALIDATION_CLIMATE_FAILED",
+          "redacted": null
+        }
+      }
+    },
+    {
+      "name": "DEAD_LETTER_SANITIZADO",
+      "status": "PASS",
+      "actual": {
+        "transport": {
+          "connack": 0,
+          "tls": true,
+          "suback": [],
+          "puback": 0
+        },
+        "db": {
+          "rows": 0,
+          "late": null,
+          "dead": 1,
+          "reason": "SCHEMA_OR_RANGE_VALIDATION_CLIMATE_FAILED",
+          "redacted": true
+        }
+      }
+    },
+    {
+      "name": "SIN_ALERTAS_REPOSICIONES_NUEVAS_NI_CAMBIO_STOCK",
+      "status": "PASS",
+      "actual": {
+        "before": {
+          "alerts": 1,
+          "suggestions": 1,
+          "stock": 120
+        },
+        "after": {
+          "alerts": 1,
+          "suggestions": 1,
+          "stock": 120
+        }
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "QOS0_PERSISTENCIA",
+      "messageId": "99fd820c-bc76-494b-a8b6-cbd9e77db7ce",
+      "qos": 0
+    },
+    {
+      "name": "QOS2_PERSISTENCIA",
+      "messageId": "3aeb0de8-ccb4-450b-bfc4-a19dc2bcd806",
+      "qos": 2
+    },
+    {
+      "name": "TARDIO_NO_DISPARA_REGLA",
+      "messageId": "9dfd095c-e494-4224-b3af-7a906eb38f5e",
+      "qos": 1
+    },
+    {
+      "name": "RANGO_FISICO_INVALIDO",
+      "messageId": "02c2828c-7912-40d1-abd8-ef912a8f1e49",
+      "qos": 1
+    },
+    {
+      "name": "DEAD_LETTER_SANITIZADO",
+      "messageId": "8616a6a4-a591-45a7-95a9-8dfef0db4d04",
+      "qos": 1
+    }
+  ],
+  "result": "PASS"
+}

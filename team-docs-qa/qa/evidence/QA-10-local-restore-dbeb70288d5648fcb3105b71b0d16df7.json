@@ -1,0 +1,245 @@
+﻿{
+    "runId":  "dbeb70288d5648fcb3105b71b0d16df7",
+    "timestamp":  "2026-12-30T12:37:08.2161629-05:00",
+    "backendCommit":  "c6f2361",
+    "scope":  "local demo only, same PostgreSQL instance, independent temporary database",
+    "sourceContainer":  "kakao-qa-c6f2361-postgres",
+    "sourceDb":  "kakao_nexus",
+    "temporaryDb":  "kakao_qa_restore_dbeb70288d5648fcb3105b71b0d16df7",
+    "result":  "PASS",
+    "stages":  [
+                   {
+                       "name":  "preflight",
+                       "status":  "PASS",
+                       "time":  "2026-12-30T12:37:09.0387297-05:00"
+                   },
+                   {
+                       "name":  "snapshot-source-before",
+                       "status":  "PASS",
+                       "time":  "2026-12-30T12:37:14.8683433-05:00"
+                   },
+                   {
+                       "name":  "pg-dump",
+                       "status":  "PASS",
+                       "time":  "2026-12-30T12:37:15.5382224-05:00"
+                   },
+                   {
+                       "name":  "create-temporary-db",
+                       "status":  "PASS",
+                       "time":  "2026-12-30T12:37:15.9497304-05:00"
+                   },
+                   {
+                       "name":  "timescaledb-pre-restore",
+                       "status":  "PASS",
+                       "time":  "2026-12-30T12:37:16.3923748-05:00"
+                   },
+                   {
+                       "name":  "pg-restore",
+                       "status":  "PASS",
+                       "time":  "2026-12-30T12:37:17.2251732-05:00"
+                   },
+                   {
+                       "name":  "timescaledb-post-restore",
+                       "status":  "PASS",
+                       "time":  "2026-12-30T12:37:17.3717755-05:00"
+                   },
+                   {
+                       "name":  "verify-source-and-restored",
+                       "status":  "PASS",
+                       "time":  "2026-12-30T12:37:28.8349927-05:00"
+                   }
+               ],
+    "dumpBytes":  117175,
+    "dumpSha256":  "96f2810c114d599a4731933c6bb57cd35154f3607b9e0871fca49f1c2b41068a",
+    "sourceBefore":  {
+                         "schemas":  [
+                                         "analytics",
+                                         "iot",
+                                         "public"
+                                     ],
+                         "extensions":  [
+                                            "pgcrypto:1.4",
+                                            "timescaledb:2.32.3"
+                                        ],
+                         "tables":  {
+                                        "iot.biometric_events":  0,
+                                        "iot.iot_dead_letter":  2,
+                                        "iot.telemetry_climate":  4,
+                                        "iot.telemetry_door_stock":  0,
+                                        "public._prisma_migrations":  2,
+                                        "public.approval_requests":  2,
+                                        "public.approval_rules":  3,
+                                        "public.audit_logs":  33,
+                                        "public.batches":  4,
+                                        "public.biometric_access_logs":  0,
+                                        "public.customer_interactions":  0,
+                                        "public.customers":  1,
+                                        "public.documents":  0,
+                                        "public.idempotency_keys":  7,
+                                        "public.inventory_stocks":  4,
+                                        "public.invoices":  7,
+                                        "public.iot_alert_rules":  4,
+                                        "public.iot_alerts":  1,
+                                        "public.iot_devices":  7,
+                                        "public.leads":  0,
+                                        "public.opportunities":  1,
+                                        "public.outbox_events":  15,
+                                        "public.products":  4,
+                                        "public.purchase_items":  1,
+                                        "public.purchase_orders":  1,
+                                        "public.receptions":  0,
+                                        "public.reorder_suggestions":  1,
+                                        "public.sales_items":  7,
+                                        "public.sales_orders":  7,
+                                        "public.sites":  3,
+                                        "public.stock_movements":  7,
+                                        "public.suppliers":  1,
+                                        "public.user_biometrics":  1,
+                                        "public.user_push_tokens":  0,
+                                        "public.users":  7,
+                                        "public.warehouses":  5
+                                    },
+                         "metrics":  {
+                                         "salesCount":  7,
+                                         "salesAmount":  52.50,
+                                         "stockUnits":  193.000,
+                                         "movementsDelta":  -7.000,
+                                         "invoices":  7,
+                                         "auditRecords":  33,
+                                         "pendingApprovals":  1
+                                     }
+                     },
+    "restored":  {
+                     "schemas":  [
+                                     "analytics",
+                                     "iot",
+                                     "public"
+                                 ],
+                     "extensions":  [
+                                        "pgcrypto:1.4",
+                                        "timescaledb:2.32.3"
+                                    ],
+                     "tables":  {
+                                    "iot.biometric_events":  0,
+                                    "iot.iot_dead_letter":  2,
+                                    "iot.telemetry_climate":  4,
+                                    "iot.telemetry_door_stock":  0,
+                                    "public._prisma_migrations":  2,
+                                    "public.approval_requests":  2,
+                                    "public.approval_rules":  3,
+                                    "public.audit_logs":  33,
+                                    "public.batches":  4,
+                                    "public.biometric_access_logs":  0,
+                                    "public.customer_interactions":  0,
+                                    "public.customers":  1,
+                                    "public.documents":  0,
+                                    "public.idempotency_keys":  7,
+                                    "public.inventory_stocks":  4,
+                                    "public.invoices":  7,
+                                    "public.iot_alert_rules":  4,
+                                    "public.iot_alerts":  1,
+                                    "public.iot_devices":  7,
+                                    "public.leads":  0,
+                                    "public.opportunities":  1,
+                                    "public.outbox_events":  15,
+                                    "public.products":  4,
+                                    "public.purchase_items":  1,
+                                    "public.purchase_orders":  1,
+                                    "public.receptions":  0,
+                                    "public.reorder_suggestions":  1,
+                                    "public.sales_items":  7,
+                                    "public.sales_orders":  7,
+                                    "public.sites":  3,
+                                    "public.stock_movements":  7,
+                                    "public.suppliers":  1,
+                                    "public.user_biometrics":  1,
+                                    "public.user_push_tokens":  0,
+                                    "public.users":  7,
+                                    "public.warehouses":  5
+                                },
+                     "metrics":  {
+                                     "salesCount":  7,
+                                     "salesAmount":  52.50,
+                                     "stockUnits":  193.000,
+                                     "movementsDelta":  -7.000,
+                                     "invoices":  7,
+                                     "auditRecords":  33,
+                                     "pendingApprovals":  1
+                                 }
+                 },
+    "sourceAfter":  {
+                        "schemas":  [
+                                        "analytics",
+                                        "iot",
+                                        "public"
+                                    ],
+                        "extensions":  [
+                                           "pgcrypto:1.4",
+                                           "timescaledb:2.32.3"
+                                       ],
+                        "tables":  {
+                                       "iot.biometric_events":  0,
+                                       "iot.iot_dead_letter":  2,
+                                       "iot.telemetry_climate":  4,
+                                       "iot.telemetry_door_stock":  0,
+                                       "public._prisma_migrations":  2,
+                                       "public.approval_requests":  2,
+                                       "public.approval_rules":  3,
+                                       "public.audit_logs":  33,
+                                       "public.batches":  4,
+                                       "public.biometric_access_logs":  0,
+                                       "public.customer_interactions":  0,
+                                       "public.customers":  1,
+                                       "public.documents":  0,
+                                       "public.idempotency_keys":  7,
+                                       "public.inventory_stocks":  4,
+                                       "public.invoices":  7,
+                                       "public.iot_alert_rules":  4,
+                                       "public.iot_alerts":  1,
+                                       "public.iot_devices":  7,
+                                       "public.leads":  0,
+                                       "public.opportunities":  1,
+                                       "public.outbox_events":  15,
+                                       "public.products":  4,
+                                       "public.purchase_items":  1,
+                                       "public.purchase_orders":  1,
+                                       "public.receptions":  0,
+                                       "public.reorder_suggestions":  1,
+                                       "public.sales_items":  7,
+                                       "public.sales_orders":  7,
+                                       "public.sites":  3,
+                                       "public.stock_movements":  7,
+                                       "public.suppliers":  1,
+                                       "public.user_biometrics":  1,
+                                       "public.user_push_tokens":  0,
+                                       "public.users":  7,
+                                       "public.warehouses":  5
+                                   },
+                        "metrics":  {
+                                        "salesCount":  7,
+                                        "salesAmount":  52.50,
+                                        "stockUnits":  193.000,
+                                        "movementsDelta":  -7.000,
+                                        "invoices":  7,
+                                        "auditRecords":  33,
+                                        "pendingApprovals":  1
+                                    }
+                    },
+    "checks":  {
+                   "sourceStable":  true,
+                   "schemasMatch":  true,
+                   "extensionsMatch":  true,
+                   "tableCountsMatch":  true,
+                   "businessAggregatesMatch":  true
+               },
+    "cleanup":  [
+                    {
+                        "temporaryDatabase":  "removed",
+                        "sourceDatabase":  "kakao_nexus"
+                    },
+                    {
+                        "temporaryDump":  "removed"
+                    }
+                ],
+    "end":  "2026-12-30T12:37:29.1910825-05:00"
+}

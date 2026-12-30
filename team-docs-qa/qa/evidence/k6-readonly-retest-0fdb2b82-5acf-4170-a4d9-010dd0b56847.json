@@ -1,0 +1,30 @@
+{
+  "runId": "0fdb2b82-5acf-4170-a4d9-010dd0b56847",
+  "timestamp": "2026-12-30T17:31:39.568Z",
+  "commit": "c6f2361301fbd0c768e5b82469f2a2610675c2d8",
+  "originalResult": "PASS",
+  "method": "read-only business queries; no replay or new sales",
+  "checks": {
+    "originalK6Exit0": true,
+    "k6Counts": true,
+    "initialFixture": true,
+    "finalStockZero": true,
+    "fiveUniqueOrders": true,
+    "fiveValidOrderItems": true,
+    "validOrderStates": true,
+    "fiveIssuedInvoices": true,
+    "fiveMatchedMovements": true,
+    "balancesConsistent": true
+  },
+  "observed": {
+    "statusCounts": {
+      "FACTURADA": 5
+    },
+    "invoiceCount": 5,
+    "stock": 0,
+    "sales": 5,
+    "kardex": 5,
+    "saleP95Ms": 358.01582
+  },
+  "result": "PASS"
+}

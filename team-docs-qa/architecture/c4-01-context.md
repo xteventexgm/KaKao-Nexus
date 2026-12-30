@@ -1,8 +1,8 @@
 # C4 — Nivel 1: Contexto del sistema
 
-**Versión:** 0.1 — diseño de contexto en revisión, 29/12/2026.
+**Versión:** 0.2 — contexto y estado del candidato c6f2361, 30/12/2026.
 **Sistema:** KAKAO NEXUS de Aurea Kakao S.A. (empresa simulada, Machala/Guayaquil/Quito).
-**Fuentes:** DOC-01 §§1, 4; DOC-04 §1; Proyecto de Molina §§4–7; README en main `d2111b42`.
+**Fuentes:** DOC-01 §§1, 4; DOC-04 §1; Proyecto de Molina §§4–7; main `c6f2361`; evidencias QA-01/02/09.
 
 ```mermaid
 flowchart LR
@@ -18,9 +18,9 @@ flowchart LR
   O -->|"Móvil/web: recepción y trazabilidad"| S
   V -->|"Web: CRM y ERP"| S
   A -->|"Web: reglas, identidad y auditoría"| S
-  I -->|"MQTT 5: telemetría"| S
-  B -->|"MQTT 5: eventos con identificador/hash"| S
-  S -->|"Consulta controlada; sin datos crudos de huella"| L
+  I -->|"MQTT 5: clima simulado verificado"| S
+  B -.->|"MQTT 5: firma/acceso físico pendiente"| S
+  S -.->|"Consulta controlada; sin datos crudos de huella"| L
 ```
 
 ## Límites y responsabilidades
@@ -31,4 +31,4 @@ flowchart LR
 - Usuarios, permisos por rol y sede, eventos IoT y servicios gerenciales deberán demostrar trazabilidad en pruebas.
 
 ## Validación
-Modelo conceptual acorde al diseño de las guías. No certifica que los nodos físicos, IA, nube o BI hayan sido desplegados.
+El entorno local demostró roles gerenciales, venta Web, eventos de clima simulados y cuarentena. No certifica el móvil, el lector físico, puerta/tolva físicos, IA, BI ni Cloud. [Pruebas](../reports/informe-pruebas.md).

@@ -1,0 +1,75 @@
+{
+  "at": "2026-12-30T17:26:15.596Z",
+  "commitCore": "c6f2361",
+  "commitWeb": "d2111b4",
+  "scope": "Una sola venta rechazada en fixture demo GYE, sin tocar Machala",
+  "checks": [
+    {
+      "name": "LOGIN",
+      "status": "PASS",
+      "actual": {
+        "http": 201
+      }
+    },
+    {
+      "name": "PREFLIGHT_CUARENTENA",
+      "status": "PASS",
+      "actual": {
+        "b": {
+          "id": "cmyabzvld000wox479w1jn8dg",
+          "status": "CUARENTENA_CALIDAD",
+          "qty": 120,
+          "moves": 0
+        },
+        "m1": {
+          "id": "cmyabzvlk0010ox4734ln38mh",
+          "status": "DISPONIBLE",
+          "qty": 50,
+          "moves": 0
+        },
+        "m2": {
+          "id": "cmyabzvl3000sox47g10o6ujm",
+          "status": "DISPONIBLE",
+          "qty": 5,
+          "moves": 0
+        },
+        "sales": 0
+      }
+    },
+    {
+      "name": "HTTP_409_CUARENTENA",
+      "status": "PASS",
+      "actual": {
+        "http": 409,
+        "sent": 1,
+        "blocked": 0,
+        "traceId": "f4222905-6246-4e78-8032-d098d77850b2"
+      }
+    },
+    {
+      "name": "RECHAZO_VISIBLE",
+      "status": "PASS",
+      "actual": {
+        "message": true
+      }
+    },
+    {
+      "name": "STOCK_Y_VENTAS_INALTERADOS",
+      "status": "PASS",
+      "actual": {
+        "after": {
+          "id": "cmyabzvld000wox479w1jn8dg",
+          "status": "CUARENTENA_CALIDAD",
+          "qty": 120,
+          "moves": 0
+        },
+        "machala": [
+          50,
+          5
+        ],
+        "sales": 0
+      }
+    }
+  ],
+  "result": "PASS"
+}

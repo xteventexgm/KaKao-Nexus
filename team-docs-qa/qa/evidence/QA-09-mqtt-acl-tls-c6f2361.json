@@ -1,0 +1,43 @@
+{
+  "commit": "c6f2361",
+  "at": "2026-12-30T16:54:09.045Z",
+  "scope": "QA-09 parcial: conexion, ACL SUBSCRIBE y TLS. No se publico telemetria ni eventos.",
+  "checks": [
+    {
+      "name": "MQTT5 y ACL suscripcion propia/ajena",
+      "actual": {
+        "connack": 0,
+        "suback": [
+          1,
+          135
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "Credencial incorrecta",
+      "actual": {
+        "connack": 134,
+        "suback": []
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "Acceso anonimo rechazado",
+      "actual": {
+        "connack": 134,
+        "suback": []
+      },
+      "status": "PASS"
+    },
+    {
+      "name": "MQTTS CA y nombre verificados",
+      "actual": {
+        "connack": 0,
+        "tls": true,
+        "suback": []
+      },
+      "status": "PASS"
+    }
+  ]
+}

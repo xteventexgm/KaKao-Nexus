@@ -114,10 +114,19 @@ test('QA-01: venta web, stock y kardex', async ({ page }) => {
 test('QA-02: excursión MQTT, cuarentena ERP y bloqueo venta', async ({ page }) => {
   const f = fixture('QA_CLIMATE');
   expect(f.qr !== process.env.QA_SALE_QR, 'Usar lote separado de venta').toBeTruthy();
-  const ctx = await session(page, 'QA_SELLER');
+  // Optional separate seller for the climate fixture; the previous GYE demo
+  // needed an explicitly authorized, non-site-bound general manager.
+  const prefix = process.env.QA_CLIMATE_SELLER_EMAIL || process.env.QA_CLIMATE_SELLER_PASSWORD
+    ? 'QA_CLIMATE_SELLER' : 'QA_SELLER';
+  const ctx = await session(page, prefix);
   try {
-    assertSaleScope(ctx, f);
+    if (ctx.me.role === 'GERENTE_GENERAL' && ctx.me.siteId == null) {
+      expect(process.env.QA_CLIMATE_GLOBAL_MANAGER, 'Global manager must be explicitly authorized for this demo').toBe('YES');
+    } else {
+      assertSaleScope(ctx, f);
+    }
     const before = await stock(ctx, f.qr, f.warehouse);
+    expect(before.warehouse.siteId, 'Warehouse matches the authorized fixture site').toBe(f.site);
     expect(before.batch.status).toBe('DISPONIBLE');
     expect(before.warehouse.dispatchBlocked).toBe(false);
     expect(before.qty).toBeGreaterThanOrEqual(1);
@@ -128,8 +137,16 @@ test('QA-02: excursión MQTT, cuarentena ERP y bloqueo venta', async ({ page }) 
     await page.reload();
     await page.getByText('Lotes QR y Stock', { exact: false }).first().click();
     await expect(page.getByRole('row').filter({ hasText: f.qr }).getByText('CUARENTENA_CALIDAD', { exact: true })).toBeVisible();
-    await submitSale(page, ctx, f, 409);
-    expect((await stock(ctx, f.qr, f.warehouse)).qty).toBe(before.qty);
+    const denied = await submitSale(page, ctx, f, 409);
+    const rejected = await denied.json();
+    // Do not count a conflict caused by another validation as a quarantine PASS.
+    expect(JSON.stringify(rejected).includes('CUARENTENA_CALIDAD'), 'Conflict must explicitly identify quarantine').toBe(true);
+    await expect(page.getByText('Venta rechazada', { exact: true })).toBeVisible();
+    const after = await stock(ctx, f.qr, f.warehouse);
+    expect(after.batch.status).toBe('CUARENTENA_CALIDAD');
+    expect(after.qty).toBe(before.qty);
+    expect(after.batch.stockMovements.map(m => m.id).sort(), 'No new movement on denied sale')
+      .toEqual(before.batch.stockMovements.map(m => m.id).sort());
     console.log('Adjuntar evidencia MQTT, alerta, sugerencia SCM y trace_id para cierre del escenario.');
   } finally { await ctx.client.dispose(); }
 });
@@ -143,7 +160,22 @@ test('QA-03: OC crítica pendiente y aprobación con huella física', async ({ p
     expect(before.status).toBe('PENDIENTE');
     expect(Number(before.amountUsd)).toBeGreaterThan(2000);
     expect(before.approvalType).toBe('ORDEN_COMPRA');
+    expect(['GERENTE_SEDE', 'GERENTE_GENERAL'].includes(ctx.me.role)).toBe(true);
+    if (ctx.me.siteId != null) expect(before.siteId).toBe(ctx.me.siteId);
     expect(before.requestedBy).not.toBe(ctx.me.id);
+    expect(before.entityType).toBe('purchase_orders');
+    expect(Boolean(before.entityId)).toBe(true);
+    const purchaseOrder = async () => {
+      const orders = await ctx.get('scm/purchase-orders');
+      expect(Array.isArray(orders), 'SCM order list').toBe(true);
+      const po = orders.find(x => x.id === before.entityId);
+      expect(Boolean(po), 'Approval refers to an existing purchase order').toBe(true);
+      expect(po.siteId).toBe(before.siteId);
+      return po;
+    };
+    const poBefore = await purchaseOrder();
+    expect(poBefore.status).toBe('PENDIENTE_APROBACION');
+    expect(Number(poBefore.totalAmount)).toBeGreaterThan(2000);
     await page.goto(ctx.web + '/approvals');
     const card = () => page.getByText(code, { exact: true }).locator('xpath=ancestor::div[contains(@class,"rounded-sm")][1]');
     await expect(card().getByText('PENDIENTE', { exact: true })).toBeVisible();
@@ -153,6 +185,8 @@ test('QA-03: OC crítica pendiente y aprobación con huella física', async ({ p
     expect(after.verificationMethod).toBe('BIOMETRIC_PHYSICAL');
     expect(after.decidedBy).toBe(ctx.me.id);
     expect(after.decidedBy).not.toBe(before.requestedBy);
+    expect(after.entityId).toBe(poBefore.id);
+    await expect.poll(async () => (await purchaseOrder()).status).toBe('APROBADA');
     await page.reload();
     await expect(card().getByText('APROBADA (HUELLA VERIFICADA)', { exact: true })).toBeVisible();
     console.log('Adjuntar evento físico y auditoría; estado API por sí solo no demuestra origen físico.');

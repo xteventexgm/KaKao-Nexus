@@ -22,3 +22,32 @@
 
 ## Antes del ensayo
 Fijar versión, replicar escenario, ordenar pestañas y teléfonos, verificar batería/lector/red/health, evitar datos personales, reservar ambiente resettable. Asignar responsables de recuperación. Ensayo cronometrado: registrar duración por bloque, desvíos, preguntas y mejoras. Fecha objetivo 04/01, dependiente de disponibilidad.
+
+
+## Preparacion de exposicion y ensayo (sin ejecucion nueva) - 2026-12-30 16:00:30 -0500
+
+### Intervencion de Kevin (0:00-3:00)
+
+- 0:00-0:35. Presentar a Aurea Kakao y el problema: registros de clima en papel, control de acceso compartido, compras informales y recepcion sin evidencia. Los BPMN son el escenario de negocio modelado.
+- 0:35-1:35. Mostrar comparacion de los dos procesos AS-IS/TO-BE: cuarentena y bloqueo de despacho; OC critica, segregacion de funciones y recepcion con evidencia. Diferenciar sensor simulado probado y lector fisico pendiente de demostracion.
+- 1:35-2:35. Mostrar [C4 contexto](../architecture/c4-01-context.png), [contenedores](../architecture/c4-02-containers.png) y [despliegue](../architecture/deployment-diagram.png). Explicar una instancia PostgreSQL/TimescaleDB para datos transaccionales y temporales; EMQX para eventos IoT, RabbitMQ y outbox para transacciones asincronas, controles de sede/rol. La vista Cloud es objetivo hasta confirmar URL.
+- 2:35-3:00. Entregar la palabra a Core: "La arquitectura permite relacionar decisiones gerenciales con eventos y transacciones auditables. Ahora mostraremos el flujo de venta y la consistencia del inventario".
+
+### Cierre Kevin + todos (17:00-20:00)
+
+- 17:00-18:00. Mostrar [indice de evidencia](../qa/evidence/README.md). QA-01: venta Web y factura, stock 50 a 49. QA-02: cuarentena de 120 unidades sin perder stock, alerta, SCM y rechazo de venta; simulador y comprobacion posterior de UI. QA-04: 30 intentos, cinco ventas, 25 rechazos por stock, p95 358.02 ms. No confundir con Chaos 20/5/15.
+- 18:00-18:45. QA-09: QoS, ACL/TLS y reconexion local; QA-10: 36 tablas y 142 filas restauradas en BD temporal. H-07: trazabilidad de errores corregida y verificada; H-08: mejora en escaneo de imagen, riesgo residual documentado.
+- 18:45-19:15. Explicar los indicadores gerenciales y relevancia de distinguir ausencia de muestra de cero real. H-02 es incidencia existente, no nueva exigencia.
+- 19:15-20:00. Responder una pregunta o ejecutar un cambio inesperado autorizado, segun indicacion del docente. Si un requisito continua pendiente, decirlo expresamente; no afirmar 15/15. Reservar la evidencia previa como respaldo, no fingir demo en vivo.
+
+### Preparacion y ensayo conjunto
+
+| Bloque | Tiempo asignado | Responsable | Tiempo real | Resultado |
+|---|---|---|---|---|
+| Negocio y BPMN | 3 min | Kevin | Pendiente | No ensayado |
+| Core + Movil | 4 min | Dev 1 / Dev 2 | Pendiente | No ensayado |
+| IoT + huella | 5 min | Auto 1 | Pendiente | No ensayado |
+| BI, IA, Cloud | 5 min | Auto 2 | Pendiente | No ensayado |
+| Calidad y preguntas | 3 min | Kevin / todos | Pendiente | No ensayado |
+
+Antes del ensayo: acordar commit/tag, URL y orden de demo; disponer de fixtures nuevos independientes (no restablecer los usados por QA sin acuerdo), lector autorizado y APK conectado; confirmar evidencia BI/IA y scripts Ops. Para cambio inesperado medir tiempo real, actor y evidencia: regla actualizable autorizada, prueba de rol/sede 403, o degradacion controlada en ambiente demo. Restaurar cambios de configuracion; no apagar servicios compartidos sin coordinacion. Objetivo <60 s solo tras medicion. Ensayo previsto antes de la meta interna 4 de enero; fecha exacta a coordinar con el grupo. No se declara ensayo realizado.

@@ -1,0 +1,31 @@
+{
+  "timestamp": "2026-12-30T16:20:38.967Z",
+  "commit": "c6f2361301fbd0c768e5b82469f2a2610675c2d8",
+  "environment": "http://127.0.0.1:4002/api/v1",
+  "scope": "Una venta API posterior a liberacion H06; no QA01 Web; fixture web y carga reservados",
+  "fixture": "QR-MCH-QUAR-001",
+  "runId": "5b2151db-c987-413e-ba29-fe8f5a35c7cf",
+  "before": {
+    "qty": 25,
+    "status": "DISPONIBLE",
+    "web": 50,
+    "concurrency": 5
+  },
+  "sale": {
+    "http": 201,
+    "traceId": "2f23dcba8aa6c9f66b75f8f9057dba8d",
+    "id": "cmyacd4le000eox01mugftkt9",
+    "orderNumber": "VTA-2026-596152"
+  },
+  "after": {
+    "qty": 24,
+    "web": 50,
+    "concurrency": 5,
+    "saleStatus": "CONFIRMADA",
+    "movementCount": 1,
+    "delta": [
+      -1
+    ]
+  },
+  "status": "FAIL"
+}

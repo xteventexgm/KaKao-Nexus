@@ -1,0 +1,199 @@
+{
+  "commitCore": "c6f2361",
+  "commitWeb": "d2111b4 (mismo arbol versionado web que c6f2361)",
+  "at": "2026-12-30T17:24:18.984Z",
+  "scope": "Validacion visual posterior a cuarentena real MQTT. Sin ventas, sin publicar eventos, sin modificar stock.",
+  "checks": [
+    {
+      "name": "LOGIN_WEB",
+      "status": "PASS",
+      "actual": {
+        "http": 201
+      }
+    },
+    {
+      "name": "ERP_LOTE_CUARENTENA",
+      "status": "PASS",
+      "actual": {
+        "qr": "QR-GYE-COB-001",
+        "quarantine": true,
+        "stock120": true
+      }
+    },
+    {
+      "name": "CERTIFICADO_QR",
+      "status": "FAIL",
+      "actual": {
+        "rule": false,
+        "peak30": false
+      }
+    },
+    {
+      "name": "SCM_REPOSICION",
+      "status": "PASS",
+      "actual": {
+        "rule": true,
+        "suggested": true
+      }
+    },
+    {
+      "name": "TWIN_CUARENTENA",
+      "status": "PASS",
+      "actual": {
+        "gyeQuarantineGroup": 1,
+        "labels": 1
+      }
+    },
+    {
+      "name": "TWIN_ALERTA_PERSISTENTE",
+      "status": "PASS",
+      "actual": {
+        "visible": true,
+        "alertsEndpointRequested": false
+      }
+    }
+  ],
+  "responses": [
+    {
+      "path": "/api/v1/dashboard/drilldown/shrinkage",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/ai-tools/biometric-alerts",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/dashboard/drilldown/sales",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/dashboard/drilldown/procurement",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/dashboard/drilldown/shrinkage",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/dashboard/kpis",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/users/me",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/ai-tools/biometric-alerts",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/dashboard/drilldown/shrinkage",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/erp/products",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/erp/batches",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/dashboard/drilldown/shrinkage",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/ai-tools/biometric-alerts",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/users/me",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/ai-tools/biometric-alerts",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/dashboard/drilldown/shrinkage",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/erp/batches/QR-GYE-COB-001",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/dashboard/drilldown/shrinkage",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/ai-tools/biometric-alerts",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/users/me",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/ai-tools/biometric-alerts",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/dashboard/drilldown/shrinkage",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/scm/suppliers",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/erp/products",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/scm/purchase-orders",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/scm/reorder-suggestions",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/ai-tools/biometric-alerts",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/dashboard/drilldown/shrinkage",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/users/me",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/dashboard/drilldown/shrinkage",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/ai-tools/biometric-alerts",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/sites",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/dashboard/drilldown/shrinkage",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/erp/batches",
+      "http": 200
+    },
+    {
+      "path": "/api/v1/ai-tools/biometric-alerts",
+      "http": 200
+    }
+  ],
+  "result": "PARCIAL"
+}

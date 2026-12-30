@@ -1,0 +1,74 @@
+{
+  "commit": "c6f2361",
+  "at": "2026-12-30T17:14:56.950Z",
+  "scope": "QA-09 sesion MQTT 5 y LWT en sensor simulado env-02; TLS; no biometria ni stock",
+  "checks": [
+    {
+      "name": "SUSCRIPCION_STATUS_QOS1",
+      "status": "PASS",
+      "actual": {
+        "topicFilter": "aureakakao/+/+/+/status"
+      }
+    },
+    {
+      "name": "PUBLICACION_DURANTE_DESCONEXION",
+      "status": "PASS",
+      "actual": {
+        "qos": 1
+      }
+    },
+    {
+      "name": "SESION_REANUDADA",
+      "status": "PASS",
+      "actual": {
+        "sessionPresent": true
+      }
+    },
+    {
+      "name": "BUFFER_RECUPERADO",
+      "status": "PASS",
+      "actual": {
+        "qos": 1,
+        "status": "online",
+        "retain": false
+      }
+    },
+    {
+      "name": "LWT_ABRUPTO",
+      "status": "PASS",
+      "actual": {
+        "qos": 1,
+        "status": "offline",
+        "retain": false
+      }
+    },
+    {
+      "name": "RESTAURAR_STATUS_ONLINE",
+      "status": "PASS",
+      "actual": {
+        "status": "online",
+        "retained": true
+      }
+    },
+    {
+      "name": "STATUS_ONLINE_RECIBIDO",
+      "status": "PASS",
+      "actual": {
+        "qos": 1,
+        "status": "online",
+        "retain": false
+      }
+    },
+    {
+      "name": "STATUS_RETAIN",
+      "status": "PASS",
+      "actual": {
+        "qos": 1,
+        "status": "online",
+        "retain": true
+      }
+    }
+  ],
+  "result": "PASS",
+  "simulatedStatusRestoredOnline": true
+}

@@ -2,7 +2,7 @@
 
 **Versión preliminar** 29/12/2026. Extracción de `team-core/backend/prisma/schema.prisma` en `main` commit `d2111b42`. Tipos Prisma y tipos nativos explícitos; verificar SQL real contra migraciones. Se excluyen campos de relación virtuales Prisma. No incluye esquemas `iot` y `analytics` (pendientes DDL).
 
-**30 tablas; 301 campos; 17 enumeraciones.**
+**31 modelos/tablas de aplicación; 307 campos escalares; 17 enumeraciones.** Actualización del candidato c6f2361: se incorporó `UserPushToken`; la tabla técnica `_prisma_migrations` se excluye del conteo de aplicación y eleva a 32 las tablas public observadas en el restore.
 
 ## sites (`Site`)
 
@@ -540,3 +540,19 @@
 ## Pendientes
 
 Completar esquemas iot y analytics; comprobar migraciones SQL, restricciones e índices, descripción funcional y EXPLAIN ANALYZE contra entorno final.
+
+
+## user_push_tokens (`UserPushToken`) — 2026-12-30 12:43:57 -05:00
+
+Fuente: schema.prisma y migración `20261229000000_add_user_push_tokens` en c6f2361; existencia confirmada por backup/restore, cero filas demo.
+
+| Columna SQL | Campo Prisma | Tipo | Nulo | Restricciones |
+|---|---|---|---|---|
+| `id` | `id` | String | No | PK, @default(cuid()) |
+| `user_id` | `userId` | String | No | FK User, ON DELETE CASCADE |
+| `expo_push_token` | `expoPushToken` | String | No | UK; valor sensible, no incluir en evidencias |
+| `platform` | `platform` | String | No | android/ios según comentario del modelo, no enum SQL |
+| `created_at` | `createdAt` | DateTime | No | @default(now()) |
+| `updated_at` | `updatedAt` | DateTime | No | @updatedAt |
+
+Índice `@@index([userId])`. Relación User 1:N UserPushToken. [Restore integrado](../qa/evidence/QA-10-local-restore-dbeb70288d5648fcb3105b71b0d16df7.json).
