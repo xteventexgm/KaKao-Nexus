@@ -37,3 +37,10 @@ No son incidentes ejecutados ni resultados FAIL. Se registran como preguntas té
 4. `handleQuarantine` crea alerta/reposición y actualiza los lotes; la deduplicación de telemetría debe comprobarse en la ingesta, sin asumir que el handler Core evita alertas duplicadas.
 
 Registrar como incidente técnico únicamente si se reproduce en un ambiente autorizado; conservar evidencia sin datos sensibles.
+
+
+## Actualización posterior (29/12/2026)
+
+Se obtuvo la rama `feat/core-frontend-proposals` commit `34fbf16`. Se preparó fuera del repositorio una copia aislada del backend y contratos, con Compose local restringido a loopback y credenciales aleatorias. Se verificó Node 24.15.0; WSL y Docker no están instalados. Pendiente instalación con reinicio si corresponde, validación de Compose y arranque. No se han ejecutado pruebas de integración ni de carga. Ver [seguimiento de correcciones](../reports/revision-backend-2026-12-29.md).
+
+WSL 3.0.5 y VirtualMachinePlatform instalados según salida de PowerShell del responsable; reinicio pendiente. Instalación de Docker Desktop detenida en la solicitud de aceptación de condiciones del origen msstore. Todavía no hay motor Docker verificado.

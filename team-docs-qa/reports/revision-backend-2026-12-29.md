@@ -37,3 +37,11 @@ Core informa build OK, 18/18 unitarias, 7/7 de integración, 4/4 contenedores sa
 ## Registro de incidencias
 
 Usar [incidentes.md](incidentes.md) como registro vivo. Anotar versión, ambiente, pasos, esperado/observado, severidad, evidencia, responsable, commit de corrección y resultado del retest. Los nuevos casos de regresión no constituyen fallos confirmados. No registrar credenciales, tokens ni datos biométricos.
+
+## Alineación con Ops — revisión adicional (29/12/2026)
+
+Se comparó el backend `34fbf16` con Ops `6f9b28b`. Ambas ramas están disponibles localmente. Main sigue en `d2111b4` y develop en `83f2b6f` en las referencias descargadas. El líder debe fijar la rama de integración; QA no hará merge por su cuenta.
+
+- El backend configura exclusivamente el exportador de trazas OTLP HTTP en `src/instrumentation.ts`. Ops tiene pipelines receptores para trazas, métricas y logs. Proponer exportación OTLP de métricas y logs, acordando nombres/unidades y correlación sin secretos. Prometheus ya tiene scrape del Collector en 8889; el job directo del backend /metrics está comentado y solo se requiere si Ops decide usar el scrape directo, evitando duplicar series.
+- El Compose del backend ya declara OTEL_EXPORTER_OTLP_ENDPOINT y OTEL_SERVICE_NAME en environment, pero no fija un endpoint efectivo ni conecta el backend con la red externa de Ops. Mantener el Compose local aislado; acordar Compose integrado/override que una backend a kakao-nexus-net con endpoint http://otel-collector:4318 y las dependencias adecuadas, sin duplicar bases ni puertos.
+- QA deberá evidenciar trazas, métricas, logs y correlación en Tempo/Prometheus/Loki/Grafana tras arrancar el ambiente integrado. Esta revisión es estática, no prueba transporte real.
