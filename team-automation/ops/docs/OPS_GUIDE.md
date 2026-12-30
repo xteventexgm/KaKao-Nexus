@@ -2,7 +2,7 @@
 
 > **Autor / Responsable:** Equipo 2 — Automatizador 2 (BI, IA, DevOps & Cloud)  
 > **Rama:** `feat/ai-bi-ops-cortex`  
-> **Última actualización documental:** 29 de diciembre de 2026 (alineado con `origin/main` `d2111b4`, `origin/feat/core-frontend-proposals` `159c724` y `origin/docs/qa-kevin` `82b4830`)  
+> **Última actualización documental:** 30 de diciembre de 2026 (alineado con `origin/main` `90accd0`: incluye PR #1, #2, #3, #4 y #6)  
 > **Última verificación en vivo del stack:** 28 de diciembre de 2026  
 > **Ámbito:** Aislado completamente dentro de `team-automation/ops/` (sin modificar archivos de Equipo 1, Auto 1, Equipo 3 ni `packages/contracts/`).
 
@@ -17,7 +17,7 @@ Esta guía responde de forma directa las 4 preguntas clave sobre todo lo que se 
 | Ruta | Tipo | Propósito |
 |---|---|---|
 | `docker-compose.yml` | Compose v2 (perfiles) | Orquesta los 9 contenedores divididos en perfil base, `observability` y `bi` |
-| `.env.example` | Plantilla de entorno | Variables de puertos, credenciales dev y zona horaria (`America/Guayaquil`). *Nunca se sube `.env` real* |
+| `.env.example` | Plantilla de entorno | Variables de puertos, credenciales obligatorias (`CHANGE_ME_*`, cero defaults embebidos tras limpieza GitGuardian) y zona horaria (`America/Guayaquil`). *Nunca se sube `.env` real* |
 | `postgres/init-schemas.sql` | SQL idempotente | Activa `timescaledb` y `pgcrypto`, y crea los esquemas `iot` y `analytics` (alineado con `team-core/backend`) |
 | `otel/otel-collector-config.yaml` | Config OTel Collector | Pipelines OTLP para trazas, métricas y logs + extensión `health_check` + métricas internas en `0.0.0.0:8888` |
 | `prometheus/prometheus.yml` | Config Prometheus | Scrape cada `15 s` de Prometheus, OTel Collector (`:8889` y `:8888`), Tempo y Loki. Documenta estrategia **OTLP push sin doble scrape** (`REQ-QA-10`) |
@@ -25,7 +25,7 @@ Esta guía responde de forma directa las 4 preguntas clave sobre todo lo que se 
 | `tempo/tempo.yaml` | Config Tempo 2.6 | Receptores OTLP gRPC (`:4317`) y HTTP (`:4318`), almacenamiento local, retención `168 h` (7 días) |
 | `grafana/provisioning/datasources/datasources.yml` | Provisioning Grafana | Registra automáticamente `Prometheus` (default), `Tempo` y `Loki` con correlación cruzada por `trace_id` |
 | `grafana/provisioning/dashboards/dashboards.yml` | Provisioning Grafana | Apunta Grafana a `/var/lib/grafana/dashboards` dentro de la carpeta **KAKAO NEXUS** |
-| `grafana/dashboards/kakao-nexus-overview.json` | Dashboard Grafana | Tablero **KAKAO NEXUS — Salud & OpenTelemetry** (`uid: kakao-nexus-overview`, `version: 2`, 11 paneles: salud OTel + métricas `kakao_nexus_*` por servicio) |
+| `grafana/dashboards/kakao-nexus-overview.json` | Dashboard Grafana | Tablero **KAKAO NEXUS — Salud & OpenTelemetry** (`uid: kakao-nexus-overview`, `version: 3`, 13 paneles: salud OTel + `kakao_nexus_*` + HTTP requests/s y latencia p95) |
 | `scripts/backup.sh` | Script Bash | Respaldo binario `pg_dump -Fc` hacia `./backups/` (sin flag `-t` para no corromper el binario) |
 | `scripts/restore-test.sh` | Script Bash | Restaura un `.dump` en base temporal, valida esquemas y compara conteos de filas antes de borrarla |
 | `README.md` | Guía rápida | Comandos de arranque, tabla de puertos y conexión OTel del backend |
@@ -70,17 +70,17 @@ Esta guía responde de forma directa las 4 preguntas clave sobre todo lo que se 
 
 | Servicio | Host / URL | Propósito / Acceso |
 |---|---|---|
-| PostgreSQL 18 + TimescaleDB | `localhost:5432` | `postgresql://kakao_app:dev_only_local_pass@localhost:5432/kakao_nexus` *(cambiar en prod)* |
-| Redis 7 | `localhost:6379` | `redis://:dev_only_redis_pass@localhost:6379` *(cambiar en prod)* |
-| RabbitMQ AMQP | `localhost:5672` | `amqp://kakao_mq:dev_only_mq_pass@localhost:5672` *(cambiar en prod)* |
-| RabbitMQ Management UI | `http://localhost:15672` | Inspección de exchanges, colas y DLQ (`kakao_mq` / `dev_only_mq_pass`) |
+| PostgreSQL 18 + TimescaleDB | `localhost:5432` | `postgresql://kakao_app:<POSTGRES_PASSWORD>@localhost:5432/kakao_nexus` *(desde `.env`)* |
+| Redis 7 | `localhost:6379` | `redis://:<REDIS_PASSWORD>@localhost:6379` *(desde `.env`)* |
+| RabbitMQ AMQP | `localhost:5672` | `amqp://kakao_mq:<RABBITMQ_PASSWORD>@localhost:5672` *(desde `.env`)* |
+| RabbitMQ Management UI | `http://localhost:15672` | Inspección de exchanges, colas y DLQ (`RABBITMQ_USER` / `RABBITMQ_PASSWORD` en `.env`) |
 | OTel Collector (gRPC / HTTP) | `localhost:4317` / `localhost:4318` | Ingesta OTLP (en red interna usar `http://otel-collector:4318`) |
 | OTel Collector (Métricas app) | `http://localhost:8889/metrics` | Métricas de aplicaciones convertidas con namespace `kakao_nexus` |
 | OTel Collector (Health) | `http://localhost:13133` | `200 {"status":"Server available"}` |
 | Tempo | `http://localhost:3200/ready` | `200 ready` — API de consulta de trazas |
 | Loki | `http://localhost:3100/ready` | `200 ready` — API de consulta e ingesta OTLP (`/otlp`) |
 | Prometheus | `http://localhost:9090/-/ready` | `200 Prometheus Server is Ready.` — UI y API de métricas |
-| Grafana | `http://localhost:3002` | `admin` / `dev_only_grafana_pass` — Datasources `prometheus`, `tempo`, `loki` + tablero `kakao-nexus-overview` |
+| Grafana | `http://localhost:3002` | `GRAFANA_ADMIN_USER` / `GRAFANA_ADMIN_PASSWORD` (en `.env`) — Datasources `prometheus`, `tempo`, `loki` + tablero `kakao-nexus-overview` (`v3`) |
 | Metabase OSS | `http://localhost:3001` | `GET /api/health` → `200 {"status":"ok"}` — UI de BI |
 
 > Puertos respetados y libres para otros equipos: `3000` (Web Next.js), `4000` (Backend NestJS), `8001` (`ai-assistant-svc`), `8081` (Expo), `1883`/`8883` (EMQX Auto 1).
@@ -90,7 +90,7 @@ Esta guía responde de forma directa las 4 preguntas clave sobre todo lo que se 
 - **Correlación automática en Grafana:**
   - `Loki → Tempo`: `derivedFields` extrae `trace_id` / `traceId` (16–32 hex o UUID 36 chars) desde los logs y enlaza a la traza en Tempo.
   - `Tempo → Loki` y `Tempo → Prometheus`: `tracesToLogsV2` y `tracesToMetrics` configurados automáticamente.
-- **Tablero en Grafana (`uid: kakao-nexus-overview`, `version: 2`):** 11 paneles con estado de targets (`up`), spans/logs/metric points aceptados y rechazados, tasa de ingesta OTLP de aplicaciones y conteo de series `kakao_nexus_*` por `service_name`.
+- **Tablero en Grafana (`uid: kakao-nexus-overview`, `version: 3`):** 13 paneles con estado de targets (`up`), spans/logs/metric points aceptados y rechazados, tasa de ingesta OTLP de aplicaciones, conteo de series `kakao_nexus_*` por `service_name`, **HTTP requests/s por método y código** y **latencia HTTP p95 (ms)**.
 
 ---
 
@@ -141,12 +141,13 @@ flowchart LR
    - `metabase` espera a que `postgres-timescale` pase su healthcheck (`condition: service_healthy`) antes de arrancar.
 2. **Bootstrap autónomo de PostgreSQL (`init-schemas.sql`):**
    - Al crearse el volumen `kakao_pgdata` por primera vez, PostgreSQL ejecuta `01-init-schemas.sql`, habilita `timescaledb` y `pgcrypto`, y crea los esquemas `iot` y `analytics`. Así `ops/` no depende de que `feat/core-complete` esté mergeado.
-3. **Pipeline OpenTelemetry (alineado con `REQ-QA-10` y Core `159c724`):**
+3. **Pipeline OpenTelemetry (alineado con `REQ-QA-10`, Core `11ad161` en `main` `90accd0` y protocolo `retest-ops-42d6b92.md`):**
    - Todos los datos pasan por `memory_limiter` (`256 MiB`, spike `64 MiB`) y `batch` (`timeout: 2s`, `send_batch_size: 512`) antes de exportarse.
-   - **Estrategia de métricas sin duplicidad:** `team-core/backend/src/instrumentation.ts` (en `159c724`) envía **trazas (`/v1/traces`), métricas (`/v1/metrics` cada `15 s`) y logs (`/v1/logs` con `emitOtelAuditLog`)** vía OTLP HTTP hacia `http://otel-collector:4318`. Por ello, `prometheus.yml` **no** realiza scrape directo `/metrics` contra `backend:4000`, evitando series duplicadas con `otel-collector:8889`.
+   - **Estrategia de métricas sin duplicidad:** `team-core/backend/src/instrumentation.ts` (en `11ad161`) envía **trazas (`/v1/traces`), métricas de baja cardinalidad (`/v1/metrics` cada `15 s`: `http_server_requests_total` y `http_server_request_duration_ms`, sin `trace_id` en labels) y logs sanitizados (`/v1/logs` en `res.on('finish')` para `201`/`403` + `emitOtelAuditLog`)** vía OTLP HTTP hacia `http://otel-collector:4318`. Por ello, `prometheus.yml` **no** realiza scrape directo `/metrics` contra `backend:4000`, evitando series duplicadas con `otel-collector:8889`.
    - **Ajuste aplicado en `0.114.0`:** por defecto `otelcol-contrib` enlazaba sus métricas internas (`:8888`) solo a `localhost`, impidiendo el scrape desde Prometheus. Se fijó `service.telemetry.metrics.address: "0.0.0.0:8888"`, dejando `5/5` targets en `up`.
-4. **Integración sin duplicados con Core (`REQ-QA-09`) y regla PostgreSQL 18:**
-   - Core publicó `team-core/backend/docker-compose.ops-integration.yml` (en `159c724`), que se une a la red externa `kakao-nexus-net` sin duplicar PostgreSQL, Redis, RabbitMQ ni volúmenes.
+4. **Integración sin duplicados con Core (`REQ-QA-09`), limpieza GitGuardian y regla PostgreSQL 18:**
+   - Core publicó `team-core/backend/docker-compose.ops-integration.yml` (actualizado en `11ad161` a `node:24-alpine` con healthcheck `fetch` nativo), que se une a la red externa `kakao-nexus-net` sin duplicar PostgreSQL, Redis, RabbitMQ ni volúmenes.
+   - **Cero contraseñas embebidas (GitGuardian):** `team-automation/ops/docker-compose.yml` exige explícitamente `POSTGRES_PASSWORD`, `REDIS_PASSWORD`, `RABBITMQ_PASSWORD` y `GRAFANA_ADMIN_PASSWORD` desde `--env-file team-automation/ops/.env` (ver `.env.example`), igual que los Compose de Core (`11ad161`).
    - Nuestro volumen de `timescale/timescaledb:latest-pg18` se monta en `/var/lib/postgresql` (cumpliendo el requisito de PostgreSQL 18 confirmado por Core).
 5. **Respaldo y Restauración (`backup.sh` / `restore-test.sh`):**
    - `backup.sh` ejecuta `docker exec` **sin** `-t` (pseudo-TTY) para evitar que se corrompa el stream binario de `pg_dump -Fc`.

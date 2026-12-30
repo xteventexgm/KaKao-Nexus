@@ -6,10 +6,10 @@
 #   - observability:         OTel Collector, Tempo, Loki, Prometheus, Grafana
 #   - bi:                    Metabase OSS (puerto 3001)
 #
-# Uso rapido desde la raiz del monorepo:
-#   docker compose -f team-automation/ops/docker-compose.yml up -d
-#   docker compose -f team-automation/ops/docker-compose.yml --profile observability up -d
-#   docker compose -f team-automation/ops/docker-compose.yml --profile observability --profile bi up -d
+# Uso rapido desde la raiz del monorepo (copiar .env.example -> .env primero):
+#   docker compose --env-file team-automation/ops/.env -f team-automation/ops/docker-compose.yml up -d
+#   docker compose --env-file team-automation/ops/.env -f team-automation/ops/docker-compose.yml --profile observability up -d
+#   docker compose --env-file team-automation/ops/.env -f team-automation/ops/docker-compose.yml --profile observability --profile bi up -d
 #
 # Nota: Este compose vive en team-automation/ops/ para no interferir con
 # otros sub-equipos. El docker-compose.yml raiz se ensamblara al integrar
@@ -29,7 +29,7 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-kakao_nexus}
       POSTGRES_USER: ${POSTGRES_USER:-kakao_app}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dev_only_local_pass}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD en .env}
       TZ: ${TZ:-America/Guayaquil}
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
@@ -48,13 +48,13 @@ services:
     image: redis:7-alpine
     container_name: kakao-redis
     restart: unless-stopped
-    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:-dev_only_redis_pass}"]
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?Defina REDIS_PASSWORD en .env}"]
     ports:
       - "${REDIS_PORT:-6379}:6379"
     volumes:
       - kakao_redisdata:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-dev_only_redis_pass}", "ping"]
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:?Defina REDIS_PASSWORD en .env}", "ping"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -67,7 +67,7 @@ services:
     restart: unless-stopped
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-kakao_mq}
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-dev_only_mq_pass}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Defina RABBITMQ_PASSWORD en .env}
     ports:
       - "${RABBITMQ_PORT:-5672}:5672"
       - "${RABBITMQ_MGMT_PORT:-15672}:15672"
@@ -163,7 +163,7 @@ services:
     restart: unless-stopped
     environment:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
-      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-dev_only_grafana_pass}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Defina GRAFANA_ADMIN_PASSWORD en .env}
       GF_USERS_ALLOW_SIGN_UP: "false"
       TZ: ${TZ:-America/Guayaquil}
     ports:
