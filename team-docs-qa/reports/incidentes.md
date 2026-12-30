@@ -75,3 +75,8 @@ Trivy 0.77.0 sobre imagen backend 159c724 reporta 512 registros (1 critica, 119 
 ## H-06 retest - 2026-12-29 22:39:31 -05:00
 
 API backend local 159c724: 12/12 PASS (fixture cuarentena 25, solicitud pendiente, autoaprobacion 403 con auditoria, gerente general aprueba, lote DISPONIBLE con 25, fixtures web 50 y concurrencia 5 sin cambios). [Evidencia](../qa/evidence/retest-h06-159c724.json). Cierre del ciclo API local; interfaz web/movil y firma biometrica fisica pendientes. No se hizo reset ni se altero entorno 34fbf16.
+
+
+## H-02 ampliacion y KPI06 - 2026-12-29 22:57:17 -05:00
+
+API Core 159c724, SEDE-MCH tras H-06, 200: KPI01 value=0, hasData=false, denominator=0, status=ROJO, ausencia de note; contradice descripcion general §7.4 (AMBAR con nota sin datos). Solicitar a Core/lider aclarar y mantener UI Sin datos. KPI06 incluye una aprobacion de liberacion de cuarentena (denominator=1) aunque ninguna OC fue decidida; el codigo no filtra approvalType. Solicitar definicion y ajuste si debe medir solo OC. [Evidencia](../qa/evidence/kpi-contract-159c724.json). No se modifica codigo Core ni se declara defecto definitivo de formula hasta criterio gerencial. Ver [catalogo](../data-model/catalogo-kpi.md).

@@ -93,3 +93,12 @@ Backend 159c724: H-07 corregido y verificado QA (8/8 rechazos con trazabilidad e
 H-06 / REQ-QA-06: ciclo API local 159c724 12/12 PASS, stock 25 conservado. Pendiente UI/movil y biometria fisica. Fixture web 50 y concurrencia 5 verificados intactos.
 
 H-08 / REQ-QA-14: Trivy imagen backend 159c724, 1 critica/119 altas en 512 registros. Solicitar a Core revisar seis altas en dependencias propias (OpenTelemetry, deepmerge-ts, effect) y junto con Ops base Debian/npm global (1 critica y 90 altas Debian, 23 altas npm); valorar versiones compatibles, aplicabilidad y excepciones justificadas. Entregar commit, nueva imagen identificada por digest, retest migracion/seed, OTLP, regresion y nuevo reporte. No aplicar cambios forzados ni atribuir explotacion sin evidencia. [Detalle de seguridad](../qa/security/README.md).
+
+
+## Respuesta a Auto 2 / Ops - 2026-12-29 22:57:17 -05:00
+
+Recibido feat/ai-bi-ops-cortex 42d6b924be87c7f3c1543c6ecfca9fbf1ce9eee1, fecha commit 2026-12-29 22:35:42 -05, leido PENDIENTES_Y_DEPENDENCIAS.md. Ops reporta configuracion alineada con Core 159c724 y QA 82b4830; no se ha ejecutado integracion.
+
+Equipo 3: BPMN AS-IS/TO-BE y C4 listos en docs/qa-kevin para revision e integracion por lider. QA ha avanzado hasta 0cd1a55 (15/15 smoke, H07 8/8, CORS 4/4, H06 12/12, Gitleaks 0, Trivy H08 abierto, QA10 restore aislado PASS). No requiere repetir QA desde cero. Catalogo 10 KPI actualizado para BI en [catalogo-kpi.md](../data-model/catalogo-kpi.md); metas comprobadas contra codigo, diferencias de negocio a aprobar (KPI01/03/04/05/06/08/09/10 y periodo); evidencia API de KPI01 y KPI06. Auto 2 puede avanzar con vistas de reconciliacion, no congelar formulas definitivas aun. Solicitar a lider/Core/BI confirmar criterios y responder H05 politica evidencia.
+
+REQ-QA-09/10: proponer sesion conjunta con Auto 2 usando stack integrado autorizado, refs Core 159c724 + Ops 42d6b92 o sucesores, sin alterar nuestros dos stacks locales. [Protocolo](../qa/retest-ops-42d6b92.md). QA-10 restore integrado sigue pendiente; Auto 1 aporta telemetria/huella y dados IoT; Auto 2 aporta ETL/DDL BI y Metabase. Requerir URL/puertos y ventana de pruebas, usuarios demo, fixtures, logs y evidencias sanitizadas. Lider decide merge a main; QA no fusiona ramas ajenas.

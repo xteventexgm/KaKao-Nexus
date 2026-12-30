@@ -43,3 +43,8 @@ Validar claves surrogate o naturales, dimensiones, correspondencias de lote/prov
 
 ## Rendimiento
 En `qa/evidence/backend-explain-analyze.md` Dev 1 reportó planes de índice parcial outbox y CRM por sede/segmento, entre otros. Requerir consulta completa, tamaños de tabla, cardinalidad, versión, fecha y EXPLAIN (ANALYZE, BUFFERS) de SELECT seguro en BD demo. No ejecutar EXPLAIN ANALYZE de operaciones de escritura contra datos compartidos. Para IoT/BI agregar consultas reales por dispositivo/intervalo y filtros de sede/fecha al disponer de DDL.
+
+
+## Dependencia Auto 2 - 2026-12-29 22:57:17 -05:00
+
+Ops 42d6b92 requiere confirmacion KPI antes de congelar vistas. Se publico [catalogo de reconciliacion Core 159c724](catalogo-kpi.md), diez formulas y metas observadas, denominador, semaforo y decisiones pendientes. Para ETL usar granos definidos arriba como propuesta; precisar fuentes adicionales de inventory_stocks, approval_requests, opportunities y productos/costos para cubrir KPI03/04/06/07/08. No congelar DDL/semantica hasta acordar discrepancias con lider y Auto 2. Mientras no exista iot.telemetry_climate, representar sin datos, no fabricar filas.
