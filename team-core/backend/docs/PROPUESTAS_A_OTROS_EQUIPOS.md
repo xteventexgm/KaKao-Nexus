@@ -301,6 +301,7 @@ docker compose --env-file team-core/backend/.env -f team-core/backend/docker-com
   - Nuevas métricas OTLP push (sin `trace_id` en etiquetas): `http_server_requests_total` (contador) y `http_server_request_duration_ms` (histograma) por `http_method` y `http_status_code`.
   - Nuevo log OTLP `INFO`/`WARN`/`ERROR` sanitizado en `res.on('finish')` (omite `/api/v1/health/live`, cero tokens/payloads), garantizando que tanto **ventas `201`** como **rechazos `403`** queden correlacionados por `trace_id` en **Loki**, **Tempo**, **Prometheus** y **Grafana v2** durante la sesión conjunta `retest-ops-42d6b92.md`.
 - **Healthchecks Compose sin `curl`:** actualizados `docker-compose.dev.yml` y `docker-compose.ops-integration.yml` para usar `fetch` nativo de Node 24.
+- **Limpieza GitGuardian en PR #5 (`2026-12-29 23:39 -05:00`, commit `d43a381`):** se eliminaron todas las contraseñas/claves por defecto de `docker-compose.dev.yml`, `docker-compose.ops-integration.yml` y `.env.example`, y se consolidó `feat/core-frontend-proposals` en un único commit limpio para pasar GitGuardian. Todo `.env` local debe incluir ahora `POSTGRES_PASSWORD`, `REDIS_PASSWORD`, `RABBITMQ_PASSWORD`, `INTERNAL_API_KEY` y `JWT_SECRET` (ver plantilla actualizada en `team-core/backend/.env.example`).
 
 ### 8.3 Evidencia de verificación (`2026-12-29 23:28–23:33 -05:00`)
 
@@ -328,7 +329,7 @@ docker compose --env-file team-core/backend/.env -f team-core/backend/docker-com
 ### 8.5 Fila lista para copiar al historial de Equipo 3
 
 ```markdown
-| 2026-12-29 23:33:43 -05:00 | v1.2 / Dev 1 (Backend) | `H-08`, `KPI-01`, `KPI-06`, `REQ-QA-10` en `feat/core-frontend-proposals` (post `159c724`): Dockerfile `node:24-alpine` sin `npm`/`npx`/`yarn` global (`NO_GLOBAL_NPM`, digest `sha256:d9d3a17bbabe20456d4bcadd4cc5c453ecdbc9e3101cb3f16c918f928b4a51de`), OTel `sdk-node@0.303.0` + `auto-instrumentations-node@0.85.0`, overrides `deepmerge-ts@8.0.3` y `effect@3.22.6` (`npm audit --omit=dev`: `56→1`, excepción justificada `zod@3.24.2`), `KPI-01` sin datos (`AMBAR`+`note`), `KPI-06` filtro `ORDEN_COMPRA`, métricas/logs OTLP HTTP `201` (baja cardinalidad). Evidencia: build OK, `23/23` unit, `8/8` integración, `4/4` Alpine healthy. Ver `team-core/backend/docs/PROPUESTAS_A_OTROS_EQUIPOS.md` §8. | Corregido reportado (reescaneo Trivy y retest QA pendientes) |
+| 2026-12-29 23:39:00 -05:00 | v1.2 / Dev 1 (Backend) | `H-08`, `KPI-01`, `KPI-06`, `REQ-QA-10` y limpieza GitGuardian en `feat/core-frontend-proposals` (`d43a381` consolidado): Dockerfile `node:24-alpine` sin `npm`/`npx`/`yarn` global (`NO_GLOBAL_NPM`, digest `sha256:d9d3a17bbabe20456d4bcadd4cc5c453ecdbc9e3101cb3f16c918f928b4a51de`), OTel `sdk-node@0.303.0` + `auto-instrumentations-node@0.85.0`, overrides `deepmerge-ts@8.0.3` y `effect@3.22.6` (`npm audit --omit=dev`: `56→1`, excepción justificada `zod@3.24.2`), `KPI-01` sin datos (`AMBAR`+`note`), `KPI-06` filtro `ORDEN_COMPRA`, métricas/logs OTLP HTTP `201`, y Compose sin contraseñas por defecto (`POSTGRES_PASSWORD`, `REDIS_PASSWORD`, `RABBITMQ_PASSWORD`, `INTERNAL_API_KEY`, `JWT_SECRET` en `.env`). Evidencia: build OK, `23/23` unit, `8/8` integración, `4/4` Alpine healthy. Ver `team-core/backend/docs/PROPUESTAS_A_OTROS_EQUIPOS.md` §8. | Corregido reportado (reescaneo Trivy y retest QA pendientes) |
 ```
 
 
