@@ -48,3 +48,10 @@ Kevin reporto build Docker exitoso (225.9 s), 4/4 servicios del nuevo proyecto h
 ## Segundo retest - 2026-12-29 22:39:31 -05:00
 
 H-06 API local 12/12 PASS, cuarentena a disponible con stock 25, solicitud SoD y auditoria comprobadas; web 50 y concurrencia 5 permanecen intactas. [JSON](evidence/retest-h06-159c724.json). No resetear para conservar evidencia. El ciclo UI y firma fisica siguen pendientes. Trivy imagen ejecutado por Kevin, 1 critica y 119 altas; [detalle](security/README.md), pendiente tratamiento y reescaneo. QA-01 web y carga nueva ref pendientes.
+
+
+## Regresion QA-04 y QA-01 - 2026-12-29 23:09:26 -05:00
+
+- QA-04 PASS: 30/5/25, cero inesperadas, stock 0, p95 234.44 ms, cinco kardex y cinco facturas. Retest lectura 10/10 PASS. [Resultados](load-k6/README.md).
+- QA-01 PASS: web d2111b4 contra Core 159c724, 1/1 Playwright, stock 50->49, una venta facturada y movimiento, 7/7 comprobaciones posteriores. [Resultados](e2e-playwright/README.md).
+- Sin nuevas incidencias en estos flujos. No se reseteo, los fixtures de carga y venta quedaron consumido/parcialmente consumido. Siguen pendientes QA-02, QA-03, IoT deduplicacion integrada, OTel y tratamiento H-08.

@@ -102,3 +102,8 @@ Recibido feat/ai-bi-ops-cortex 42d6b924be87c7f3c1543c6ecfca9fbf1ce9eee1, fecha c
 Equipo 3: BPMN AS-IS/TO-BE y C4 listos en docs/qa-kevin para revision e integracion por lider. QA ha avanzado hasta 0cd1a55 (15/15 smoke, H07 8/8, CORS 4/4, H06 12/12, Gitleaks 0, Trivy H08 abierto, QA10 restore aislado PASS). No requiere repetir QA desde cero. Catalogo 10 KPI actualizado para BI en [catalogo-kpi.md](../data-model/catalogo-kpi.md); metas comprobadas contra codigo, diferencias de negocio a aprobar (KPI01/03/04/05/06/08/09/10 y periodo); evidencia API de KPI01 y KPI06. Auto 2 puede avanzar con vistas de reconciliacion, no congelar formulas definitivas aun. Solicitar a lider/Core/BI confirmar criterios y responder H05 politica evidencia.
 
 REQ-QA-09/10: proponer sesion conjunta con Auto 2 usando stack integrado autorizado, refs Core 159c724 + Ops 42d6b92 o sucesores, sin alterar nuestros dos stacks locales. [Protocolo](../qa/retest-ops-42d6b92.md). QA-10 restore integrado sigue pendiente; Auto 1 aporta telemetria/huella y dados IoT; Auto 2 aporta ETL/DDL BI y Metabase. Requerir URL/puertos y ventana de pruebas, usuarios demo, fixtures, logs y evidencias sanitizadas. Lider decide merge a main; QA no fusiona ramas ajenas.
+
+
+## Regresion QA - 2026-12-29 23:09:26 -05:00
+
+Core 159c724, QA-04 PASS 30/5/25 y QA-01 Web d2111b4 PASS con fixture QR-MCH-WEB-001 50->49. Se cumplieron los criterios de las fixtures solicitadas REQ-QA-02/13 en este ambiente local. No hay nueva correccion requerida para esos dos casos. No reutilizar fixtures sin autorizacion; verificar en version final integrada. [Informe y evidencias](../reports/informe-pruebas.md).

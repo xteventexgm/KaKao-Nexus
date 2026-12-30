@@ -48,3 +48,8 @@ El script smoke-web-qa.mjs prueba login real, dashboard y visualizacion de KPI-0
 ## QA-01 ejecutado - 29/12/2026 21:44:08
 
 1/1 PASS, Chromium headless (QA_HEADLESS=YES), sin reintentos, duracion 4954 ms. Fixture nuevo generado por prepare-sale-fixture.mjs (solo loopback, exige confirmacion demo; muta unicamente el entorno demo; no ejecutar en produccion). Crea lote unico, OC de USD 2 y recepcion simulada sin foto con 2 unidades; verificar politica H-05 antes de extrapolar. La prueba QA-01 existente hizo venta de una unidad por interfaz (HTTP 201), verifico stock y kardex, confirmacion visible; consulta posterior confirmo factura. Ver [reporte](../evidence/QA-01-web-sale-2026-12-29.json) y [fixture](../evidence/web-sale-fixture-13f6f19d-2540-411e-a2e5-558fbbb8618f.json). No repetir en fixture ya utilizado sin reservar uno nuevo; QA-02/03 no ejecutados.
+
+
+## Regresion QA-01 - 2026-12-29 23:09:26 -05:00
+
+Web snapshot d2111b4 (servidor local 127.0.0.1:3003, NEXT_PUBLIC_API_URL=127.0.0.1:4001/api/v1 configurado en proceso, no cambio versionado del frontend), Core 159c724. Fixture QR-MCH-WEB-001 BOD-MCH-B, usuario gerente MCH, cliente demo CLI-B2B-001. Playwright Chromium 1/1 PASS, 6159 ms, 0 retries, respuesta de venta HTTP 201 y origen API esperado, confirmacion UI, stock 50->49 y kardex -1, consulta posterior 7/7 PASS incluida factura EMITIDA (venta FACTURADA). Lote de concurrencia permanece 0. [Evidencia sanitizada](../evidence/QA-01-web-sale-159c724.json). No ejecutar QA-01 de nuevo con expectativa inicial 50 sin fixture autorizado. QA-02/03 no ejecutados, siguen pendientes disparadores externos fisicos.

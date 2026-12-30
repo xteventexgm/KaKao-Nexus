@@ -1,7 +1,9 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve,dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-const base='http://127.0.0.1:4000/api/v1';
+const targets={'34fbf16dbd44eddd1c26395abf89669e78ef8ccc':'http://127.0.0.1:4000/api/v1','159c724d1f1d2af3692e16bf08e9cd09e3885a74':'http://127.0.0.1:4001/api/v1'};
+const base=targets[process.env.QA_COMMIT];
+if(!base)throw Error('Unknown QA commit/isolated target');
 const runId=process.argv[2];
 if(!/^[0-9a-f-]{36}$/.test(runId||'')||process.env.QA_TEST_CONFIRM!=='FIXTURE_DEMO_AUTORIZADO'||!process.env.QA_DEMO_PASSWORD||!process.env.QA_COMMIT)throw Error('Requires local demo authorization, run ID and deployed commit.');
 const evidence=resolve(dirname(fileURLToPath(import.meta.url)),'../evidence');
@@ -27,7 +29,7 @@ const report={runId,timestamp:new Date().toISOString(),commit:original.commit,or
   k6Counts:metrics.sale_attempts?.count===30&&metrics.sales_201?.count===5&&metrics.sales_409?.count===25&&metrics.stock_conflicts?.count===25&&metrics.sales_unexpected?.count===0&&metrics.final_stock_zero?.value===1,
   initialFixture:original.before.qty===5&&original.before.sales===0&&original.before.kardex===0,
   finalStockZero:Number(row.qtyOnHand)===0,
-  fiveUniqueOrders:sales.length===5&&all.length===5&&ids.size===5,
+  fiveUniqueOrders:sales.length===5&&all.filter(s=>s.items?.some(i=>i.batchId===batch.id)).length===5&&ids.size===5,
   fiveValidOrderItems:sales.length===5&&sales.every(s=>s.items?.length===1&&Number(s.items[0].qty)===1&&s.items[0].batchId===batch.id),
   validOrderStates:sales.length===5&&sales.every(s=>s.status==='CONFIRMADA'||(s.status==='FACTURADA'&&invoices.some(i=>i.salesOrderId===s.id&&i.status==='EMITIDA'))),
   fiveIssuedInvoices:invoices.length===5&&new Set(invoices.map(i=>i.salesOrderId)).size===5&&invoices.every(i=>i.status==='EMITIDA'),

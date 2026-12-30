@@ -33,3 +33,6 @@ Actualizacion 29/12/2026 21:59:46 UTC-05:00: QA-12 npm audit ejecutado en backen
 
 
 Actualizacion 29/12/2026 22:05:58 UTC-05:00: QA-10 PASS local, 8/8 etapas, 5/5 comparaciones, 32 tablas/129 filas, fuente estable y temporales eliminados. [Evidencia](evidence/QA-10-local-restore-36d1a95768a44b03af0fde3ca6026ccb.json). Repetir restore con version integrada y datos IoT/analytics poblados.
+
+
+Actualizacion 2026-12-29 23:09:26 -05:00 : QA-01 y QA-04 retests PASS sobre Core 159c724 (Web d2111b4). QA-01 stock 50->49 y factura; QA-04 30 intentos, 5 ventas facturadas, 25 conflictos de stock, stock cero, p95 234.44 ms, kardex consistente. [Informe](../reports/informe-pruebas.md). H-06 y H-07 API local aprobados; QA-02/03, integracion Ops y tratamiento H-08 pendientes.

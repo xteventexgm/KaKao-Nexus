@@ -103,3 +103,13 @@ Snapshot 159c724, 4001, stack nuevo y anterior saludables segun consola de Kevin
 ## Avance QA-12 y H-06 - 2026-12-29 22:39:31 -05:00
 
 Trivy imagen 159c724: 512 registros, 1 critica y 119 altas (OS 91 critico/alto y Node 29 altas); H-08 abierto. [Detalle](../qa/security/README.md). H-06 API local 12/12 PASS y fixtures independientes 50/5 intactas, liberacion demo con stock 25; [evidencia](../qa/evidence/retest-h06-159c724.json). Se espera UI/movil y hardware para validar el proceso integral. No equivale a QA-01 E2E ni QA-03 fisico.
+
+
+## Regresion funcional - 2026-12-29 23:09:26 -05:00
+
+| Caso | Baseline 34fbf16 | Backend 159c724 | Resultado local |
+|---|---|---|---|
+| QA-04 k6 | 30 intentos / 5 exitos / 25 conflictos; p95 225.26 ms | 30/5/25; p95 234.44 ms; 5 facturas, 5 kardex, stock 0; lectura 10/10 PASS | PASS funcional en ambos, no afirmar degradacion estable ni SLA con una sola corrida |
+| QA-01 Web d2111b4 | 2->1, 1/1 PASS | 50->49, 1/1 PASS (6159 ms), 7/7 postcondiciones | PASS en ambos |
+
+Regresion independiente con fixtures distintos y backend nuevo aislado; no comparacion de rendimiento controlada. [QA-04](../qa/load-k6/README.md), [QA-01](../qa/e2e-playwright/README.md). Mantener las pruebas integradas pendientes y H-02/H-05/H-08 sin cierre indebido.

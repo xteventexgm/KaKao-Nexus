@@ -71,3 +71,6 @@ Por cada ejecución: ID, requisito, ambiente, commit, hora, datos demo, resultad
 
 
 - 29/12/2026 22:05:58 UTC-05:00: QA-10 respaldo/restauracion PASS en PostgreSQL/TimescaleDB local, 8/8 etapas, 5/5 comparaciones, 32 tablas/129 filas, limpieza confirmada. Evidencia JSON revisada. Regresion integrada pendiente.
+
+
+- 2026-12-29 23:09:26 -05:00 : retest independiente Core 159c724 QA-01 Web d2111b4 PASS y QA-04 PASS, 30/5/25 y p95 234.44 ms. Evidencias completas de transacciones demo locales; QA-02/03 pendientes. H-07/H-06 API verificados, QA-12 incluye Gitleaks y Trivy backend (H-08 abierto). Observabilidad, BI, IoT y restore integrado pendientes. No confundir cobertura local con cumplimiento final de guia.

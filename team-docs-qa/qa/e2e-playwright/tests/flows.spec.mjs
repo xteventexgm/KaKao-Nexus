@@ -76,7 +76,7 @@ async function submitSale(page, ctx, f, expected) {
   await control(form, 'Lote QR', 'input').fill(f.qr);
   await control(form, 'Cantidad', 'input').fill('1');
   await control(form, 'Idempotency-Key', 'input').fill(randomUUID());
-  const pending = page.waitForResponse(r => r.request().method() === 'POST' && new URL(r.url()).pathname.endsWith('/erp/sales'));
+  const pending = page.waitForResponse(r => r.request().method() === 'POST' && new URL(r.url()).origin === new URL(ctx.api).origin && new URL(r.url()).pathname === new URL(ctx.api + '/erp/sales').pathname);
   await form.getByRole('button', { name: 'Emitir venta', exact: true }).click();
   const res = await pending;
   expect(res.status(), 'HTTP venta').toBe(expected);
@@ -100,6 +100,7 @@ test('QA-01: venta web, stock y kardex', async ({ page }) => {
     expect(before.batch.status).toBe('DISPONIBLE');
     expect(before.warehouse.dispatchBlocked).toBe(false);
     expect(before.qty).toBeGreaterThanOrEqual(1);
+    if (process.env.QA_SALE_EXPECTED_INITIAL_QTY) expect(before.qty).toBe(Number(process.env.QA_SALE_EXPECTED_INITIAL_QTY));
     const res = await submitSale(page, ctx, f, 201);
     const order = await res.json();
     expect(Boolean(order.orderNumber)).toBeTruthy();

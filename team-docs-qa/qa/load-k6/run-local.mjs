@@ -4,7 +4,9 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
 
-const base = 'http://127.0.0.1:4000/api/v1';
+const targets = {'34fbf16dbd44eddd1c26395abf89669e78ef8ccc':'http://127.0.0.1:4000/api/v1','159c724d1f1d2af3692e16bf08e9cd09e3885a74':'http://127.0.0.1:4001/api/v1'};
+const base=targets[process.env.QA_COMMIT];
+if(!base)throw Error('Unknown QA commit/isolated target');
 const site = 'SEDE-MCH', warehouse = 'BOD-MCH-A', qr = 'QR-DEMO-CONC-001', customer = 'CLI-B2B-001';
 const runId = randomUUID();
 const folder = dirname(fileURLToPath(import.meta.url));
