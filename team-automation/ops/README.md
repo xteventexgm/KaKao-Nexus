@@ -37,31 +37,37 @@ docker compose --env-file team-automation/ops/.env -f team-automation/ops/docker
 docker compose --env-file team-automation/ops/.env -f team-automation/ops/docker-compose.yml --profile observability --profile bi ps
 ```
 
-## Conectar `team-core/backend` (Arranque Integrado `REQ-QA-09` + OTel `REQ-QA-10`)
+## Arranque Integrado de 4 Capas sobre `kakao-nexus-net` (`REQ-QA-09` + Auto 1)
 
-El backend NestJS (ya en `origin/main` `90accd0`, PR #6 / Core `11ad161`, imagen `node:24-alpine` con healthcheck `fetch`) incluye `team-core/backend/docker-compose.ops-integration.yml` para unirse a `kakao-nexus-net` **sin duplicar** PostgreSQL, Redis, RabbitMQ ni volúmenes:
+`team-core/backend` (PR #6), `team-automation/emqx` e `team-automation/iot-ingestion-svc` (PR #8, ya en `origin/main` `c6f2361`) reutilizan esta misma red externa **`kakao-nexus-net` sin duplicar** PostgreSQL, Redis, RabbitMQ ni volúmenes:
 
 ```powershell
-# 1. Levantar stack base + observabilidad de Ops (crea red kakao-nexus-net)
+# 1. Infraestructura base + Observabilidad (y opcional --profile bi para Metabase :3001)
 docker compose --env-file team-automation/ops/.env -f team-automation/ops/docker-compose.yml --profile observability up -d
 
-# 2. Unir el Backend (con las mismas credenciales DB/Redis/RabbitMQ en team-core/backend/.env)
+# 2. Backend NestJS (imagen node:24-alpine con healthcheck fetch)
 docker compose --env-file team-core/backend/.env -f team-core/backend/docker-compose.ops-integration.yml up -d --build
+
+# 3. Broker EMQX 5.8 LTS (MQTT 5.0 / MQTTS / ACL — tras bootstrap-emqx.ps1)
+docker compose --env-file team-automation/emqx/.env -f team-automation/emqx/docker-compose.emqx.yml up -d
+
+# 4. Ingesta IoT + 4 reglas dinamicas (puerto health :4010)
+docker compose --env-file team-automation/iot-ingestion-svc/.env -f team-automation/iot-ingestion-svc/docker-compose.iot-ingestion.yml up -d --build
 ```
 
-Su `src/instrumentation.ts` envía **trazas (`/v1/traces`), métricas (`/v1/metrics` cada `15 s`, incluyendo `http_server_requests_total` y `http_server_request_duration_ms` de baja cardinalidad) y logs sanitizados (`/v1/logs` en `201`/`403`)** vía OTLP HTTP hacia `${OTEL_EXPORTER_OTLP_ENDPOINT}`:
+Tanto `backend` (`http_server_*`) como `iot-ingestion-svc` (`iot_*`) envían **trazas (`/v1/traces`), métricas (`/v1/metrics` cada `15 s`) y logs sanitizados (`/v1/logs`)** vía OTLP HTTP hacia `${OTEL_EXPORTER_OTLP_ENDPOINT}`:
 
 ```env
-OTEL_SERVICE_NAME=kakao-nexus-backend
+OTEL_SERVICE_NAME=kakao-nexus-backend # o kakao-nexus-iot-ingestion
 # En host local:
 OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
 # Dentro de la red Docker kakao-nexus-net:
 # OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
 ```
 
-> **Sin doble scrape:** no se habilita scrape directo `/metrics` en `prometheus.yml` para el backend, evitando series duplicadas con el exportador `otel-collector:8889`.
+> **Sin doble scrape:** no se habilita scrape directo `/metrics` en `prometheus.yml` para `backend` ni `iot-ingestion-svc`, evitando series duplicadas con el exportador `otel-collector:8889`.
 
-En Grafana (`http://localhost:3002`), los datasources **Prometheus**, **Tempo** y **Loki** se aprovisionan automáticamente con correlación `trace_id` ↔ logs/trazas, junto con el tablero **KAKAO NEXUS — Salud & OpenTelemetry** (`version: 3`, 13 paneles: salud OTel, series `kakao_nexus_*`, requests/s y latencia p95 HTTP).
+En Grafana (`http://localhost:3002`), los datasources **Prometheus**, **Tempo** y **Loki** se aprovisionan automáticamente con correlación `trace_id` ↔ logs/trazas, junto con el tablero **KAKAO NEXUS — Salud & OpenTelemetry** (`version: 4`, 18 paneles: queries `otelcol_*` corregidas sin `_total`, métricas HTTP `kakao_nexus_http_server_*` y pipeline IoT `kakao_nexus_iot_*`).
 
 ## Documentación Detallada
 - [OPS_GUIDE.md](./docs/OPS_GUIDE.md) — Qué tiene, qué recibe, qué da y cómo funciona por dentro (con evidencia de verificación en vivo).
@@ -78,6 +84,6 @@ En Grafana (`http://localhost:3002`), los datasources **Prometheus**, **Tempo** 
 ```
 
 ## Integración Pendiente (sin bloquear el arranque actual)
-- **Auto 1:** añadir servicios `emqx` e `iot-ingestion-svc` en la red `kakao-nexus-net` (exportando por OTLP `:4318` o activando target opcional en `prometheus/prometheus.yml`).
-- **Auto 2 (siguiente paso):** conectar `ai-assistant-svc` (`:8001`, contrato `{ answer, sources, data }` `< 4 s`) y el ETL hacia `analytics.*` para alimentar Metabase (`:3001`) y definir `NEXT_PUBLIC_METABASE_EMBED_URL` para Web.
-- **Producción Cloud:** crear `docker-compose.prod.yml` + proxy inverso HTTPS (Caddy/Nginx) y escaneo de imágenes (Trivy) al consolidar los servicios.
+- **Auto 1:** prueba con lector físico real **`bio-01`** (`QA-03`). *(EMQX, simuladores, `iot-ingestion-svc` y DDL `iot.*` ya están en `origin/main` `c6f2361` vía PR #8.)*
+- **Auto 2 (siguiente paso):** esquema estrella `analytics.*`, ETL/ELT, Metabase (`:3001`, ≥ 3 drill-downs + `NEXT_PUBLIC_METABASE_EMBED_URL`), modelo predictivo (MAE/RMSE/MAPE) y `ai-assistant-svc` (`:8001`, contrato `{ answer, sources, data }` `< 4 s`).
+- **Producción Cloud:** crear `docker-compose.prod.yml` + proxy inverso HTTPS (Caddy/Nginx) al consolidar los servicios.
