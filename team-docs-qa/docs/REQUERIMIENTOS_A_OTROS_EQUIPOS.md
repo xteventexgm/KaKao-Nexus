@@ -50,3 +50,10 @@ Para responder: añadir fila con fecha/hora/zona, ID REQ-QA, equipo, rama/SHA, s
 ## Actualizacion QA - 29/12/2026 21:14:13 (UTC-05:00)
 
 Backend local 34fbf16: 15/15 smoke y 4/4 negativas HTTP PASS. Auditoria 8/8 rechazos registrados; 5 traceId=unknown. Se abre H-07 en [registro de incidentes](../reports/incidentes.md). Core/Ops: confirmar y corregir generacion de trace ID antes de guards para correlacionar 403, auditoria y OTel; informar commit para retest. No es fallo de RBAC/SoD. No se requiere fusionar nuestra rama con cambios de Core para hacer esta verificacion local.
+
+
+## Actualizacion QA - 29/12/2026 21:31:32 UTC-05:00
+
+Frontend (Dev 2) / BI: H-02 reproducido en web d2111b4 + backend 34fbf16; los KPI-05/09/10 indican hasData=false, denominator=0 en API pero UI muestra 0 % AMBAR sin "Sin datos". Ajustar renderizado para distinguir ausencia de muestras de medicion real; confirmar criterio con BI, informar commit de correccion para retest. Ver [registro](../reports/incidentes.md).
+
+QA-04 k6 PASS funcional local (5 de 30 ventas, 25 conflictos de stock, stock 0, p95 225.26 ms, cinco movimientos y facturas). Solicitar fixture independiente de venta web (lote disponible y stock >=1, cliente de misma sede) para QA-01 en version integrada. No reutilizar lote agotado ni resetear evidencias. Smoke web: 4/4 PASS; E2E completos pendientes.

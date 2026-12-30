@@ -46,3 +46,8 @@ H-04: el criterio de QR/kardex de sede propia (200) y ajena (403) con auditoria 
 ## Nota de control de calidad del propio comprobador - 29/12/2026 21:20:55 UTC-05:00
 
 En QA-04 la asercion original exigia cinco ventas CONFIRMADA; la facturacion asincrona ya habia avanzado las cinco a FACTURADA. El backend produjo 5/25 y stock cero. El retest de solo lectura confirmo cinco facturas EMITIDA y las otras postcondiciones (10/10 PASS). Se corrige el comprobador y se conservan los resultados originales. No se contabiliza como bug de negocio de Core ni como incidencia H-07; es una correccion de instrumentacion QA. Ver informe QA-04.
+
+
+## H-02 - Retest de interfaz reproducido, 29/12/2026 21:31:32 UTC-05:00
+
+Web d2111b4 + backend 34fbf16, entorno local. Entrar con gerente demo MCH y abrir Centro Gerencial. API HTTP 200: KPI-05, KPI-09, KPI-10 con hasData=false, denominator=0, value=0, status AMBAR. Esperado: distinguir "Sin datos" de 0 % medido; observado: las tres tarjetas presentan 0 % y AMBAR sin indicacion de ausencia de muestras. Inspeccion: dashboard-view.tsx pinta value/status sin usar hasData. Correccion solicitada a Frontend: presentar estado explicito sin datos, no interpretar el valor sentinela como medicion; confirmar comportamiento con BI y distinguir de un cero valido. Severidad preliminar media/alta por interpretacion gerencial. Evidencia [JSON](../qa/evidence/web-smoke-2026-12-29.json) y [PNG](../qa/evidence/web-smoke-2026-12-29-kpis.png). El backend pasa el criterio de ausencia de muestras observado; H-02 permanece abierto por interfaz. Commit correctivo y retest pendientes.

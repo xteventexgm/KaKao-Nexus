@@ -36,3 +36,10 @@ No ejecutar en paralelo; no repetir automáticamente mutaciones. Cada ejecución
 Kevin instaló las dependencias y Chromium; npm reportó 3 paquetes añadidos y 0 vulnerabilidades en esa instalación. QA verificó package-lock y reejecutó el listado de 3 casos. Versión fijada por lockfile: Playwright 1.66.1. Chromium 161.0.8219.4 abrió correctamente y verificó un elemento H1 local (sin acceso al sistema). En terminal normal una comprobación rápida se puede repetir con npm run smoke. Para reinstalación reproducible usar npm ci y npx playwright install chromium. No confundir el smoke local ni el listado con PASS de los casos QA-01 a QA-03.
 
 La sesión restringida tiene una caché de navegador distinta; si falla por ruta, ejecutar smoke en PowerShell normal donde ya se instaló Chromium, sin cambiar ruta global ni reinstalar innecesariamente.
+
+
+## Smoke de interfaz - 29/12/2026
+
+Copia web d2111b4 fuera del repositorio: entorno QA web d2111b4/team-core/web. Instalacion npm ci con lockfile; .env.local copia de .env.example (no versionada); arrancar npm run dev -- --hostname 127.0.0.1 y navegar http://localhost:3000 (origen CORS permitido). Backend Core 34fbf16 local en :4000, sin reiniciar contenedores.
+
+El script smoke-web-qa.mjs prueba login real, dashboard y visualizacion de KPI-05/09/10 sin datos (solo lectura de negocio). Requiere QA_TEST_CONFIRM=FIXTURE_DEMO_AUTORIZADO y QA_DEMO_PASSWORD en variables de proceso, opcional QA_EVIDENCE_PREFIX unico; el navegador instalado puede requerir PLAYWRIGHT_BROWSERS_PATH de la sesion normal. Evidencia: 4 smoke PASS y 3 indicadores FAIL de H-02. No ejecuta los tres casos E2E obligatorios. Captura solo grid KPI, no credenciales/tokens. No ejecutar QA-01 contra QR-DEMO-CONC-001 agotado por k6.

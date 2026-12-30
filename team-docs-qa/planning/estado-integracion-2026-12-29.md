@@ -57,3 +57,6 @@ Actualizacion posterior: 29/12/2026 21:14:13 UTC-05:00: pruebas negativas 4/4 PA
 
 
 Actualizacion 29/12/2026 21:20:55 UTC-05:00: QA-04 concurrencia k6 PASS funcional en backend local 34fbf16, 5/30 ventas aceptadas, 25/30 rechazadas correctamente, stock final cero, cinco movimientos y facturas, p95 225.26 ms. El fixture de concurrencia queda consumido; reservar uno nuevo para regresion. Continuan pendientes web/movil, MQTT, BI/IA y demas pruebas integradas.
+
+
+Actualizacion 29/12/2026 21:31:32 UTC-05:00: frontend exportado de d2111b4 a copia local separada, npm ci completado (553 paquetes), Next.js 16.5.3 activo en localhost:3000 con API local :4000. Smoke navegador 4/4 PASS; H-02 UI 3/3 FAIL (no distingue sin datos). QA-01 necesita fixture nuevo, QA-02/03 hardware/automatizacion pendientes. No se ha fusionado otra rama ni probado despliegue integrado.
