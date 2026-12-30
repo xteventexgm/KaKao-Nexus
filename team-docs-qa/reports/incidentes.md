@@ -25,3 +25,19 @@ Se verificó la existencia de la rama de actualización `feat/core-frontend-prop
 ## Retest parcial independiente de API — 29/12/2026 21:05:55 UTC-05:00
 
 [15 comprobaciones PASS, 0 FAIL](../qa/evidence/smoke-backend-2026-12-29.json), versión 34fbf16. H-04: QR/kardex propios 200 y cruzados 403; falta auditoría y revisión de recursos multisede. H-02: KPI-09 PASS sin muestras, otros KPI sin datos observados; falta probar casos poblados y frontend. H-01/H-03: únicamente valores observados; no cerrar. H-05/H-06 pendientes. El bloqueo del puerto PostgreSQL fue resuelto localmente y no se contabiliza como bug de negocio.
+
+
+## Incidencia reproducida H-07 - 29/12/2026 21:14:13 (UTC-05:00)
+
+- Titulo: identificador de traza desconocido en rechazos tempranos por guards.
+- Version: Core 34fbf16dbd44eddd1c26395abf89669e78ef8ccc; entorno Docker QA local, fixtures demo.
+- Pasos: ejecutar smoke y negativa autenticados, solicitar dashboard/AI tools de otra sede o intentar escribir como auditor; consultar GET /api/v1/audit/logs?action=ACCESS_DENIED como auditor.
+- Esperado: 403 y evento ACCESS_DENIED con identificador unico correlacionable por cada solicitud.
+- Observado: 8/8 eventos presentes; 5 con traceId=unknown y sin cabecera x-trace-id en sus respuestas, 3 con identificador presente (QR, kardex y SoD). No se observo acceso indebido.
+- Severidad propuesta: media, afecta trazabilidad y diagnostico; no implica fuga de datos.
+- Causa probable por inspeccion: AllExceptionsFilter usa req.traceId, cabecera entrante o unknown; el flujo de guards puede rechazar antes de asignar la traza. Core debe confirmar orden del middleware/interceptor y guards.
+- Solicitud a Core/Ops: generar/propagar un ID unico antes de guards, incluirlo en respuesta de error y evento ACCESS_DENIED, sin secretos; correlacionarlo con OTel.
+- Evidencia: [auditoria](../qa/evidence/audit-access-denied-2026-12-29.json), [negativa](../qa/evidence/negative-auth-b659d8e7-3bc1-4c7a-b9dd-001b18ab5f47.json).
+- Estado: ABIERTO. Commit de correccion y retest pendientes. Criterio: rechazos conservan 403, cada evento tiene ID unico y coincide con respuesta; validar integracion OTel despues.
+
+H-04: el criterio de QR/kardex de sede propia (200) y ajena (403) con auditoria queda satisfecho en 34fbf16 para estos recursos. No cerrar globalmente hasta regresion de version integrada.

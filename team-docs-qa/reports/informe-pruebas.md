@@ -23,3 +23,12 @@ Todavía no hay fundamento para declarar aprobación global. Registrar el númer
 ## Ejecución independiente 29/12/2026 21:05:55 (UTC-05:00)
 
 Backend Core 34fbf16, entorno Docker QA local, fixtures demo. [Evidencia JSON](../qa/evidence/smoke-backend-2026-12-29.json): 15 casos PASS, 0 FAIL. Health (2), sesión/perfiles/control sin JWT (5), aislamiento de sede QR/kardex/dashboard/AI tools (6), QR público (1), KPI-09 sin muestras (1). H-04: propios HTTP 200 y ajenos 403; falta correlacionar audit_logs. H-02: KPI-09=0, hasData=false, denominador=0; KPI-05 y 10 también observados sin datos. H-01 y H-03: datos observados, falta cálculo independiente controlado y validar UI. No se ejecutaron mutaciones de negocio, SoD, carga, web/móvil ni hardware real. QA08 aquí cubre solo herramienta API, no chat IA. No extrapolar al sistema integrado. El script `qa/smoke-backend-local.mjs` requiere QA_TEST_CONFIRM=FIXTURE_DEMO_AUTORIZADO, QA_DEMO_PASSWORD por variable de proceso y opcional QA_REPORT_PATH; solo loopback. No imprime credenciales/tokens ni perfiles.
+
+
+## Retest negativo y auditoria - 29/12/2026 21:14:13 (UTC-05:00)
+
+Backend Core 34fbf16, Docker QA local con datos demo. [Resultado negativo](../qa/evidence/negative-auth-b659d8e7-3bc1-4c7a-b9dd-001b18ab5f47.json): cuatro casos PASS, cero FAIL; la solicitud APR-2027-0042 sigue PENDIENTE despues del intento de autoaprobacion. Los cuatro rechazos fueron HTTP 403: dashboard de otra sede, AI tools de otra sede, escritura de auditor y autoaprobacion SoD. No se verifico el asistente conversacional ni una firma fisica.
+
+[Consulta de auditoria](../qa/evidence/audit-access-denied-2026-12-29.json): 8/8 rechazos de las dos ejecuciones tienen un registro ACCESS_DENIED con HTTP 403. Tres se correlacionan por trace ID, endpoint y hora; cinco solo por endpoint y ventana temporal (traceId=unknown). Esto constituye la incidencia de trazabilidad H-07, no una falla del control de acceso. No prueba inmutabilidad de la tabla ni observabilidad integrada. H-04: retest PASS para QR/kardex propios y cruzados, incluyendo registros auditables; repetir en version final.
+
+Acumulado: 19 aserciones HTTP de smoke y negativa (15+4, con dos escenarios repetidos) y 8 verificaciones de registros auditados. No representar como 27 casos funcionales distintos. Sin fallos de autorizacion en los casos ejecutados; una incidencia de correlacion. Pendientes carga, E2E, MQTT, BI/IA, hardware, escaneo y restore.

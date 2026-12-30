@@ -18,3 +18,8 @@ Se validará el rol/sede y la aprobación antes de ejecutar. El script registra 
 
 ## Evidencia adicional
 Correlacionar los 403 con audit_logs y probar los casos de consulta de QR/kardex de una sede ajena según política de acceso acordada, sin usar datos reales. Verificar prompt injection real con cuenta restringida cuando IA esté integrada: no basta que la tool devuelva 403; el asistente tampoco debe revelar los datos.
+
+
+## Ejecucion independiente - 29/12/2026
+
+Ejecutado contra Core 34fbf16 en Docker local (127.0.0.1:4000), aprobacion demo APR-2027-0042. 4/4 PASS HTTP 403, solicitud sigue pendiente. [Reporte](../evidence/negative-auth-b659d8e7-3bc1-4c7a-b9dd-001b18ab5f47.json) y [correlacion de auditoria](../evidence/audit-access-denied-2026-12-29.json). Los tokens se obtuvieron por login demo y se pasaron solo al proceso hijo, sin persistirlos. No se probo prompt injection.

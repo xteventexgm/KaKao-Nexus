@@ -46,3 +46,7 @@ P0: bloquea pruebas críticas/aceptación. P1: necesaria para evidencia o cierre
 | 2026-12-29 20:49:36 -05:00 | v1.0 / Equipo 3 | Emisión de requerimientos; líder indicó revisión local de ramas antes de integrar a main; Core informó actualización; SHA posterior a 34fbf16 por confirmar | Retests no ejecutados |
 
 Para responder: añadir fila con fecha/hora/zona, ID REQ-QA, equipo, rama/SHA, solución o evidencia y estado (recibido / en curso / corregido reportado / verificado QA / bloqueado). Conservar historial; si cambia el criterio, indicar versión y motivo. No publicar claves, contraseñas, JWT, datos privados, plantillas/imágenes de huella o dumps reales.
+
+## Actualizacion QA - 29/12/2026 21:14:13 (UTC-05:00)
+
+Backend local 34fbf16: 15/15 smoke y 4/4 negativas HTTP PASS. Auditoria 8/8 rechazos registrados; 5 traceId=unknown. Se abre H-07 en [registro de incidentes](../reports/incidentes.md). Core/Ops: confirmar y corregir generacion de trace ID antes de guards para correlacionar 403, auditoria y OTel; informar commit para retest. No es fallo de RBAC/SoD. No se requiere fusionar nuestra rama con cambios de Core para hacer esta verificacion local.

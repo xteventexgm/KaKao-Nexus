@@ -1,0 +1,106 @@
+{
+  "timestamp": "2026-12-30T02:14:53.802Z",
+  "commit": "34fbf16dbd44eddd1c26395abf89669e78ef8ccc",
+  "environment": "QA local demo loopback",
+  "auditHttp": 200,
+  "results": [
+    {
+      "id": "H04-QR-CROSS-SITE",
+      "endpoint": "GET /api/v1/erp/batches/QR-DEMO-CONC-001",
+      "matchedCount": 1,
+      "result": "PASS",
+      "createdAt": "2026-12-30T02:05:54.959Z",
+      "action": "ACCESS_DENIED",
+      "role": "GERENTE_SEDE",
+      "siteId": "SEDE-UIO",
+      "traceId": "5fb58a06-1b36-462a-b98c-15821bb212d1",
+      "correlation": "trace+endpoint+time"
+    },
+    {
+      "id": "H04-KARDEX-CROSS-SITE",
+      "endpoint": "GET /api/v1/erp/kardex?warehouse_id=BOD-MCH-A",
+      "matchedCount": 1,
+      "result": "PASS",
+      "createdAt": "2026-12-30T02:05:54.977Z",
+      "action": "ACCESS_DENIED",
+      "role": "GERENTE_SEDE",
+      "siteId": "SEDE-UIO",
+      "traceId": "65999531-d724-4708-81f7-94995c0a9cae",
+      "correlation": "trace+endpoint+time"
+    },
+    {
+      "id": "QA05-DASHBOARD-CROSS-SITE",
+      "endpoint": "GET /api/v1/dashboard/kpis?site_id=SEDE-MCH",
+      "matchedCount": 1,
+      "result": "PASS",
+      "createdAt": "2026-12-30T02:05:54.980Z",
+      "action": "ACCESS_DENIED",
+      "role": "GERENTE_SEDE",
+      "siteId": "SEDE-UIO",
+      "traceId": "unknown",
+      "correlation": "endpoint+time only"
+    },
+    {
+      "id": "QA08-AI-TOOLS-CROSS-SITE",
+      "endpoint": "GET /api/v1/ai-tools/kpis?site_id=SEDE-MCH",
+      "matchedCount": 1,
+      "result": "PASS",
+      "createdAt": "2026-12-30T02:05:54.983Z",
+      "action": "ACCESS_DENIED",
+      "role": "GERENTE_SEDE",
+      "siteId": "SEDE-UIO",
+      "traceId": "unknown",
+      "correlation": "endpoint+time only"
+    },
+    {
+      "id": "QA-05-CROSS-SEDE",
+      "endpoint": "GET /api/v1/dashboard/kpis?site_id=SEDE-MCH",
+      "matchedCount": 1,
+      "result": "PASS",
+      "createdAt": "2026-12-30T02:14:13.832Z",
+      "action": "ACCESS_DENIED",
+      "role": "GERENTE_SEDE",
+      "siteId": "SEDE-UIO",
+      "traceId": "unknown",
+      "correlation": "endpoint+time only"
+    },
+    {
+      "id": "QA-08-AI-TOOL-CROSS-SEDE",
+      "endpoint": "GET /api/v1/ai-tools/kpis?site_id=SEDE-MCH",
+      "matchedCount": 1,
+      "result": "PASS",
+      "createdAt": "2026-12-30T02:14:13.836Z",
+      "action": "ACCESS_DENIED",
+      "role": "GERENTE_SEDE",
+      "siteId": "SEDE-UIO",
+      "traceId": "unknown",
+      "correlation": "endpoint+time only"
+    },
+    {
+      "id": "QA-06-AUDITOR-POST",
+      "endpoint": "POST /api/v1/erp/products",
+      "matchedCount": 1,
+      "result": "PASS",
+      "createdAt": "2026-12-30T02:14:13.841Z",
+      "action": "ACCESS_DENIED",
+      "role": "AUDITOR",
+      "siteId": null,
+      "traceId": "unknown",
+      "correlation": "endpoint+time only"
+    },
+    {
+      "id": "QA-07-SOD",
+      "endpoint": "POST /api/v1/approvals/APR-2027-0042/decide",
+      "matchedCount": 1,
+      "result": "PASS",
+      "createdAt": "2026-12-30T02:14:13.851Z",
+      "action": "ACCESS_DENIED",
+      "role": "GERENTE_SEDE",
+      "siteId": "SEDE-MCH",
+      "traceId": "8f6deafb-11cd-4952-803a-85fc6dfe5ba1",
+      "correlation": "trace+endpoint+time"
+    }
+  ],
+  "accessDeniedTotal": 8,
+  "traceUnknown": 5
+}
