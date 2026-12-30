@@ -1,0 +1,43 @@
+{
+  "name": "@kakao-nexus/iot-ingestion-svc",
+  "version": "1.0.0",
+  "description": "Servicio desacoplado de ingesta MQTT 5.0 -> Redis dedup -> TimescaleDB (iot.*) -> 4 reglas dinamicas -> Core Bridge / RabbitMQ / OTel",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/main.js",
+    "dev": "tsx src/main.ts",
+    "db:migrate": "tsx src/db/migrate.ts",
+    "test": "tsx --test test/pipeline.test.ts",
+    "test:mqtt-live": "tsx --test test/mqtt-live.test.ts"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "dependencies": {
+    "@kakao-nexus/contracts": "file:../../packages/contracts",
+    "@opentelemetry/api": "^1.10.0",
+    "@opentelemetry/api-logs": "0.223.0",
+    "@opentelemetry/auto-instrumentations-node": "0.85.0",
+    "@opentelemetry/exporter-logs-otlp-http": "0.303.0",
+    "@opentelemetry/exporter-metrics-otlp-http": "0.303.0",
+    "@opentelemetry/exporter-trace-otlp-http": "0.303.0",
+    "@opentelemetry/sdk-logs": "3.2.0",
+    "@opentelemetry/sdk-metrics": "3.2.0",
+    "@opentelemetry/sdk-node": "0.303.0",
+    "amqplib": "^0.10.5",
+    "dotenv": "^16.4.7",
+    "ioredis": "^5.4.2",
+    "mqtt": "^5.10.4",
+    "pg": "^8.13.3",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/amqplib": "^0.10.7",
+    "@types/node": "^22.13.4",
+    "@types/pg": "^8.11.11",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3"
+  }
+}

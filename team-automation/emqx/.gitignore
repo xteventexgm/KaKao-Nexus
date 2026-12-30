@@ -1,0 +1,10 @@
+# Generated local credentials & TLS keys (NEVER commit to Git)
+.env
+.env.*
+!.env.example
+bootstrap_users.json
+certs/
+*.pem
+*.key
+*.crt
+*.srl

@@ -1,0 +1,20 @@
+# Local SecuGen vendor binaries (extracted via scripts/setup-secugen-sdk.ps1)
+sdk/
+
+# Local SQLite database (contains local-only templates and offline queue)
+data/
+*.sqlite
+*.sqlite3
+*.db
+
+# .NET build outputs
+hardware/**/bin/
+hardware/**/obj/
+
+# Node & environment
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.log
