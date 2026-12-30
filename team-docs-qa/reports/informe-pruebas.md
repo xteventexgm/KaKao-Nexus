@@ -85,3 +85,6 @@ Playwright: 1 passed, duracion del caso 4954 ms, 0 reintentos. Orden VTA-2026-80
 ## QA-12 - Escaneo de dependencias - 29/12/2026 21:58:43 UTC-05:00
 
 npm audit, lockfiles verificados contra Git, sin actualizaciones: backend 34fbf16 (59 alertas, 10 altas; produccion 56, 10 altas), web d2111b4 (6, 2 criticas de desarrollo y 3 altas; produccion 1 alta), movil d2111b4 (16, 11 altas; produccion 11, 6 altas), QA Playwright c5b4081 (0). Las cifras son paquetes afectados por advisories npm, no vulnerabilidades explotadas ni necesariamente unicas. Estado QA-12 parcial: npm audit ejecutado, hallazgos abiertos H-08; Gitleaks y Trivy no ejecutados. Preflight de nombres de .env y archivos de claves limpio en Git local, no prueba ausencia de secretos en contenido. [Informe y evidencias](../qa/security/README.md). Repetir en version candidata.
+
+
+Actualizacion QA-10 (29/12/2026): se preparo un verificador de backup/restore para el entorno local 34fbf16, restringido a contenedor QA, base temporal, comparacion de esquemas/extension/conteos y agregados. Validacion sintactica OK; ejecucion bloqueada por permisos Docker de la sesion del asistente. Pendiente ejecucion en PowerShell normal y evidencia. Ver [procedimiento](../qa/backup-restore/README.md). No se declaran resultados.
