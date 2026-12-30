@@ -34,3 +34,12 @@ Invoke-RestMethod http://127.0.0.1:4001/api/v1/health/ready | ConvertTo-Json -De
 | H-08 / QA-12 | Nueva auditoria del lockfile e imagen, escaneo secretos, clasificacion y retest | Pendiente |
 
 H-02 sigue abierto en Web, que no cambia en el commit backend. Mantener informes de versiones anteriores, fecha/UTC-05, SHA y evidencias nuevas sanitizadas. No declarar aprobado en conjunto por resultados de Core ni por salud de contenedores.
+
+## Ejecucion independiente - 2026-12-29 22:24:02 -05:00
+
+Kevin reporto build Docker exitoso (225.9 s), 4/4 servicios del nuevo proyecto healthy y 4/4 del anterior aun healthy; API live 200 y ready 200, tres dependencias up. QA confirmo conectividad propia al puerto 4001.
+- Smoke: 15/15 PASS [JSON](evidence/smoke-backend-159c724.json).
+- H-07: 8/8 HTTP 403, cada header unico y valido, body.trace_id coincidente, exactamente un ACCESS_DENIED correspondiente por trace_id en API de auditoria, aprobacion demo permanece PENDIENTE. [JSON](evidence/retest-h07-159c724.json). Cerrado en 159c724 para backend local; pendiente OTel integrado.
+- CORS: 4/4 PASS (GET/OPTIONS loopback permite origen; origen no autorizado sin Access-Control-Allow-Origin, GET 200 y OPTIONS 404, ninguno 500). No equivale a control de autenticacion.
+- Gitleaks 8.30.1: exit 0, cero hallazgos en historial de referencias Git locales --all, reporte minimizado [JSON](evidence/gitleaks-local-2026-12-29.json). Trivy 0.77.0 instalado; escaneo de imagen pendiente.
+- Venta web, liberacion cuarentena, k6, IoT, biometria y OTel integrado pendientes en esta referencia. No se reseteo ningun entorno.

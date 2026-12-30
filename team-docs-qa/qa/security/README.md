@@ -15,3 +15,7 @@ Preflight Git: [reporte](../evidence/git-security-preflight-2026-12-29.json), ce
 
 ## Repeticion local
 Ejecutar node audit-lockfiles.mjs con Node y npm instalados (QA_NPM_CLI opcional). El lanzador apunta a las copias locales versionadas de backend/web y a la copia Git de movil/QA; cotejar refs y blobs antes de reutilizar. El nombre del reporte es fijo para preservar evidencia: no sobrescribir; modificar fecha y refs para nueva ejecucion. No usar npm audit fix --force en ramas ajenas. El informe de seguridad global no puede declararse aprobado hasta resolver/tratar hallazgos y ejecutar Gitleaks/Trivy.
+
+## Actualizacion - 2026-12-29 22:24:02 -05:00
+
+Kevin instalo Gitleaks 8.30.1 y Trivy 0.77.0, verificacion de versiones independiente OK por ruta del ejecutable. Gitleaks git --log-opts=--all --redact=100, exit 0, cero hallazgos [reporte minimizado](../evidence/gitleaks-local-2026-12-29.json). Solo las referencias disponibles localmente al ejecutar; no cubre secretos fuera de Git ni garantiza ausencia absoluta. Trivy requiere acceso Docker de terminal normal y base de vulnerabilidades disponible; pendiente. H-08 abierto.

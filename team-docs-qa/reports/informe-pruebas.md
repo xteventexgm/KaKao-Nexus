@@ -93,3 +93,8 @@ Actualizacion QA-10 (29/12/2026): se preparo un verificador de backup/restore pa
 ## QA-10 - Backup y restore ejecutado (29/12/2026 22:05:36-22:05:58 UTC-05:00)
 
 Kevin (Docs/QA) ejecuto en PowerShell normal el verificador sobre PostgreSQL/TimescaleDB local QA (Core 34fbf16). 8 etapas PASS, dump 100966 bytes, SHA-256 registrado, base temporal unica restaurada, 5/5 comparaciones PASS: fuente estable, esquemas, extensiones, conteos de tablas y agregados de negocio. 32 tablas public, 129 filas antes y despues; seis ventas (USD 45), 121 unidades en stock, seis facturas, siete movimientos, 34 auditorias y una aprobacion pendiente conservados. Limpieza confirmada de base temporal y dump; la BD fuente no se sobrescribio. Duracion aproximada 22.02 s (no RTO de produccion). pg_dump advirtio restricciones circulares continuous_agg; restauracion completa con --exit-on-error y pre/post Timescale PASS sin desactivar restricciones. [Evidencia](../qa/evidence/QA-10-local-restore-36d1a95768a44b03af0fde3ca6026ccb.json). Resultado PASS local; iot/analytics solo esquemas existentes, sin tablas de negocio en este stack. Pendiente restore integrado y archivos/otros servicios; no afirmar igualdad de todos los campos ni recuperacion de produccion.
+
+
+## Regresion backend corregido - 2026-12-29 22:24:02 -05:00
+
+Snapshot 159c724, 4001, stack nuevo y anterior saludables segun consola de Kevin; smoke independiente 15/15 PASS, H-07 8/8 PASS en HTTP y auditoria, CORS 4/4 PASS. Ver [plan y evidencia](../qa/retest-core-159c724.md). Escaneo Gitleaks 8.30.1 exit 0, cero hallazgos Git local --all; Trivy instalado y pendiente de ejecucion. No se certifica seguridad integral ni regresion E2E completa.

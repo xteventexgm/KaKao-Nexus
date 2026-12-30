@@ -1,7 +1,10 @@
 // Smoke de API en entorno QA local aislado. No ejecuta mutaciones de negocio.
 import { writeFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
-const base = 'http://127.0.0.1:4000/api/v1';
+const commit = process.env.QA_COMMIT || '34fbf16dbd44eddd1c26395abf89669e78ef8ccc';
+const targets = {'34fbf16dbd44eddd1c26395abf89669e78ef8ccc':'http://127.0.0.1:4000/api/v1','159c724d1f1d2af3692e16bf08e9cd09e3885a74':'http://127.0.0.1:4001/api/v1'};
+const base = targets[commit];
+if (!base) throw new Error('Referencia QA no autorizada');
 if (process.env.QA_TEST_CONFIRM !== 'FIXTURE_DEMO_AUTORIZADO' || !process.env.QA_DEMO_PASSWORD) throw new Error('Requiere autorización local y contraseña demo en variable de proceso');
 const results = [];
 async function req(path, token, body) {
@@ -47,7 +50,7 @@ try {
   const climate=selected.find(x=>x.code==='KPI-09');
   record('H02-KPI09-NO-SAMPLES',kpis,200,climate?.hasData===false && climate.denominator===0 && climate.value!==100,{kpis:selected});
 } catch(e) { executionError=e.message; console.log('Execution stopped:',executionError); }
-const report={runId:randomUUID(),timestamp:new Date().toISOString(),commit:'34fbf16dbd44eddd1c26395abf89669e78ef8ccc',environment:'QA local loopback; demo seed; sin mutaciones de negocio',results,executionError};
+const report={runId:randomUUID(),timestamp:new Date().toISOString(),commit,environment:'QA local loopback; demo seed; sin mutaciones de negocio',results,executionError};
 await writeFile(process.env.QA_REPORT_PATH||('smoke-'+report.runId+'.json'),JSON.stringify(report,null,2)+'\n',{flag:'wx'});
 console.log('PASS',results.filter(x=>x.status==='PASS').length,'FAIL',results.filter(x=>x.status==='FAIL').length);
 if(executionError||results.some(x=>x.status==='FAIL')) process.exitCode=1;

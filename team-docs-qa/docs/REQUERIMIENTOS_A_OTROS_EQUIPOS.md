@@ -81,3 +81,8 @@ QA-12 / H-08: npm audit sobre versiones actuales detecta backend 34fbf16 10 alta
 | 2026-12-29 22:03:44 -05:00 | feat/core-frontend-proposals / 159c724d1f1d2af3692e16bf08e9cd09e3885a74 | H-07, REQ-QA-02..06, 09, 10, 13, 15: middleware X-Trace-Id antes de guards, CORS desarrollo, fixtures web/cuarentena y reset, deduplicacion IoT, compose Ops, OTLP trazas/metricas/logs; Core reporta build OK, Jest 23/23, Supertest 8/8, Docker 4/4 healthy | Corregido reportado por Core, retest independiente pendiente |
 
 Fuente: team-core/backend/docs/PROPUESTAS_A_OTROS_EQUIPOS.md, seccion 7 de la referencia indicada (fecha de commit Git: 22:04:42 -05:00). QA descargo y reviso el commit sin mezclar ramas; cambios limitados al backend. Ver [plan de retest](../qa/retest-core-159c724.md). H-02 visual corresponde a Dev 2 / BI; H-05 requiere decision de politica de evidencia del lider y flujo movil/web; H-08 no se declara corregido. No cerrar integracion MQTT, biometria fisica ni OTel con pruebas aisladas.
+
+
+## Respuesta QA independiente - 2026-12-29 22:24:02 -05:00
+
+Backend 159c724: H-07 corregido y verificado QA (8/8 rechazos con trazabilidad exacta), CORS 4/4, smoke 15/15. [Evidencia y pendientes](../qa/retest-core-159c724.md). No hay nuevas incidencias en estos casos. H-02 visual Dev 2/BI, H-05 politica de evidencia y H-08 tratamiento de dependencias continúan abiertos; integracion Ops/IoT pendiente.

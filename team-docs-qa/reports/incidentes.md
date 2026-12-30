@@ -61,3 +61,8 @@ Core 34fbf16 local, recepcion simulada de OC demo de USD 2, sin documentId: HTTP
 ## H-08 - Dependencias con alertas de seguridad, 29/12/2026 21:58:43 UTC-05:00
 
 Deteccion automatica npm audit, no explotacion: backend 34fbf16 tiene 10 dependencias altas en produccion; web d2111b4 tiene 1 alta en produccion y 2 criticas solo en conjunto completo (vitest/tinypool); movil d2111b4 tiene 6 altas en produccion. Ver [reporte](../qa/evidence/npm-audit-2026-12-29.json). Prioridad alta para clasificar advisories de runtime y herramientas criticas de desarrollo; no afirmar explotabilidad sin analisis de alcance. Core/Dev2/Ops: revisar paquetes afectados, remediacion compatible o excepcion justificada, informar commit y volver a ejecutar auditoria + regresion. No hubo modificaciones de dependencias. Estado ABIERTO, commit correctivo y retest pendientes.
+
+
+## Retest H-07 - 2026-12-29 22:24:02 -05:00
+
+Core 159c724: CERRADO PARA BACKEND LOCAL, 8/8 rechazos HTTP 403 con X-Trace-Id valido y unico, body.trace_id igual y 8/8 eventos ACCESS_DENIED correlacionados univocamente; solicitud SoD sigue pendiente. CORS desarrollo 4/4 PASS. [Evidencia](../qa/evidence/retest-h07-159c724.json). No se valida aun correlacion con Tempo/Loki ni se cierra H-04 global. H-02, H-05, H-08 continúan abiertos.
