@@ -1,0 +1,8 @@
+{
+  "timestamp": "2026-12-30T03:23:32.2123373Z",
+  "tool": "Gitleaks 8.30.1",
+  "scope": "Todas las referencias Git locales mediante --all",
+  "exitCode": 0,
+  "findingCount": 0,
+  "findings": []
+}

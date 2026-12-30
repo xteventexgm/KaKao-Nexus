@@ -1,0 +1,35 @@
+{
+  "time": "2026-12-30T02:44:08.311Z",
+  "frontendCommit": "d2111b4",
+  "backendCommit": "34fbf16",
+  "fixture": "QR-QA-WEB-13F6F19D",
+  "playwright": {
+    "case": "QA-01: venta web, stock y kardex",
+    "status": "passed",
+    "durationMs": 4954,
+    "retries": 0
+  },
+  "observed": {
+    "stockBefore": 2,
+    "stockAfter": 1,
+    "saleCount": 1,
+    "sales": [
+      {
+        "number": "VTA-2026-804594",
+        "status": "FACTURADA",
+        "qty": 1,
+        "invoiceStatus": "EMITIDA"
+      }
+    ],
+    "movements": [
+      {
+        "type": "SALIDA_VENTA",
+        "qty": -1,
+        "balance": 1,
+        "linkedToSale": true
+      }
+    ],
+    "originalFixtureStock": 0
+  },
+  "result": "PASS"
+}

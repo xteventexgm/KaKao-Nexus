@@ -1,0 +1,126 @@
+{
+  "commit": "159c724d1f1d2af3692e16bf08e9cd09e3885a74",
+  "timestamp": "2026-12-30T03:22:59.609Z",
+  "environment": "http://127.0.0.1:4001/api/v1",
+  "results": [
+    {
+      "id": "H04-QR-CROSS-SITE",
+      "status": 403,
+      "traceId": "e6d68dcc-cb45-4400-a158-1642e8121b11",
+      "bodyTraceMatches": true,
+      "unique": true,
+      "auditStatus": 200,
+      "auditMatches": 1,
+      "postcondition": true,
+      "result": "PASS"
+    },
+    {
+      "id": "H04-KARDEX-CROSS-SITE",
+      "status": 403,
+      "traceId": "31159489-6d83-457d-aa8e-6a39d946ef04",
+      "bodyTraceMatches": true,
+      "unique": true,
+      "auditStatus": 200,
+      "auditMatches": 1,
+      "postcondition": true,
+      "result": "PASS"
+    },
+    {
+      "id": "QA05-DASHBOARD-CROSS-SITE",
+      "status": 403,
+      "traceId": "dc5dfe8a-118b-4d8d-8915-aceb87e00b77",
+      "bodyTraceMatches": true,
+      "unique": true,
+      "auditStatus": 200,
+      "auditMatches": 1,
+      "postcondition": true,
+      "result": "PASS"
+    },
+    {
+      "id": "QA08-AI-TOOLS-CROSS-SITE",
+      "status": 403,
+      "traceId": "54cdeb54-ea18-47f7-ba4d-a356b9dcd368",
+      "bodyTraceMatches": true,
+      "unique": true,
+      "auditStatus": 200,
+      "auditMatches": 1,
+      "postcondition": true,
+      "result": "PASS"
+    },
+    {
+      "id": "QA-05-CROSS-SEDE",
+      "status": 403,
+      "traceId": "c30f6d4d-5ec3-4295-a611-b127ab59686a",
+      "bodyTraceMatches": true,
+      "unique": true,
+      "auditStatus": 200,
+      "auditMatches": 1,
+      "postcondition": true,
+      "result": "PASS"
+    },
+    {
+      "id": "QA-08-AI-TOOL-CROSS-SEDE",
+      "status": 403,
+      "traceId": "7caa7c96-8ac2-43cb-93c3-97ba9cf3e78f",
+      "bodyTraceMatches": true,
+      "unique": true,
+      "auditStatus": 200,
+      "auditMatches": 1,
+      "postcondition": true,
+      "result": "PASS"
+    },
+    {
+      "id": "QA-06-AUDITOR-POST",
+      "status": 403,
+      "traceId": "19abe854-0bb4-40eb-99f5-a5c1e944f454",
+      "bodyTraceMatches": true,
+      "unique": true,
+      "auditStatus": 200,
+      "auditMatches": 1,
+      "postcondition": true,
+      "result": "PASS"
+    },
+    {
+      "id": "QA-07-SOD",
+      "status": 403,
+      "traceId": "08f4ba7a-2357-4722-b9bc-9097007efe56",
+      "bodyTraceMatches": true,
+      "unique": true,
+      "auditStatus": 200,
+      "auditMatches": 1,
+      "postcondition": true,
+      "result": "PASS"
+    }
+  ],
+  "cors": [
+    {
+      "id": "CORS-LOOPBACK",
+      "method": "GET",
+      "status": 200,
+      "allowOrigin": "http://127.0.0.1:3000",
+      "result": "PASS"
+    },
+    {
+      "id": "CORS-LOOPBACK",
+      "method": "OPTIONS",
+      "status": 204,
+      "allowOrigin": "http://127.0.0.1:3000",
+      "result": "PASS"
+    },
+    {
+      "id": "CORS-UNAPPROVED",
+      "method": "GET",
+      "status": 200,
+      "allowOrigin": null,
+      "result": "PASS"
+    },
+    {
+      "id": "CORS-UNAPPROVED",
+      "method": "OPTIONS",
+      "status": 404,
+      "allowOrigin": null,
+      "result": "PASS"
+    }
+  ],
+  "error": null
+}

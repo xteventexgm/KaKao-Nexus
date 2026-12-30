@@ -1,0 +1,61 @@
+{
+  "timestamp": "2026-12-30T02:31:32.347Z",
+  "webCommit": "d2111b4",
+  "backendCommit": "34fbf16",
+  "environment": "local QA, read-only business data",
+  "checks": [
+    {
+      "id": "WEB-LOGIN-PAGE",
+      "http": 200,
+      "result": "PASS"
+    },
+    {
+      "id": "WEB-LOGIN-API",
+      "http": 201,
+      "result": "PASS"
+    },
+    {
+      "id": "WEB-DASHBOARD-NAV",
+      "result": "PASS"
+    },
+    {
+      "id": "WEB-KPI-LOAD",
+      "http": 200,
+      "apiCount": 10,
+      "uiCount": 10,
+      "result": "PASS"
+    }
+  ],
+  "indicators": [
+    {
+      "code": "KPI-05",
+      "value": 0,
+      "hasData": false,
+      "denominator": 0,
+      "status": "AMBAR",
+      "rendered": "KPI-05 AMBAR Cumplimiento Proveedores (OTIF) 0 % Meta: 92% SCM",
+      "noDataIndicated": false,
+      "result": "FAIL"
+    },
+    {
+      "code": "KPI-09",
+      "value": 0,
+      "hasData": false,
+      "denominator": 0,
+      "status": "AMBAR",
+      "rendered": "KPI-09 AMBAR Integridad Climática (IoT) 0 % Meta: 98.5% IoT TimescaleDB",
+      "noDataIndicated": false,
+      "result": "FAIL"
+    },
+    {
+      "code": "KPI-10",
+      "value": 0,
+      "hasData": false,
+      "denominator": 0,
+      "status": "AMBAR",
+      "rendered": "KPI-10 AMBAR Cumplimiento Biométrico (IoT) 0 % Meta: 95% IoT bio-01",
+      "noDataIndicated": false,
+      "result": "FAIL"
+    }
+  ]
+}

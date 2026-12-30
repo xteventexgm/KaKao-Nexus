@@ -1,0 +1,174 @@
+{
+  "runId": "b703e3f3-89c4-42d5-a6b8-5764c13ef45a",
+  "timestamp": "2026-12-30T02:05:55.033Z",
+  "commit": "34fbf16dbd44eddd1c26395abf89669e78ef8ccc",
+  "environment": "QA local loopback; demo seed; sin mutaciones de negocio",
+  "results": [
+    {
+      "id": "HEALTH-LIVE",
+      "expectedHttp": 200,
+      "observedHttp": 200,
+      "status": "PASS",
+      "traceId": "0020189b-fca5-4cd5-a3b9-8a63df1eec27",
+      "observations": {}
+    },
+    {
+      "id": "HEALTH-READY",
+      "expectedHttp": 200,
+      "observedHttp": 200,
+      "status": "PASS",
+      "traceId": "27033f41-8a75-467e-b3d9-e3d98d2e1a45",
+      "observations": {
+        "postgres": "up",
+        "redis": "up",
+        "rabbitmq": "up"
+      }
+    },
+    {
+      "id": "AUTH-NO-TOKEN",
+      "expectedHttp": 401,
+      "observedHttp": 401,
+      "status": "PASS",
+      "traceId": null,
+      "observations": {}
+    },
+    {
+      "id": "LOGIN-SEDE-MCH",
+      "expectedHttp": 201,
+      "observedHttp": 201,
+      "status": "PASS",
+      "traceId": "9ca8817d-3af2-4f74-947e-c638c94307c3",
+      "observations": {}
+    },
+    {
+      "id": "PROFILE-SEDE-MCH",
+      "expectedHttp": 200,
+      "observedHttp": 200,
+      "status": "PASS",
+      "traceId": "e4f9e4fa-301d-44ef-adca-30eef6900137",
+      "observations": {
+        "roleMatches": true,
+        "siteMatches": true
+      }
+    },
+    {
+      "id": "LOGIN-SEDE-UIO",
+      "expectedHttp": 201,
+      "observedHttp": 201,
+      "status": "PASS",
+      "traceId": "cd870fd1-4986-4f95-8a20-2061deb80587",
+      "observations": {}
+    },
+    {
+      "id": "PROFILE-SEDE-UIO",
+      "expectedHttp": 200,
+      "observedHttp": 200,
+      "status": "PASS",
+      "traceId": "b637788f-9814-4f69-ae8a-b62c7ea4e65d",
+      "observations": {
+        "roleMatches": true,
+        "siteMatches": true
+      }
+    },
+    {
+      "id": "H04-QR-OWN-SITE",
+      "expectedHttp": 200,
+      "observedHttp": 200,
+      "status": "PASS",
+      "traceId": "778c6de7-2f4b-422f-9733-cb380406c611",
+      "observations": {}
+    },
+    {
+      "id": "H04-QR-CROSS-SITE",
+      "expectedHttp": 403,
+      "observedHttp": 403,
+      "status": "PASS",
+      "traceId": "5fb58a06-1b36-462a-b98c-15821bb212d1",
+      "observations": {}
+    },
+    {
+      "id": "H04-KARDEX-OWN-SITE",
+      "expectedHttp": 200,
+      "observedHttp": 200,
+      "status": "PASS",
+      "traceId": "284d5dcb-abd9-4daf-81b7-c392982598b3",
+      "observations": {}
+    },
+    {
+      "id": "H04-KARDEX-CROSS-SITE",
+      "expectedHttp": 403,
+      "observedHttp": 403,
+      "status": "PASS",
+      "traceId": "65999531-d724-4708-81f7-94995c0a9cae",
+      "observations": {}
+    },
+    {
+      "id": "QA05-DASHBOARD-CROSS-SITE",
+      "expectedHttp": 403,
+      "observedHttp": 403,
+      "status": "PASS",
+      "traceId": null,
+      "observations": {}
+    },
+    {
+      "id": "QA08-AI-TOOLS-CROSS-SITE",
+      "expectedHttp": 403,
+      "observedHttp": 403,
+      "status": "PASS",
+      "traceId": null,
+      "observations": {}
+    },
+    {
+      "id": "PUBLIC-QR",
+      "expectedHttp": 200,
+      "observedHttp": 200,
+      "status": "PASS",
+      "traceId": "6ded66ad-bdc1-42db-bf40-41a8280320e5",
+      "observations": {
+        "financialFieldsPresent": false
+      }
+    },
+    {
+      "id": "H02-KPI09-NO-SAMPLES",
+      "expectedHttp": 200,
+      "observedHttp": 200,
+      "status": "PASS",
+      "traceId": "8831debf-5190-4908-8ce0-28f581434f16",
+      "observations": {
+        "kpis": [
+          {
+            "code": "KPI-03",
+            "value": 100,
+            "hasData": true,
+            "denominator": 5
+          },
+          {
+            "code": "KPI-05",
+            "value": 0,
+            "hasData": false,
+            "denominator": 0
+          },
+          {
+            "code": "KPI-08",
+            "value": 0,
+            "hasData": true,
+            "denominator": 21
+          },
+          {
+            "code": "KPI-09",
+            "value": 0,
+            "hasData": false,
+            "denominator": 0
+          },
+          {
+            "code": "KPI-10",
+            "value": 0,
+            "hasData": false,
+            "denominator": 0
+          }
+        ]
+      }
+    }
+  ],
+  "executionError": null
+}

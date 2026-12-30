@@ -1,0 +1,37 @@
+{
+  "runId": "b659d8e7-3bc1-4c7a-b9dd-001b18ab5f47",
+  "timestamp": "2026-12-30T02:14:13.858Z",
+  "commit": "34fbf16dbd44eddd1c26395abf89669e78ef8ccc",
+  "results": [
+    {
+      "id": "QA-05-CROSS-SEDE",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "traceId": null,
+      "result": "PASS"
+    },
+    {
+      "id": "QA-08-AI-TOOL-CROSS-SEDE",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "traceId": null,
+      "result": "PASS"
+    },
+    {
+      "id": "QA-06-AUDITOR-POST",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "traceId": null,
+      "result": "PASS"
+    },
+    {
+      "id": "QA-07-SOD",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "traceId": "8f6deafb-11cd-4952-803a-85fc6dfe5ba1",
+      "result": "PASS",
+      "postcondition": true
+    }
+  ],
+  "failed": 0
+}

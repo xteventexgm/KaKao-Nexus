@@ -1,0 +1,110 @@
+{
+  "runId": "d5f502e0-455b-4a3a-8e31-1b2b98d4e61b",
+  "start": "2026-12-30T04:06:56.790Z",
+  "end": "2026-12-30T04:07:00.788Z",
+  "commit": "159c724d1f1d2af3692e16bf08e9cd09e3885a74",
+  "environment": "isolated local demo, loopback",
+  "fixture": {
+    "site": "SEDE-MCH",
+    "warehouse": "BOD-MCH-A",
+    "qr": "QR-DEMO-CONC-001",
+    "customer": "CLI-B2B-001"
+  },
+  "before": {
+    "qty": 5,
+    "status": "DISPONIBLE",
+    "blocked": false,
+    "sales": 0,
+    "kardex": 0
+  },
+  "k6ExitCode": 0,
+  "summaryFile": "k6-concurrencia-d5f502e0-455b-4a3a-8e31-1b2b98d4e61b.json",
+  "after": {
+    "qty": 0,
+    "salesForRun": 5,
+    "salesTotal": 5,
+    "kardexTotal": 5,
+    "matchedMovements": 5,
+    "distinctSaleReferences": 5,
+    "deltas": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+    ],
+    "balances": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "types": [
+      "SALIDA_VENTA",
+      "SALIDA_VENTA",
+      "SALIDA_VENTA",
+      "SALIDA_VENTA",
+      "SALIDA_VENTA"
+    ],
+    "confirmedSales": 0,
+    "invoicedSales": 5,
+    "validSaleItems": 5
+  },
+  "postconditionsPassed": true,
+  "metrics": {
+    "sale_attempts": {
+      "count": 30,
+      "rate": 61.56601785660782,
+      "thresholds": {
+        "count==30": false
+      }
+    },
+    "sales_201": {
+      "count": 5,
+      "rate": 10.261002976101304,
+      "thresholds": {
+        "count==5": false
+      }
+    },
+    "sales_409": {
+      "count": 25,
+      "rate": 51.30501488050652,
+      "thresholds": {
+        "count==25": false
+      }
+    },
+    "stock_conflicts": {
+      "count": 25,
+      "rate": 51.30501488050652,
+      "thresholds": {
+        "count==25": false
+      }
+    },
+    "sales_unexpected": {
+      "count": 0,
+      "rate": 0,
+      "thresholds": {
+        "count==0": false
+      }
+    },
+    "final_stock_zero": {
+      "passes": 1,
+      "fails": 0,
+      "thresholds": {
+        "rate==1": false
+      },
+      "value": 1
+    },
+    "sale_latency_ms": {
+      "avg": 215.42905000000005,
+      "min": 104.2183,
+      "med": 223.47955,
+      "max": 235.7006,
+      "p(90)": 234.17427,
+      "p(95)": 234.44376,
+      "p(99)": 235.383253
+    }
+  },
+  "result": "PASS"
+}

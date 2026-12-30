@@ -1,0 +1,74 @@
+{
+  "runId": "13f6f19d-2540-411e-a2e5-558fbbb8618f",
+  "timestamp": "2026-12-30T02:43:27.674Z",
+  "backendCommit": "34fbf16",
+  "environment": "isolated local demo; simulated reception, no physical proof",
+  "fixture": {
+    "qr": "QR-QA-WEB-13F6F19D",
+    "warehouse": "BOD-MCH-A",
+    "site": "SEDE-MCH",
+    "customer": "CLI-B2B-001"
+  },
+  "steps": [
+    {
+      "path": "/users/me",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/erp/batches/QR-DEMO-CONC-001",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/scm/suppliers",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/crm/customers",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/erp/batches",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/scm/purchase-orders",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/scm/receptions",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/erp/batches/QR-QA-WEB-13F6F19D",
+      "method": "GET",
+      "status": 200
+    }
+  ],
+  "purchaseOrder": {
+    "number": "OC-2026-3925",
+    "status": "APROBADA",
+    "total": 2
+  },
+  "reception": {
+    "status": "RECIBIDA_TOTAL",
+    "complete": true,
+    "documentProvided": false
+  },
+  "preflight": {
+    "qty": 2,
+    "status": "DISPONIBLE",
+    "blocked": false,
+    "movementTypes": [
+      "ENTRADA_COMPRA"
+    ],
+    "originalFixtureStock": 0
+  },
+  "result": "PASS"
+}

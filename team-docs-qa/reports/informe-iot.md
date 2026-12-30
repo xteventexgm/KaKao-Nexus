@@ -1,0 +1,48 @@
+# Informe técnico IoT y biometría
+
+**Versión 0.1 — diseño contrastado con contratos, 29/12/2026.** Responsable de implementación: Auto 1; consolidación: Docs/QA. No se ha validado el hardware ni el broker integrado.
+
+## Objetivo y dispositivos
+Controlar condiciones del cacao, accesos físicos y abastecimiento, con trazabilidad por sede. DOC-03 §3 define:
+
+| Dispositivo | Ubicación objetivo | Tipo | Cadencia objetivo |
+|---|---|---|---|
+| bio-01 | Machala, bóveda A | Huella física real requerida | Evento y heartbeat 30 s |
+| env-01..03 | Machala, Guayaquil, Quito | Clima simulado o sensor | 10 s y excursión |
+| door-01..02 | Bóvedas / planta | Puerta, simulación | Cambio de estado |
+| stock-01 | Según inventario Auto 1 | Tolva, simulación | 15 s / cambio |
+
+La asignación final de lotes, almacenes y dispositivos se verifica con Auto 1, sin asumir que el equipo esté conectado.
+
+## Mensajería y seguridad
+Contrato: `packages/contracts/src/mqtt/topics.ts` y esquemas Zod. Formato `aureakakao/{mch|gye|uio}/{tipo}/{device_id}/{canal}`.
+
+| Canal | QoS | Retain objetivo | Dirección y finalidad |
+|---|---:|---|---|
+| status | 0 | Sí | Dispositivo → broker; heartbeat y LWT |
+| climate/…/telemetry | 1 | No | Dispositivo → ingesta; temperatura y humedad |
+| door/…/event, stock/…/event | 1 | No | Dispositivo → ingesta; cambios |
+| biometric/…/event | 2 | No | Dispositivo → ingesta; acceso / firma |
+| …/cmd | 1 | No | Ingesta → dispositivo; modo / alarma |
+
+Usar MQTT 5.0, EMQX 5.8 objetivo, MQTTS 8883 con certificados, 1883 solo ambiente privado de desarrollo. Credenciales por dispositivo, ACL limitado a tópico propio y denegación por defecto; ingesta suscribe canales necesarios y publica comandos autorizados. QoS 2 no sustituye idempotencia a nivel de aplicación: deduplicar message_id y comprobar no repetir efectos tras reconexión.
+
+## Reglas y respuesta esperada
+
+| Regla | Predicado de diseño | Efecto esperado | Evidencia de aceptación |
+|---|---|---|---|
+| R-CLIM-01 | T >22 °C o HR >65 % en dos lecturas seguidas, o pico T >25 °C (DOC-03 §4.1; configuración vigente por validar) | Cuarentena lote, alerta web/móvil, sugerencia SCM | T=28 °C en fixture, evento, alerta, estado ERP y bloqueo venta |
+| R-BIO-02 | 3 fallos consecutivos dentro de 2 minutos | Alerta seguridad, bloqueo preventivo según regla | Tres lecturas físicas no registradas autorizadas, log y UI |
+| R-BIO-03 | Firma autorizada de OC crítica | Validar identidad, SoD y solicitud pendiente; auditar decisión | OC > USD 2000, firma real, audit y estado |
+| R-OPS-04 | Puerta abierta >120 s o tolva <20 % | Alerta operativa; sugerencia reposición si tolva baja | Telemetría, alerta y sugerencia única, trazabilidad |
+
+Los umbrales, duración, efecto y reglas reales deberán cotejarse con el motor operativo. El puente REST interno ya existe en Core, no demuestra la suscripción MQTT. El contrato biométrico admite hash SHA-256 válido, employee_code, approval_id en firma, confidence, timestamp y replayed; rechaza campos adicionales. Nunca registrar imágenes ni plantillas de huella, y redactar hashes en evidencias públicas.
+
+## Evidencia pendiente y protocolo
+1. Registrar modelo físico y conexión (foto sin datos personales), puerto, modo, firmware y responsable; no inventar conexión USB/UART.
+2. Capturar configuración ACL/TLS sin secretos y versión EMQX; confirmar sesiones y persistencia.
+3. Demostrar QoS 0/1/2, ACL negativa, LWT abrupto, buffer y deduplicación tras reconexión en ambiente demo.
+4. Cruzar message_id → telemetría TimescaleDB → evento/regla → puente Core → audit_logs/estado UI, anotando UTC y hora local. Para clima capturar tabla iot.telemetry_climate y estado previo/posterior.
+5. Publicar log redactado y captura en qa/evidence con commit y responsable. Identificar claramente simulación vs lector real.
+
+**Estado:** contratos disponibles y diseño BPMN preparado. Faltan código/DDL final de ingesta, ACL efectiva, logs físicos, reglas y prueba integrada. Ver [pruebas](../qa/plan-pruebas.md) y DOC-03 §§2–3.
