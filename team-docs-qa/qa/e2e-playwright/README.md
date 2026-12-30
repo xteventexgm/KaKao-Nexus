@@ -53,3 +53,8 @@ El script smoke-web-qa.mjs prueba login real, dashboard y visualizacion de KPI-0
 ## Regresion QA-01 - 2026-12-29 23:09:26 -05:00
 
 Web snapshot d2111b4 (servidor local 127.0.0.1:3003, NEXT_PUBLIC_API_URL=127.0.0.1:4001/api/v1 configurado en proceso, no cambio versionado del frontend), Core 159c724. Fixture QR-MCH-WEB-001 BOD-MCH-B, usuario gerente MCH, cliente demo CLI-B2B-001. Playwright Chromium 1/1 PASS, 6159 ms, 0 retries, respuesta de venta HTTP 201 y origen API esperado, confirmacion UI, stock 50->49 y kardex -1, consulta posterior 7/7 PASS incluida factura EMITIDA (venta FACTURADA). Lote de concurrencia permanece 0. [Evidencia sanitizada](../evidence/QA-01-web-sale-159c724.json). No ejecutar QA-01 de nuevo con expectativa inicial 50 sin fixture autorizado. QA-02/03 no ejecutados, siguen pendientes disparadores externos fisicos.
+
+
+## Regresion QA-01 integrada - 2026-12-30 12:33:05 -05:00
+
+Playwright 1/1 PASS (3727 ms, sin reintentos), Web d2111b4 y Core c6f2361; stock QR-MCH-WEB-001 50->49, una venta facturada, factura emitida, kardex -1 y 7/7 postcondiciones verificadas en consulta posterior. [Evidencia minimizada](../evidence/QA-01-web-sale-c6f2361.json). Un primer intento de leer el reporte JSON uso una ruta de suite incorrecta; se corrigio en la consulta de solo lectura, no hubo segunda venta. Fixture consumido en una unidad; no repetir con expectativa inicial 50. QA-02 visual y funcional local documentado en ../retest-iot-c6f2361.md; QA-03 pendiente de lector real.

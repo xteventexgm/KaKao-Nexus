@@ -59,3 +59,18 @@ Trivy 0.77.0, imagen integrada c6f2361 (Alpine 3.25.1): 16 registros frente a 51
 | QA-03 | PENDIENTE | Firma fisica y OC critica coordinada; no simular huella. |
 
 [Protocolo y detalle del arranque](../qa/retest-iot-c6f2361.md). Healthcheck HTTP local verificado; no cambio de tecnologia ni fuente de Auto 1. Observacion comunicada por Kevin al equipo. QA-02 no se declara E2E visual completo hasta validar Web; QA-09 no certifica hardware ni buffer local del firmware.
+
+
+## Cierre funcional y visual QA-02 local - 2026-12-30 12:27:47 -05:00
+
+QA-02 PASS en c6f2361 (Web d2111b4 sin cambios versionados): MQTT/API/DB previamente aprobados, ERP, certificado R-CLIM-01, sugerencia SCM, gemelo digital y alerta persistente comprobados posteriormente en Web. Retest visual 3/3 tras selector inicial incorrecto; venta desde Web 5/5, HTTP 409 y aviso visible, stock GYE 120 y kardex/ventas sin cambios; Machala 50/5 intacta. Evidencia secuencial con sensor simulado, no captura en vivo durante publicacion ni hardware fisico. [Detalle y capturas](../qa/retest-iot-c6f2361.md), [retest visual](../qa/evidence/QA-02-web-followup-c6f2361.json), [rechazo Web](../qa/evidence/QA-02-web-sale-denied-c6f2361.json). QA-03 requiere coordinacion del lector real; QA-09 conserva alcance local documentado.
+
+
+## Regresion integrada QA-01 / QA-04 - 2026-12-30 12:33:05 -05:00
+
+QA-01 Web d2111b4 + Core c6f2361: Playwright 1/1 PASS (3727 ms, 0 retries), lote QR-MCH-WEB-001 stock 50->49, una venta HTTP 201, kardex -1, FACTURADA y factura EMITIDA, 7/7 postcondiciones. QA-04 k6 2.4.0 Core c6f2361: 30 VU/30 intentos, 5 HTTP 201, 25 HTTP 409 por stock insuficiente, cero inesperadas, stock 5->0, cinco ventas FACTURADA, cinco facturas EMITIDA y cinco salidas -1, p95 358.02 ms; retest de lectura 10/10 PASS tras QA-01. Lotes separados, no reset ni repeticion. La comprobacion de ventas en lanzador k6 se limita al lote de concurrencia para admitir otras ventas demo independientes; no se cambian umbrales. No es capacidad de produccion ni comparacion controlada de rendimiento. [QA-01](../qa/evidence/QA-01-web-sale-c6f2361.json), [QA-04 k6](../qa/evidence/k6-concurrencia-0fdb2b82-5acf-4170-a4d9-010dd0b56847.json), [postcondiciones](../qa/evidence/k6-postconditions-0fdb2b82-5acf-4170-a4d9-010dd0b56847.json), [retest](../qa/evidence/k6-readonly-retest-0fdb2b82-5acf-4170-a4d9-010dd0b56847.json). QA-10 integrado preparado, pendiente ejecucion por Kevin; QA-03 requiere lector fisico.
+
+
+## Retest integrado QA-10 - 2026-12-30 12:37:29 -05:00
+
+QA-10 PASS local integrado c6f2361: 8/8 etapas, 5/5 comparaciones, 36 tablas y 142 filas (public 32/136, iot 4/6: 4 muestras clima y 2 dead letters), tres esquemas, extensiones pgcrypto 1.4 y TimescaleDB 2.32.3. Dump completo 117175 bytes, duracion 20,97 s (local); 7 ventas, 7 facturas, 33 registros auditoria, stock agregado 193, movimientos -7 y una aprobacion pendiente coinciden; fuente estable segun checks, base y archivo temporales eliminados. Advertencia de FK circular continuous_agg no bloqueante en esta corrida, sin desactivar constraints. El esquema analytics existe pero no tiene tablas en esta captura; no se certifica restauracion de datos ETL ni recuperacion de toda la infraestructura. No es RTO/RPO productivo. [Evidencia](../qa/evidence/QA-10-local-restore-dbeb70288d5648fcb3105b71b0d16df7.json). QA-03 pendiente de lector fisico; BI se conserva pendiente de evidencia segun alcance de su responsable.

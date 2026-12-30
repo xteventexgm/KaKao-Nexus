@@ -56,3 +56,8 @@ Los umbrales, duración, efecto y reglas reales deberán cotejarse con el motor 
 | QA-03 | PENDIENTE | Firma fisica y OC critica coordinada; no simular huella. |
 
 [Protocolo y detalle del arranque](../qa/retest-iot-c6f2361.md). Healthcheck HTTP local verificado; no cambio de tecnologia ni fuente de Auto 1. Observacion comunicada por Kevin al equipo. QA-02 no se declara E2E visual completo hasta validar Web; QA-09 no certifica hardware ni buffer local del firmware.
+
+
+## Cierre funcional y visual QA-02 local - 2026-12-30 12:27:47 -05:00
+
+QA-02 PASS en c6f2361 (Web d2111b4 sin cambios versionados): MQTT/API/DB previamente aprobados, ERP, certificado R-CLIM-01, sugerencia SCM, gemelo digital y alerta persistente comprobados posteriormente en Web. Retest visual 3/3 tras selector inicial incorrecto; venta desde Web 5/5, HTTP 409 y aviso visible, stock GYE 120 y kardex/ventas sin cambios; Machala 50/5 intacta. Evidencia secuencial con sensor simulado, no captura en vivo durante publicacion ni hardware fisico. [Detalle y capturas](../qa/retest-iot-c6f2361.md), [retest visual](../qa/evidence/QA-02-web-followup-c6f2361.json), [rechazo Web](../qa/evidence/QA-02-web-sale-denied-c6f2361.json). QA-03 requiere coordinacion del lector real; QA-09 conserva alcance local documentado.
