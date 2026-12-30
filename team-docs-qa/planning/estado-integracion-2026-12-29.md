@@ -63,3 +63,6 @@ Actualizacion 29/12/2026 21:31:32 UTC-05:00: frontend exportado de d2111b4 a cop
 
 
 Actualizacion 29/12/2026 21:44:08 UTC-05:00: QA-01 E2E PASS en entorno local, venta real demo con lote separado, stock 2 -> 1, kardex y factura emitida. H-05: recepcion simulada sin foto aceptada en configuracion local; decision de politica pendiente. Restan QA-02 y QA-03, escaneo, restore e integracion.
+
+
+Actualizacion 29/12/2026 21:59:46 UTC-05:00: Core informo trabajo en H-07/CORS, fixtures, deduplicacion, Compose Ops y OTel; sin SHA nuevo ni retest. QA-12: npm audit de backend/web/movil/Playwright completado, H-08 abierto por alertas en componentes de Core; Gitleaks y Trivy pendientes. No modificar dependencias en ramas ajenas.

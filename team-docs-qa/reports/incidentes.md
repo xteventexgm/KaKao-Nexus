@@ -56,3 +56,8 @@ Web d2111b4 + backend 34fbf16, entorno local. Entrar con gerente demo MCH y abri
 ## H-05 - Comportamiento observado en fixture QA-01, 29/12/2026 21:43:27 UTC-05:00
 
 Core 34fbf16 local, recepcion simulada de OC demo de USD 2, sin documentId: HTTP 201, RECIBIDA_TOTAL, stock de lote nuevo 2. [Evidencia](../qa/evidence/web-sale-fixture-13f6f19d-2540-411e-a2e5-558fbbb8618f.json). Confirma que la configuracion local admite recepcion sin foto; no es una recepcion fisica ni necesariamente bug (regla configurable). Solicitar al lider/Core confirmacion de politica, activar REQUIRE_RECEPTION_DOCUMENT si la guia exige foto obligatoria y verificar rechazo sin evidencia y recepcion con documento valido. H-05 sigue abierto por decision de requisito.
+
+
+## H-08 - Dependencias con alertas de seguridad, 29/12/2026 21:58:43 UTC-05:00
+
+Deteccion automatica npm audit, no explotacion: backend 34fbf16 tiene 10 dependencias altas en produccion; web d2111b4 tiene 1 alta en produccion y 2 criticas solo en conjunto completo (vitest/tinypool); movil d2111b4 tiene 6 altas en produccion. Ver [reporte](../qa/evidence/npm-audit-2026-12-29.json). Prioridad alta para clasificar advisories de runtime y herramientas criticas de desarrollo; no afirmar explotabilidad sin analisis de alcance. Core/Dev2/Ops: revisar paquetes afectados, remediacion compatible o excepcion justificada, informar commit y volver a ejecutar auditoria + regresion. No hubo modificaciones de dependencias. Estado ABIERTO, commit correctivo y retest pendientes.

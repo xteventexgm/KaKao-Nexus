@@ -65,3 +65,6 @@ Por cada ejecución: ID, requisito, ambiente, commit, hora, datos demo, resultad
 
 
 - Actualizacion 29/12/2026 21:44:08 UTC-05:00: QA-01 E2E web PASS (1/3 casos obligatorios, Core 34fbf16 + web d2111b4). Stock 2 -> 1, venta, kardex y factura verificados. QA-02/03 requieren automatizacion y lector fisico. Informe sigue parcial.
+
+
+- 29/12/2026 21:59:46 UTC-05:00: QA-12 parcial, npm audit de 4 lockfiles completado con evidencia de versiones y resultados; H-08 abierto. Gitleaks/Trivy y escaneo de version integrada pendientes.

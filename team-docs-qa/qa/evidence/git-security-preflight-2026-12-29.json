@@ -1,0 +1,41 @@
+{
+  "timestamp": "2026-12-29T21:59:46.6993703-05:00",
+  "repoCommit": "c5b4081438217e57ae771cd31f0bd70e12f34286",
+  "scope": "current tracked paths and locally available Git history; no content scanning",
+  "realEnvTrackedCount": 0,
+  "realEnvHistoryPathCount": 0,
+  "keyFileExtensionCount": 0,
+  "lockfileVersionChecks": [
+    {
+      "component": "backend",
+      "ref": "34fbf16",
+      "blobMatches": true,
+      "expectedBlob": "3f8d3bb67b15feadc8d9c1fb24553d7d61f64e9e",
+      "actualBlob": "3f8d3bb67b15feadc8d9c1fb24553d7d61f64e9e"
+    },
+    {
+      "component": "web",
+      "ref": "d2111b4",
+      "blobMatches": true,
+      "expectedBlob": "290285266ba4ff68af3fac5b6145d2a3d101bd7f",
+      "actualBlob": "290285266ba4ff68af3fac5b6145d2a3d101bd7f"
+    },
+    {
+      "component": "mobile",
+      "ref": "d2111b4",
+      "blobMatches": true,
+      "expectedBlob": "6fb82467c2896df49084a24971a76c7798c270b2",
+      "actualBlob": "6fb82467c2896df49084a24971a76c7798c270b2"
+    },
+    {
+      "component": "qa-playwright",
+      "ref": "c5b4081",
+      "blobMatches": true,
+      "expectedBlob": "99832829b78858e51b1b944336fe5133a89cab75",
+      "actualBlob": "99832829b78858e51b1b944336fe5133a89cab75"
+    }
+  ],
+  "gitleaks": "NOT_EXECUTED - executable unavailable; Winget blocked in agent session",
+  "trivy": "NOT_EXECUTED - executable unavailable",
+  "limitations": "Filename-only check does not prove absence of embedded secrets or container vulnerabilities."
+}

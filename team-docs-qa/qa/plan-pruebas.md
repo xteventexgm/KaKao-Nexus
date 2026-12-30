@@ -27,3 +27,6 @@ Actualizacion 29/12/2026 21:20:55 UTC-05:00: QA-04 PASS funcional sobre Core 34f
 
 
 Actualizacion 29/12/2026 21:44:08 UTC-05:00: QA-01 PASS (Playwright 1/1, caso 4954 ms, web d2111b4 y Core 34fbf16), venta, stock y kardex verificados junto con factura posterior. QA-02/03 pendientes de MQTT/firma fisica. [Informe](../reports/informe-pruebas.md).
+
+
+Actualizacion 29/12/2026 21:59:46 UTC-05:00: QA-12 npm audit ejecutado en backend/web/movil/Playwright, hallazgos H-08 registrados. Ver [detalle](security/README.md). Gitleaks/Trivy no ejecutados, resultado global parcial.

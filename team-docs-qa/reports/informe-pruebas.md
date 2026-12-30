@@ -10,7 +10,7 @@
 | MQTT | Pendiente | QoS, ACL, LWT, buffer / reconexión con Auto 1 |
 | Carga | PASS en backend local | [QA-04 k6](../qa/load-k6/README.md); 30 intentos, 5/25, stock final 0, p95 225.26 ms; falta regresion integrada |
 | Negativa | Parcialmente ejecutada en API local | [RBAC/SoD](../qa/negative-auth/README.md); chat injection aparte |
-| Escaneo | Pendiente | Gitleaks, npm audit y Trivy final |
+| Escaneo | Parcial: npm audit ejecutado | [QA-12](../qa/security/README.md); hallazgos en Core/Web/Movil, Gitleaks y Trivy pendientes |
 | Backup/restore | Pendiente | Comparar conteos y consultas en BD temporal; solicitar salida Auto 2 |
 | Incidentes | Inspección iniciada | [hallazgos](incidentes.md); reproducir, corregir, retest |
 
@@ -80,3 +80,8 @@ Responsable: Docs/QA. Frontend d2111b4, backend 34fbf16, entorno Docker aislado,
 | Lote de carga anterior | Stock 0 intacto | 0 |
 
 Playwright: 1 passed, duracion del caso 4954 ms, 0 reintentos. Orden VTA-2026-804594. **QA-01 PASS local**, primer caso E2E obligatorio; QA-02 y QA-03 siguen no ejecutados. El tiempo del caso no es una medicion de latencia API. [Fixture](../qa/evidence/web-sale-fixture-13f6f19d-2540-411e-a2e5-558fbbb8618f.json) y [reporte sanitizado + consulta posterior](../qa/evidence/QA-01-web-sale-2026-12-29.json). H-05: se observo una recepcion simulada HTTP 201 sin documento en la configuracion local; no demuestra cumplimiento de la politica de evidencia fisica. Se requiere decidir si REQUIRE_RECEPTION_DOCUMENT=true en la version de entrega.
+
+
+## QA-12 - Escaneo de dependencias - 29/12/2026 21:58:43 UTC-05:00
+
+npm audit, lockfiles verificados contra Git, sin actualizaciones: backend 34fbf16 (59 alertas, 10 altas; produccion 56, 10 altas), web d2111b4 (6, 2 criticas de desarrollo y 3 altas; produccion 1 alta), movil d2111b4 (16, 11 altas; produccion 11, 6 altas), QA Playwright c5b4081 (0). Las cifras son paquetes afectados por advisories npm, no vulnerabilidades explotadas ni necesariamente unicas. Estado QA-12 parcial: npm audit ejecutado, hallazgos abiertos H-08; Gitleaks y Trivy no ejecutados. Preflight de nombres de .env y archivos de claves limpio en Git local, no prueba ausencia de secretos en contenido. [Informe y evidencias](../qa/security/README.md). Repetir en version candidata.

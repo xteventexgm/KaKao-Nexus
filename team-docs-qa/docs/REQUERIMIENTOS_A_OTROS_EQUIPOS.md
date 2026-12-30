@@ -66,3 +66,10 @@ QA-01 PASS: venta desde la web, stock 2 -> 1, kardex -1, factura EMITIDA, Playwr
 H-05 (Core, Frontend movil y lider): fixture de recepcion SIMULADA sin foto aceptado HTTP 201 en el entorno local. Acordar politica REQUIRE_RECEPTION_DOCUMENT=true en entrega si es obligatoria la evidencia fotografica; compartir version y fixture con documento valido para retest. No afirmar que se valido foto real.
 
 Pendientes de comunicacion: H-02 (Frontend/BI, mostrar "Sin datos" cuando hasData=false), H-07 (Core/Ops, trace ID unico antes de guards), H-05 (politica documento). Para QA-02/03, Auto 1/Lider: confirmar broker MQTT, salida de eventos y terminal bio-01 fisica, disponibilidad para pruebas coordinadas y commit de integracion. No simular los disparadores y reportarlos como reales.
+
+
+## Actualizacion QA - 29/12/2026 21:59:46 (UTC-05:00)
+
+H-07, fixtures, deduplicacion, Compose y OTel: el responsable Core informa que trabaja en las correcciones (captura comunicada por Kevin), aun sin SHA de entrega ni retest; estado EN CURSO, no cerrar.
+
+QA-12 / H-08: npm audit sobre versiones actuales detecta backend 34fbf16 10 altas de produccion, web d2111b4 1 alta de produccion y 2 criticas de desarrollo (vitest/tinypool), movil d2111b4 6 altas de produccion; QA Playwright 0. [Detalle](../qa/security/README.md). Core, Dev2 y Ops: analizar advisories, remediar de forma compatible (no aplicar actualizaciones mayores automaticamente), acordar excepciones justificadas si corresponde y compartir SHA para retest. Esto es deteccion de dependencias afectadas, no explotacion demostrada. Solicitar a Ops salida Gitleaks/Trivy en SHA candidato; no disponibles localmente.
