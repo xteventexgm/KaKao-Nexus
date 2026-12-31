@@ -1,7 +1,7 @@
 # Pendientes y Dependencias — `team-automation/ai-assistant-svc/`
 
 > **Ámbito:** únicamente tareas y dependencias propias del flujo de **`team-automation/ai-assistant-svc/`** (API `:8001/chat`, capa `AiProvider`, Tool-Calling RBAC, mitigación de los 6 riesgos IA, caché Redis, logging de costos y pruebas `QA-08`).  
-> **Última revisión:** 30 de diciembre de 2026 (`origin/main` `e005395`; **PR #14 `ed2bfb7` mergeado en `main`**; `docker-compose.ai.yml` añadido y `Dockerfile` endurecido a `python:3.12-alpine` con **`0`** HIGH/CRITICAL en Trivy).
+> **Última revisión:** 31 de diciembre de 2026 (`origin/main` `7ca2c50` — PR #16, #17 y #18 mergeados; **retest conjunto `BE-02` + `BE-03` + Circuit Breaker `503` verificado en vivo en Cloud**).
 
 ---
 
@@ -28,13 +28,14 @@
 | **Adapter intercambiable `AiProvider` (`IA-02`)** | Alta | ✅ Completado | `app/providers.py` — `mock`, `gemini`, `openai`, `ollama` + fallback determinista |
 | **Tool-Calling RBAC con JWT passthrough (`IA-03`)** | Alta | ✅ Completado | `app/tools_client.py` — 5 `/api/v1/ai-tools/*` con JWT del usuario y propagación `401`/`403` |
 | **Controles de los 6 riesgos IA (`IA-04`)** | Alta | ✅ Completado | `app/security.py`, `app/cache.py`, `app/telemetry.py` (anti *prompt injection*, redacción PII/hash, caché Redis `up`, costo estimado) |
-| **Dockerfile + Compose `docker-compose.ai.yml` (`IA-05`)** | Alta | ✅ Completado | Imagen endurecida **`python:3.12-alpine`** (`apk upgrade --no-cache`, no-root) verificada en `:8001` (`ready`, `redis: up`); Trivy bajó **`54 → 0`** HIGH/CRITICAL (`0` en paquetes Python) + `docker-compose.ai.yml` sobre `kakao-nexus-net` (`COMPOSE AI OK`) |
+| **Dockerfile + Compose `docker-compose.ai.yml` (`IA-05`)** | Alta | ✅ Completado | Imagen endurecida **`python:3.12-alpine`** (`apk upgrade --no-cache`, no-root) verificada en local (`:8001`) y **Cloud (`kakao-ai-assistant` `healthy`)**; Trivy **`54 → 0`** HIGH/CRITICAL (`0` en paquetes Python) + `docker-compose.ai.yml` en `main` (PR #16) |
 | **Pruebas unitarias y E2E en vivo** | Alta | ✅ Completado | `pytest` `8/8` PASS + E2E real contra `kakao-backend` `:4000` |
+| **Retest conjunto `POST /api/v1/ai/chat` con `BE-02`/`BE-03` + Circuit Breaker** | Alta | ✅ Completado | Verificado en vivo en Cloud (`7ca2c50`): **`GET /api/v1/ai-tools/forecast`** (`HTTP 200`, `5 ms`, `model_status: "active"`, `gbr-demand-v1`, `8` filas `SEDE-MCH` / `24` totales); **`POST /api/v1/ai/chat`** (`HTTP 201`, **`104 ms` `< 4 s`**, `sources`: `['/api/v1/ai-tools/forecast', '/api/v1/ai-tools/kpis']`, incluye `forecasts`/`model_metrics`/`stockout_risk_count`); paridad **`BE-02`** `revenue_usd=0` / `gross_margin_pct=0` / `quarantined=1` / `pending_approvals=1`; **Circuit Breaker `503`** con `fallback: true` + `cachedKpis` (`1..3`: `~4005 ms`, `4º` intento abierto: **`4 ms`** fail-fast). `kakao-ai-assistant` restaurado **`healthy`** |
 | **Prueba opcional con LLM externo real** | Media | ⏳ Opcional | Configurar `AI_PROVIDER=gemini` / `openai` / `ollama` en `.env` local (fuera de Git) y validar latencia `< 4 s` y costos |
 
 ### 2. Dependencias de otros equipos requeridas por `ai-assistant-svc/`
 
 - **Equipo 1 — Core (`Dev 1` Backend + `Dev 2` Web/Móvil):**
-  - *Dev 1:* aplicar fixes de `MATRIZ_DEPENDENCIAS_Y_DECISIONES.md` (`getAiKpis` excluir `COMPENSADA` y `getAiForecast` leer **`analytics.demand_forecast_14d`**).
-  - *Dev 2:* validar en UI real que Web (`ai-view.tsx`) y Móvil (`app/(tabs)/ai.tsx`) rendericen `{ answer, sources, data }` y el fallback `503` (`cachedKpis`).
-- **Equipo 3 — Docs/QA (`REQ-QA-12` / `QA-08`):** ejecutar retest independiente sobre `ai-assistant-svc` (ya en `main` `ed2bfb7`) cubriendo respeto rol/sede, cross-sede `403`, *prompt injection*, citas `sources` y degradación `503`.
+  - *Dev 1:* **PR #18 (`7ca2c50`) ya mergeó `BE-02`** (`getAiKpis` excluye `COMPENSADA`) y **`BE-03`** (`getAiForecast` lee `analytics.demand_forecast_14d`) en `main` — **retest conjunto verificado en vivo (`✅`)**.
+  - *Dev 2:* validar en UI real que Web (`ai-view.tsx`, ya desplegada en `https://kakao-nexus.duckdns.org/ai`) y Móvil (`app/(tabs)/ai.tsx`) rendericen `{ answer, sources, data }` y el fallback `503` (`cachedKpis`).
+- **Equipo 3 — Docs/QA (`REQ-QA-12` / `QA-08`):** ejecutar retest independiente sobre `ai-assistant-svc` (en `main` `7ca2c50`, con retest conjunto `BE-02`/`BE-03` + CB `503` ya verificado) cubriendo respeto rol/sede, cross-sede `403`, *prompt injection*, citas `sources` y degradación `503`.

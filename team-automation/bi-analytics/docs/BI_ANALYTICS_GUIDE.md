@@ -2,7 +2,7 @@
 
 > **Autor / Responsable:** Equipo 2 — Automatizador 2 (BI, IA, DevOps & Cloud)  
 > **Rama:** `feat/ai-bi-ops-cortex`  
-> **Fecha de verificación unitaria y en vivo:** 30 de diciembre de 2026 (`origin/main` `e005395`, PR #12 `5e2556e` y PR #14 `ed2bfb7` mergeados)  
+> **Fecha de verificación unitaria y en vivo:** 31 de diciembre de 2026 (`origin/main` `7ca2c50`: PR #12, #14, #16, #17 y PR #18 Core `BE-02`/`BE-03` **mergeados en `main`**)  
 > **Ámbito:** Aislado completamente dentro de `team-automation/bi-analytics/`. Solo ejecuta `SELECT` sobre `public.*` (Core) e `iot.*` (Auto 1) y escribe exclusivamente en el esquema **`analytics.*`**.
 
 Esta guía responde las 4 preguntas clave sobre todo lo construido en `bi-analytics/`: **qué tiene**, **qué recibe**, **qué da** y **cómo funciona por dentro**.
@@ -73,7 +73,7 @@ Esta guía responde las 4 preguntas clave sobre todo lo construido en `bi-analyt
 | Vista `analytics.v_drilldown_quality_iot` | Metabase (Drill-down 2) | Cuarentena / Stock valorado → Bóveda → Excursiones térmicas, puerta abierta y alertas |
 | Vista `analytics.v_drilldown_procurement_otif` | Metabase (Drill-down 3) | OTIF consolidado por OC → Proveedor → Aprobación (`BIOMETRIC_PHYSICAL` vs `WEB` / `MOBILE`) |
 | Rol `kakao_bi_ro` | Metabase OSS (`:3001`) | Mínimo privilegio: `SELECT` únicamente sobre `analytics.*` (acceso revocado a `public` e `iot`) |
-| `data/demand_forecast_14d.csv` + tabla `analytics.demand_forecast_14d` | Metabase / futuro `/api/v1/ai-tools/forecast` | Pronóstico 14 días (`predicted_qty`, `naive_baseline_qty`, intervalo 90 % y `stockout_risk_flag`) |
+| `data/demand_forecast_14d.csv` + tabla `analytics.demand_forecast_14d` | Metabase / `GET /api/v1/ai-tools/forecast` *(PR #18 `BE-03`)* | Pronóstico 14 días (`predicted_qty`, `naive_baseline_qty`, intervalo 90 % y `stockout_risk_flag`) |
 | `data/ml_model_metrics.json` + tabla `analytics.ml_model_metrics` | Docs/QA / defensa | Métricas reproducibles **MAE, RMSE y MAPE** frente a línea base *Naive* |
 | `data/diagnostic_correlations.json` | Docs/QA / defensa | Correlaciones de Pearson puerta abierta vs temperatura, excursiones y merma por bóveda |
 | Tabla `analytics.etl_runs` | Ops / QA | Auditoría de cada corrida ETL (`status`, `iot_tables_seen`, `rows_loaded`, `error_message`) |
@@ -135,3 +135,4 @@ flowchart LR
   - Enlace público activo (`HTTP 200`, `dashcards: 10`): `NEXT_PUBLIC_METABASE_EMBED_URL=http://localhost:3001/public/dashboard/284bfc69-d522-456b-8fb3-7c17377d69ec`.
   - *Verificación visual en navegador (`2026-12-30`):* **10/10 tarjetas renderizadas sin errores SQL ni spinners** (`0` errores, todas las llamadas HTTP `202`). Capturas archivadas en `metabase/screenshots/` (`01_kpis_mch_gye.png`, `02_kpis_uio_global.png`, `03_drilldowns_1_2_3.png`, `04_ml_y_correlaciones.png`).
 - **Reconciliación SQL vs API Core (`REQ-QA-03` / `BI-03`):** **`7/7` valores activos exactos**, **`30/30` `has_data` y denominadores iguales** (`SEDE-MCH`, `SEDE-GYE`, `SEDE-UIO`). Ver detalle y 6 diferencias latentes de grano/umbral en [RECONCILIACION_KPI_SQL_VS_API.md](RECONCILIACION_KPI_SQL_VS_API.md).
+- **Despliegue BI en Cloud (`https://kakao-nexus.duckdns.org/bi`, 31 Dic 2026):** `run_etl.py` (`SUCCESS`, `iot_tables_seen: true`), `train_forecast.py` (`gbr-demand-v1`, `24` filas), `diagnostic_analysis.py` (`3` filas), aislamiento `kakao_bi_ro` (`analytics: 30` OK; `public.*`/`iot.*`: `DENIED`), Metabase `v0.66.4.4` (`10/10` tarjetas, `<base href="/bi/">`), URL pública **`https://kakao-nexus.duckdns.org/bi/public/dashboard/ebb3577f-5003-410e-b2c7-dc43bc26ba77`** (`HTTP 200`, `TLS=0`).
