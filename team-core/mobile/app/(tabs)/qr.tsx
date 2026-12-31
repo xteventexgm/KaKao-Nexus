@@ -21,7 +21,7 @@ import { useTheme } from '@/theme/theme-context';
 import { FONTS, RADII, SPACING } from '@/theme/tokens';
 
 const CAMERA_PERM_IMG = require('../../assets/images/camera-permission.png');
-const DEMO_QRS = ['QR-DEMO-CONC-001', 'QR-GYE-COB-001'];
+const DEMO_QRS = ['QR-DEMO-CONC-001', 'QR-MCH-WEB-001', 'QR-MCH-QUAR-001', 'QR-GYE-COB-001'];
 
 export default function QrScannerScreen() {
   const router = useRouter();

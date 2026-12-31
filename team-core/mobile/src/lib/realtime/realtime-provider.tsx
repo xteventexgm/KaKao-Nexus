@@ -3,13 +3,14 @@ import { AppState, type AppStateStatus } from 'react-native';
 import { io, type Socket } from 'socket.io-client';
 import { useQueryClient } from '@tanstack/react-query';
 import { getWsOrigin } from '@/lib/api/client';
-import { aiToolsApi, dashboardApi } from '@/lib/api/endpoints';
+import { alertsApi } from '@/lib/api/endpoints';
 import { getAcknowledgedAlertIds, saveAcknowledgedAlertIds } from '@/lib/api/preferences';
 import type { AlertSeverity, VerificationMethod } from '@/lib/api/types';
-import { canHydrateBackendAlerts, type SiteId } from '@/lib/rbac/permissions';
+import { canAcknowledgeAlert, canHydrateBackendAlerts, type SiteId } from '@/lib/rbac/permissions';
 import { hapticError, hapticSuccess, hapticWarning } from '@/lib/haptics';
 import { useAuth } from '@/modules/auth/auth-context';
 import {
+  AlertAcknowledgedWsEventSchema,
   AlertTriggeredEventSchema,
   ApprovalUpdatedWsEventSchema,
   BiometricWsEventSchema,
@@ -33,6 +34,7 @@ export interface LiveAlertItem {
   timestamp: string;
   source: 'WS' | 'BACKEND';
   acknowledged: boolean;
+  syncedWithBackend?: boolean;
 }
 
 export interface LiveWarehouseTelemetry {
@@ -125,68 +127,47 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
     if (!user || !canHydrateBackendAlerts(user.role)) return;
     setIsHydratingAlerts(true);
     try {
-      const [shrinkage, bio] = await Promise.allSettled([
-        dashboardApi.getShrinkageDrilldown(user.siteId),
-        aiToolsApi.getBiometricAlerts(user.siteId),
-      ]);
+      const response = await alertsApi.list({
+        site_id: user.siteId ?? undefined,
+        limit: 100,
+      });
 
       const merged = new Map<string, LiveAlertItem>();
-
-      if (shrinkage.status === 'fulfilled') {
-        for (const a of shrinkage.value.correlatedIotAlerts ?? []) {
-          merged.set(a.id, {
-            id: a.id,
-            ruleCode: a.ruleCode,
-            category: categorizeRule(a.ruleCode),
-            siteId: a.siteId,
-            warehouseId: a.warehouseId ?? undefined,
-            deviceId: a.deviceId ?? undefined,
-            severity: a.severity,
-            title: a.title,
-            message: a.message,
-            timestamp: a.createdAt,
-            source: 'BACKEND',
-            acknowledged: a.status !== 'ACTIVA',
-          });
-        }
-      }
-
-      if (bio.status === 'fulfilled') {
-        for (const a of bio.value.data ?? []) {
-          merged.set(a.id, {
-            id: a.id,
-            ruleCode: a.ruleCode,
-            category: categorizeRule(a.ruleCode),
-            siteId: a.siteId,
-            warehouseId: a.warehouseId ?? undefined,
-            deviceId: a.deviceId ?? undefined,
-            severity: a.severity,
-            title: a.title,
-            message: a.message,
-            timestamp: a.createdAt,
-            source: 'BACKEND',
-            acknowledged: a.status !== 'ACTIVA',
-          });
-        }
+      for (const a of response.items ?? []) {
+        const isAck = a.status !== 'ACTIVA';
+        merged.set(a.id, {
+          id: a.id,
+          ruleCode: a.ruleCode,
+          category: categorizeRule(a.ruleCode),
+          siteId: a.siteId,
+          warehouseId: a.warehouseId ?? undefined,
+          deviceId: a.deviceId ?? undefined,
+          severity: a.severity,
+          title: a.title,
+          message: a.message,
+          timestamp: a.createdAt,
+          source: 'BACKEND',
+          acknowledged: isAck,
+          syncedWithBackend: isAck,
+        });
       }
 
       setAlerts((prev) => {
         const nextMap = new Map<string, LiveAlertItem>();
-        // Mantener alertas WS recibidas en vivo
         for (const item of prev) {
-          if (item.source === 'WS') {
+          if (item.source === 'WS' && !merged.has(item.id)) {
             nextMap.set(item.id, item);
           }
         }
         for (const [id, item] of merged.entries()) {
-          if (!nextMap.has(id)) {
-            nextMap.set(id, item);
-          }
+          nextMap.set(id, item);
         }
         return Array.from(nextMap.values()).sort(
           (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime(),
         );
       });
+    } catch {
+      // Mantener estado actual en memoria si el backend no responde temporalmente
     } finally {
       setIsHydratingAlerts(false);
     }
@@ -204,14 +185,39 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
     refreshAlerts().catch(() => undefined);
   }, [user, refreshAlerts]);
 
-  const acknowledgeAlert = useCallback((id: string) => {
-    setAckIds((prev) => {
-      const next = new Set(prev);
-      next.add(id);
-      saveAcknowledgedAlertIds(Array.from(next)).catch(() => undefined);
-      return next;
-    });
-  }, []);
+  const acknowledgeAlert = useCallback(
+    (id: string) => {
+      // Actualización optimista inmediata
+      setAlerts((prev) =>
+        prev.map((item) => (item.id === id ? { ...item, acknowledged: true } : item)),
+      );
+      setAckIds((prev) => {
+        const next = new Set(prev);
+        next.add(id);
+        saveAcknowledgedAlertIds(Array.from(next)).catch(() => undefined);
+        return next;
+      });
+
+      // Sincronizar con backend cuando el rol tiene permiso y el ID no es sintético
+      if (user && canAcknowledgeAlert(user.role) && !id.startsWith('bio-')) {
+        alertsApi
+          .acknowledge(id)
+          .then(() => {
+            setAlerts((prev) =>
+              prev.map((item) =>
+                item.id === id
+                  ? { ...item, acknowledged: true, syncedWithBackend: true }
+                  : item,
+              ),
+            );
+          })
+          .catch(() => {
+            // Mantiene el reconocimiento local optimista si el backend falla temporalmente
+          });
+      }
+    },
+    [user],
+  );
 
   // Socket.IO connection tied to auth + AppState foreground/background lifecycle
   useEffect(() => {
@@ -316,6 +322,19 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
         });
         queryClient.invalidateQueries({ queryKey: ['sites'] }).catch(() => undefined);
         queryClient.invalidateQueries({ queryKey: ['dashboard-kpis'] }).catch(() => undefined);
+      });
+
+      socket.on(WS_EVENT_NAMES.ALERT_ACKNOWLEDGED, (raw: unknown) => {
+        const parsed = AlertAcknowledgedWsEventSchema.safeParse(raw);
+        if (!parsed.success) return;
+        const evt = parsed.data;
+        setAlerts((prev) =>
+          prev.map((item) =>
+            item.id === evt.alert_id
+              ? { ...item, acknowledged: true, syncedWithBackend: true }
+              : item,
+          ),
+        );
       });
 
       socket.on(WS_EVENT_NAMES.BIOMETRIC_EVENT, (raw: unknown) => {

@@ -43,4 +43,9 @@ Renderizado con **FFmpeg 9.0.1** (720×1280 vertical @ 30fps, 3.6 s, H.264 `yuv4
 - `intro-poster.png` (`907 KB`) — Poster estático usado por `useReducedMotion()` y mientras inicia el decoder
 
 ## 6. Elemento 3D Interactivo Ligero (`src/components/brand/GyroCacaoCard.tsx`)
-Implementado con **`expo-sensors` (`DeviceMotion`) + `react-native-gesture-handler` + `react-native-reanimated`** (`perspective`, `rotateX`, `rotateY` y brillo especular animado en GPU) para el Certificado QR (`app/batch/[code].tsx`) y el Inspector de Bóveda (`app/warehouse/[id].tsx`). Garantiza fallback 2D estático si el emulador no posee giroscopio o si `useReducedMotion()` está activo.
+Implementado con **`expo-sensors` (`DeviceMotion`) + `react-native-gesture-handler` + `react-native-reanimated`** (`perspective`, `rotateX`, `rotateY` y brillo especular animado en GPU) para el Certificado QR (`app/batch/[code].tsx`, incluido el modo público `?public=1`) y el Inspector de Bóveda (`app/warehouse/[id].tsx`). Garantiza fallback 2D estático si el emulador no posee giroscopio o si `useReducedMotion()` está activo.
+
+## 7. Plugins de Compilación Nativa Relevantes (`app.config.ts`)
+- `expo-font` (8 fuentes `.ttf` embebidas en `./assets/fonts/`).
+- `expo-build-properties@~57.0.24` (`android.usesCleartextTraffic: true` para soporte Wi-Fi LAN en APKs `preview`).
+- `expo-camera`, `expo-image-picker`, `expo-local-authentication`, `expo-secure-store`, `expo-video`, `expo-splash-screen`.

@@ -1,9 +1,11 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import * as LocalAuthentication from 'expo-local-authentication';
 import {
+  clearPushToken,
   clearTokens,
   getAccessToken,
   getLastEmail,
+  getPushToken,
   isBiometricUnlockEnabled,
   saveLastEmail,
   saveTokens,
@@ -64,6 +66,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [lastEmail, setLastEmail] = useState<string | null>(null);
 
   const performLogout = useCallback(async () => {
+    try {
+      const pushToken = await getPushToken();
+      if (pushToken) {
+        await authApi.unregisterPushToken(pushToken).catch(() => undefined);
+      }
+    } catch {
+      // ignore push token cleanup errors on logout
+    }
+    await clearPushToken().catch(() => undefined);
     await clearTokens();
     setUser(null);
     setAccessToken(null);

@@ -1,4 +1,5 @@
 import {
+  AlertAcknowledgedWsEventSchema,
   AlertTriggeredEventSchema,
   ApprovalUpdatedWsEventSchema,
   BiometricWsEventSchema,
@@ -72,6 +73,17 @@ describe('Realtime WebSocket snake_case schemas', () => {
         site_id: 'SEDE-MCH',
         status: 'APROBADA',
         verification_method: 'BIOMETRIC_PHYSICAL',
+      }).success,
+    ).toBe(true);
+
+    expect(
+      AlertAcknowledgedWsEventSchema.safeParse({
+        event: 'alert.acknowledged',
+        alert_id: 'alt-1',
+        site_id: 'SEDE-MCH',
+        status: 'RECONOCIDA',
+        acknowledged_by: 'user-gg',
+        acknowledged_at: '2027-01-04T10:25:00.000Z',
       }).success,
     ).toBe(true);
   });

@@ -31,6 +31,7 @@ El tema predeterminado es **Dark Cacao Vault** con alternancia persistida (`Asyn
 - `hapticSuccess()`: notificación de éxito al aprobar OC, recibir mercancía o reconocer alerta.
 - `hapticWarning()` / `hapticError()`: alerta ante error HTTP, bloqueo SoD o excursión crítica IoT en vivo.
 
-## 4. Principios de Movimiento (60fps GPU)
+## 4. Principios de Movimiento (60fps GPU) y Teclado Nativo
 - Todas las animaciones de `TactileButton`, `QrReticleHud`, `SplashIntro` y `GyroCacaoCard` operan exclusivamente sobre `transform` y `opacity`.
 - Respeto obligatorio a **`useReducedMotion()`** del sistema operativo (omite video intro y desactiva inclinación giroscópica 3D automáticamente).
+- En pantallas y modales con `TextInput` se utiliza `KeyboardAvoidingView` de **`react-native-keyboard-controller`** (`behavior="padding"` + `ScrollView` con `keyboardShouldPersistTaps="handled"`) para garantizar visibilidad completa sobre el teclado en Android edge-to-edge (`targetSdk 36`).

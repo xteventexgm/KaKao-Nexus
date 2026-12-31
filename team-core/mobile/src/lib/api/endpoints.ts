@@ -2,6 +2,8 @@ import { apiRequest, generateUuid } from './client';
 import type {
   AiChatSuccessResponse,
   AiToolResponse,
+  AlertSeverity,
+  AlertsListResponse,
   ApprovalRequest,
   ApprovalStatus,
   AuthUserProfile,
@@ -12,6 +14,7 @@ import type {
   DashboardKpisResponse,
   IotAlertRecord,
   LoginResponse,
+  PublicBatchCertificate,
   PurchaseOrder,
   SalesOrderResponse,
   ShrinkageDrilldownResponse,
@@ -30,6 +33,45 @@ export const authApi = {
   },
   getMe() {
     return apiRequest<AuthUserProfile>('/users/me');
+  },
+  registerPushToken(token: string, platform: 'android' | 'ios') {
+    return apiRequest<{ id?: string; token?: string; platform?: string }>('/users/me/push-token', {
+      method: 'POST',
+      body: { token, platform },
+    });
+  },
+  unregisterPushToken(token: string) {
+    return apiRequest<{ deleted?: boolean }>('/users/me/push-token', {
+      method: 'DELETE',
+      body: { token },
+    });
+  },
+};
+
+export const alertsApi = {
+  list(filters?: {
+    site_id?: string | null;
+    status?: 'ACTIVA' | 'RECONOCIDA' | 'RESUELTA';
+    severity?: AlertSeverity;
+    rule_code?: string;
+    limit?: number;
+    offset?: number;
+  }) {
+    return apiRequest<AlertsListResponse>('/alerts', {
+      query: {
+        site_id: filters?.site_id ?? undefined,
+        status: filters?.status,
+        severity: filters?.severity,
+        rule_code: filters?.rule_code,
+        limit: filters?.limit,
+        offset: filters?.offset,
+      },
+    });
+  },
+  acknowledge(alertId: string) {
+    return apiRequest<IotAlertRecord>(`/alerts/${encodeURIComponent(alertId)}/acknowledge`, {
+      method: 'PATCH',
+    });
   },
 };
 
@@ -74,6 +116,17 @@ export const erpApi = {
   },
   getBatchByQr(qrCode: string) {
     return apiRequest<BatchCertificate>(`/erp/batches/${encodeURIComponent(qrCode.trim())}`);
+  },
+  getPublicBatchByQr(qrCode: string) {
+    return apiRequest<PublicBatchCertificate>(`/public/batches/${encodeURIComponent(qrCode.trim())}`, {
+      auth: false,
+    });
+  },
+  requestQuarantineRelease(qrCode: string, reason: string) {
+    return apiRequest<ApprovalRequest>(`/erp/batches/${encodeURIComponent(qrCode.trim())}/request-release`, {
+      method: 'POST',
+      body: { reason: reason.trim() },
+    });
   },
   createSale(payload: {
     siteId: string;

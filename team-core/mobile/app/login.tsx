@@ -288,6 +288,26 @@ export default function LoginScreen() {
               loading={submitting}
               style={styles.submitBtn}
             />
+
+            <View style={styles.publicQrWrap}>
+              <Text style={[styles.publicQrLabel, { color: colors.textMuted }]}>
+                Verificación QR pública (sin sesión)
+              </Text>
+              <View style={styles.publicQrRow}>
+                <TactileButton
+                  label="QR-MCH-WEB-001"
+                  variant="ghost"
+                  compact
+                  onPress={() => router.push('/batch/QR-MCH-WEB-001?public=1')}
+                />
+                <TactileButton
+                  label="QR-MCH-QUAR-001"
+                  variant="ghost"
+                  compact
+                  onPress={() => router.push('/batch/QR-MCH-QUAR-001?public=1')}
+                />
+              </View>
+            </View>
           </SurfaceCard>
 
           {ENABLE_DEMO_SWITCHER ? (
@@ -533,6 +553,24 @@ const styles = StyleSheet.create({
   },
   submitBtn: {
     marginTop: SPACING.lg,
+  },
+  publicQrWrap: {
+    marginTop: SPACING.md,
+    paddingTop: SPACING.md,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(168, 151, 134, 0.2)',
+  },
+  publicQrLabel: {
+    fontFamily: FONTS.mono,
+    fontSize: 11,
+    marginBottom: 8,
+    textAlign: 'center',
+  },
+  publicQrRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: 8,
   },
   demoSection: {
     marginTop: 4,

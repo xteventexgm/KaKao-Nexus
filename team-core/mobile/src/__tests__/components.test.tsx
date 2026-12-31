@@ -37,6 +37,31 @@ describe('Core UI components', () => {
     expect(getByText('99.2%')).toBeTruthy();
   });
 
+  it('renders KpiTile as Sin datos when hasData is false (H-02)', () => {
+    const { getByText, queryByText } = render(
+      wrap(
+        <KpiTile
+          kpi={{
+            code: 'KPI-09',
+            name: 'Integridad Climática (IoT)',
+            value: 0,
+            target: 98.5,
+            unit: '%',
+            status: 'AMBAR',
+            origin: 'IoT TimescaleDB',
+            hasData: false,
+            denominator: 0,
+            note: 'Sin lecturas en iot.telemetry_climate',
+          }}
+        />,
+      ),
+    );
+    expect(getByText('SIN DATOS')).toBeTruthy();
+    expect(getByText('Sin datos')).toBeTruthy();
+    expect(getByText('Sin lecturas en iot.telemetry_climate')).toBeTruthy();
+    expect(queryByText('0.0%')).toBeNull();
+  });
+
   it('renders ApprovalCard SoD block when creator matches current user', () => {
     const { getByText, queryByText } = render(
       wrap(

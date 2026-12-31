@@ -4,6 +4,7 @@ const ACCESS_TOKEN_KEY = 'kakao.access_token';
 const REFRESH_TOKEN_KEY = 'kakao.refresh_token';
 const BIOMETRIC_ENABLED_KEY = 'kakao.biometric_unlock';
 const LAST_EMAIL_KEY = 'kakao.last_email';
+const PUSH_TOKEN_KEY = 'kakao.expo_push_token';
 
 export interface StoredTokens {
   accessToken: string;
@@ -47,4 +48,16 @@ export async function saveLastEmail(email: string): Promise<void> {
 
 export async function getLastEmail(): Promise<string | null> {
   return SecureStore.getItemAsync(LAST_EMAIL_KEY);
+}
+
+export async function savePushToken(token: string): Promise<void> {
+  await SecureStore.setItemAsync(PUSH_TOKEN_KEY, token);
+}
+
+export async function getPushToken(): Promise<string | null> {
+  return SecureStore.getItemAsync(PUSH_TOKEN_KEY);
+}
+
+export async function clearPushToken(): Promise<void> {
+  await SecureStore.deleteItemAsync(PUSH_TOKEN_KEY);
 }

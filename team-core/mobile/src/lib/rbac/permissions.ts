@@ -77,6 +77,20 @@ export const SALE_CREATE_ROLES: ReadonlySet<Role> = new Set<Role>([
   'SUPER_ADMIN',
 ]);
 
+export const ACKNOWLEDGE_ALERT_ROLES: ReadonlySet<Role> = new Set<Role>([
+  'SUPER_ADMIN',
+  'GERENTE_GENERAL',
+  'GERENTE_SEDE',
+  'OPERADOR_BODEGA',
+]);
+
+export const REQUEST_QUARANTINE_RELEASE_ROLES: ReadonlySet<Role> = new Set<Role>([
+  'OPERADOR_BODEGA',
+  'GERENTE_SEDE',
+  'GERENTE_GENERAL',
+  'SUPER_ADMIN',
+]);
+
 export function getAppMode(role: Role): AppMode {
   if (role === 'OPERADOR_BODEGA') return 'OPERATOR';
   if (role === 'VENDEDOR_CRM') return 'COMMERCIAL';
@@ -106,11 +120,19 @@ export function canViewDashboardKpis(role: Role): boolean {
 }
 
 /**
- * Evita 403 en audit_logs: solo los roles permitidos para /dashboard/drilldown/shrinkage
- * y /ai-tools/biometric-alerts hidratan alertas históricas vía REST.
+ * Actualizado con PR #6: GET /api/v1/alerts está habilitado para todos los roles
+ * autenticados y el backend filtra automáticamente por siteId.
  */
-export function canHydrateBackendAlerts(role: Role): boolean {
-  return DASHBOARD_KPI_ROLES.has(role);
+export function canHydrateBackendAlerts(_role: Role): boolean {
+  return true;
+}
+
+export function canAcknowledgeAlert(role: Role): boolean {
+  return ACKNOWLEDGE_ALERT_ROLES.has(role);
+}
+
+export function canRequestQuarantineRelease(role: Role): boolean {
+  return REQUEST_QUARANTINE_RELEASE_ROLES.has(role);
 }
 
 export function canViewScm(role: Role): boolean {

@@ -17,6 +17,8 @@ import {
   type LiveAlertItem,
   type RealtimeAlertCategory,
 } from '@/lib/realtime/realtime-provider';
+import { canAcknowledgeAlert } from '@/lib/rbac/permissions';
+import { useAuth } from '@/modules/auth/auth-context';
 import type { AlertSeverity } from '@/lib/api/types';
 import { hapticSuccess, hapticTap } from '@/lib/haptics';
 import { useTheme } from '@/theme/theme-context';
@@ -44,10 +46,11 @@ function severityTone(sev: AlertSeverity): PillTone {
 
 interface AlertRowProps {
   item: LiveAlertItem;
+  canAck: boolean;
   onAcknowledge: (id: string) => void;
 }
 
-const AlertRow = React.memo(function AlertRow({ item, onAcknowledge }: AlertRowProps) {
+const AlertRow = React.memo(function AlertRow({ item, canAck, onAcknowledge }: AlertRowProps) {
   const { colors } = useTheme();
   const handleAck = useCallback(() => {
     hapticSuccess();
@@ -98,9 +101,14 @@ const AlertRow = React.memo(function AlertRow({ item, onAcknowledge }: AlertRowP
           </Text>
         </View>
         {item.acknowledged ? (
-          <StatusPill label="Reconocida (local)" tone="optimal" />
-        ) : (
+          <StatusPill
+            label={item.syncedWithBackend ? 'Reconocida' : 'Reconocida (local)'}
+            tone="optimal"
+          />
+        ) : canAck ? (
           <TactileButton label="Reconocer" variant="secondary" compact onPress={handleAck} />
+        ) : (
+          <StatusPill label="Solo lectura" tone="neutral" />
         )}
       </View>
     </SurfaceCard>
@@ -124,6 +132,7 @@ const CAT_FILTERS: Array<{ id: CategoryFilter; label: string }> = [
 export default function AlertsScreen() {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
+  const { user } = useAuth();
   const {
     alerts,
     connectionState,
@@ -131,6 +140,8 @@ export default function AlertsScreen() {
     refreshAlerts,
     isHydratingAlerts,
   } = useRealtime();
+
+  const canAck = user ? canAcknowledgeAlert(user.role) : false;
 
   const [sevFilter, setSevFilter] = useState<SeverityFilter>('ALL');
   const [catFilter, setCatFilter] = useState<CategoryFilter>('ALL');
@@ -147,9 +158,9 @@ export default function AlertsScreen() {
 
   const renderItem = useCallback(
     ({ item }: { item: LiveAlertItem }) => (
-      <AlertRow item={item} onAcknowledge={acknowledgeAlert} />
+      <AlertRow item={item} canAck={canAck} onAcknowledge={acknowledgeAlert} />
     ),
-    [acknowledgeAlert],
+    [acknowledgeAlert, canAck],
   );
 
   const keyExtractor = useCallback((item: LiveAlertItem) => item.id, []);
@@ -173,7 +184,7 @@ export default function AlertsScreen() {
 
         <SurfaceCard variant="inset" style={styles.noticeCard}>
           <Text style={[styles.noticeText, { color: colors.textSecondary }]}>
-            El botón Reconocer persiste de forma optimista en el dispositivo hasta que Backend publique PATCH /api/v1/alerts/:id/acknowledge.
+            Sincronizado en tiempo real con GET /api/v1/alerts, PATCH /acknowledge y Socket.IO alert.acknowledged.
           </Text>
         </SurfaceCard>
 

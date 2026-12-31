@@ -6,6 +6,7 @@ import {
   normalizeApiUrl,
   setRuntimeApiBaseUrl,
 } from '@/lib/api/client';
+import { alertsApi, authApi, erpApi } from '@/lib/api/endpoints';
 import * as secureStorage from '@/lib/api/secure-storage';
 
 const originalFetch = global.fetch;
@@ -130,5 +131,38 @@ describe('API client utilities and resilience', () => {
     expect(fetchMock).toHaveBeenCalledTimes(3);
     expect(await secureStorage.getAccessToken()).toBe('fresh-access');
     expect(ApiError).toBeDefined();
+  });
+
+  it('calls new PR #6 endpoints (alerts, public QR, quarantine release, push token)', async () => {
+    await secureStorage.saveTokens({ accessToken: 'tok-xyz', refreshToken: 'ref-xyz' });
+    const fetchMock = jest.fn().mockImplementation(async () => ({
+      ok: true,
+      status: 200,
+      headers: new Map(),
+      text: async () => JSON.stringify({ items: [], total: 0, limit: 50, offset: 0 }),
+    }));
+    global.fetch = fetchMock as unknown as typeof fetch;
+
+    await alertsApi.list({ site_id: 'SEDE-MCH', limit: 50 });
+    expect(fetchMock.mock.calls[0][0]).toContain('/alerts?site_id=SEDE-MCH&limit=50');
+
+    await alertsApi.acknowledge('alt-99');
+    expect(fetchMock.mock.calls[1][0]).toContain('/alerts/alt-99/acknowledge');
+    expect(fetchMock.mock.calls[1][1].method).toBe('PATCH');
+
+    await erpApi.getPublicBatchByQr('QR-MCH-WEB-001');
+    expect(fetchMock.mock.calls[2][0]).toContain('/public/batches/QR-MCH-WEB-001');
+    expect(fetchMock.mock.calls[2][1].headers.Authorization).toBeUndefined();
+
+    await erpApi.requestQuarantineRelease('QR-MCH-QUAR-001', 'Estabilizado');
+    expect(fetchMock.mock.calls[3][0]).toContain('/erp/batches/QR-MCH-QUAR-001/request-release');
+    expect(fetchMock.mock.calls[3][1].method).toBe('POST');
+
+    await authApi.registerPushToken('ExponentPushToken[abc123456789]', 'android');
+    expect(fetchMock.mock.calls[4][0]).toContain('/users/me/push-token');
+    expect(fetchMock.mock.calls[4][1].method).toBe('POST');
+
+    await authApi.unregisterPushToken('ExponentPushToken[abc123456789]');
+    expect(fetchMock.mock.calls[5][1].method).toBe('DELETE');
   });
 });

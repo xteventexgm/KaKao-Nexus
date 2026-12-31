@@ -72,6 +72,9 @@ export interface KpiCard {
   unit: string;
   status: 'VERDE' | 'AMBAR' | 'ROJO';
   origin: string;
+  hasData?: boolean;
+  denominator?: number;
+  note?: string;
 }
 
 export interface DashboardKpisResponse {
@@ -91,7 +94,16 @@ export interface IotAlertRecord {
   status: 'ACTIVA' | 'RECONOCIDA' | 'RESUELTA';
   title: string;
   message: string;
+  acknowledgedBy?: string | null;
+  acknowledgedAt?: string | null;
   createdAt: string;
+}
+
+export interface AlertsListResponse {
+  items: IotAlertRecord[];
+  total: number;
+  limit: number;
+  offset: number;
 }
 
 export interface ShrinkageDrilldownResponse {
@@ -166,6 +178,21 @@ export interface BatchCertificate extends BatchSummary {
   product: Product;
   stockMovements: StockMovement[];
   climateHistory: ClimateReading[];
+}
+
+export interface PublicBatchCertificate {
+  qrCode: string;
+  productName: string;
+  sku: string;
+  originFarm: string;
+  harvestDate: string;
+  expiryDate: string | null;
+  status: BatchStatus;
+  climateSummary: {
+    avgTempC: number | null;
+    avgHumidityPct: number | null;
+    samplesCount: number;
+  };
 }
 
 export interface PurchaseOrderItem {

@@ -24,7 +24,9 @@ function mapStatusTone(status: KpiCard['status']): PillTone {
 
 export const KpiTile = React.memo(function KpiTile({ kpi, highlighted = false }: { kpi: KpiCard; highlighted?: boolean }) {
   const { colors } = useTheme();
-  const tone = mapStatusTone(kpi.status);
+  const hasData = kpi.hasData !== false;
+  const tone: PillTone = hasData ? mapStatusTone(kpi.status) : 'warning';
+  const badgeLabel = hasData ? kpi.status : 'SIN DATOS';
 
   return (
     <SurfaceCard
@@ -35,16 +37,26 @@ export const KpiTile = React.memo(function KpiTile({ kpi, highlighted = false }:
         <Text style={[styles.code, { color: highlighted ? colors.aurea : colors.textMuted }]}>
           {kpi.code}
         </Text>
-        <StatusPill label={kpi.status} tone={tone} />
+        <StatusPill label={badgeLabel} tone={tone} />
       </View>
-      <Text style={[styles.value, tabularStyle, { color: colors.text }]} numberOfLines={1} adjustsFontSizeToFit>
-        {formatKpiValue(kpi.value, kpi.unit)}
+      <Text
+        style={[
+          hasData ? styles.value : styles.noDataValue,
+          tabularStyle,
+          { color: hasData ? colors.text : colors.textSecondary },
+        ]}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+      >
+        {hasData ? formatKpiValue(kpi.value, kpi.unit) : 'Sin datos'}
       </Text>
       <Text style={[styles.name, { color: colors.textSecondary }]} numberOfLines={2}>
         {kpi.name}
       </Text>
-      <Text style={[styles.origin, { color: colors.textMuted }]} numberOfLines={1}>
-        Meta {formatKpiValue(kpi.target, kpi.unit)} · {kpi.origin}
+      <Text style={[styles.origin, { color: hasData ? colors.textMuted : colors.warning }]} numberOfLines={2}>
+        {hasData
+          ? `Meta ${formatKpiValue(kpi.target, kpi.unit)} · ${kpi.origin}`
+          : (kpi.note ?? `Sin registros en ${kpi.origin}`)}
       </Text>
     </SurfaceCard>
   );
@@ -70,6 +82,11 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.monoSemiBold,
     fontSize: 22,
     letterSpacing: -0.5,
+  },
+  noDataValue: {
+    fontFamily: FONTS.sansSemiBold,
+    fontSize: 18,
+    letterSpacing: -0.2,
   },
   name: {
     fontFamily: FONTS.sansMedium,
