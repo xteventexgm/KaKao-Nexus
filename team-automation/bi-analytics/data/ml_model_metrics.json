@@ -1,0 +1,17 @@
+{
+  "run_id": "5b0e2591-5e24-461a-bf0f-2502e56de2e9",
+  "model_name": "GradientBoostingRegressor",
+  "model_version": "gbr-demand-v1",
+  "target_horizon_days": 14,
+  "train_rows": 480,
+  "test_rows": 96,
+  "mae": 20.044,
+  "rmse": 27.801,
+  "mape_pct": 6.961,
+  "naive_mae": 21.268,
+  "naive_rmse": 30.501,
+  "naive_mape_pct": 7.457,
+  "beats_baseline": true,
+  "meets_target_15pct": true,
+  "evaluated_at": "2026-12-30T23:19:37.263329+00:00"
+}
