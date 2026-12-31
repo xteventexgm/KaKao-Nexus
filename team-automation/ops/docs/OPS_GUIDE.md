@@ -2,8 +2,8 @@
 
 > **Autor / Responsable:** Equipo 2 — Automatizador 2 (BI, IA, DevOps & Cloud)  
 > **Rama:** `feat/ai-bi-ops-cortex`  
-> **Última actualización documental:** 30 de diciembre de 2026 (alineado con `origin/main` `c6f2361`: PR #1–#4, #6, #7 y #8; y `origin/docs/qa-kevin` `4de33cb`)  
-> **Última verificación en vivo del stack:** 28 de diciembre de 2026  
+> **Última actualización documental:** 30 de diciembre de 2026 (alineado con `origin/main` `fe34eba`: PR #1–#4, #6–#13 mergeados)  
+> **Última verificación en vivo del stack:** 30 de diciembre de 2026 (`11/11` contenedores activos con `backend` + `ai-assistant-svc`, `5/5` targets Prometheus `up`, `8/8` queries PromQL `v4` con datos reales)  
 > **Ámbito:** Aislado completamente dentro de `team-automation/ops/` (sin modificar archivos de Equipo 1, Auto 1, Equipo 3 ni `packages/contracts/`).
 
 Esta guía responde de forma directa las 4 preguntas clave sobre todo lo que se ha construido en `ops/`: **qué tiene**, **qué recibe**, **qué da** y **cómo funciona por dentro**.
@@ -90,7 +90,7 @@ Esta guía responde de forma directa las 4 preguntas clave sobre todo lo que se 
 - **Correlación automática en Grafana:**
   - `Loki → Tempo`: `derivedFields` extrae `trace_id` / `traceId` (16–32 hex o UUID 36 chars) desde los logs y enlaza a la traza en Tempo.
   - `Tempo → Loki` y `Tempo → Prometheus`: `tracesToLogsV2` y `tracesToMetrics` configurados automáticamente.
-- **Tablero en Grafana (`uid: kakao-nexus-overview`, `version: 4`):** 18 paneles con estado de targets (`up`), métricas internas `otelcol_*` corregidas (sin sufijo `_total`), tasa de ingesta OTLP de aplicaciones, conteo de series `kakao_nexus_*` por `service_name`, **HTTP requests/s y latencia p95 (ms)** y **5 métricas del pipeline IoT (`kakao_nexus_iot_*`)**.
+- **Tablero en Grafana (`uid: kakao-nexus-overview`, `version: 4`):** 18 paneles verificados en vivo (`2026-12-30`): estado de targets (`up`), métricas internas `otelcol_*` sin `_total`, tasa de ingesta OTLP de aplicaciones, series `kakao_nexus_*` por `service_name`, **HTTP requests/s y latencia p95 (ms)** y **5 métricas del pipeline IoT (`kakao_nexus_iot_*`)**.
 
 ---
 
@@ -157,17 +157,10 @@ flowchart LR
    - Ambos scripts usan saltos de línea `LF` para ejecutarse sin problemas en Linux, WSL o Git Bash.
    - **Nota de QA (`QA-10`, 29 Dic 2026):** en la prueba local de restauración de Equipo 3 (`32` tablas, `129` filas), `pg_dump` emitió una advertencia **no bloqueante** por restricciones circulares en `continuous_agg` de TimescaleDB; el dump completo y `pg_restore --exit-on-error` terminaron correctamente. Conservar esta observación para el retest integrado.
 
-### 4.3 Evidencia de Verificación en Vivo (28 Dic 2026)
+### 4.3 Evidencia de Verificación en Vivo (30 Dic 2026)
 
-- **Validación estática:** `JSON OK` (`kakao-nexus-overview.json`), `YAML OK: 7 files`, `docker compose config --quiet` → `COMPOSE CONFIG OK`.
-- **Contenedores levantados:** `9/9` arriba; `kakao-postgres`, `kakao-redis`, `kakao-rabbitmq`, `kakao-prometheus`, `kakao-grafana` y `kakao-metabase` en estado `healthy`.
-- **Endpoints HTTP verificados (`200`):**
-  - `http://localhost:13133` → `{"status":"Server available",...}`
-  - `http://localhost:3002/api/health` → `{"database":"ok","version":"11.4.0",...}`
-  - `http://localhost:9090/-/ready` → `Prometheus Server is Ready.`
-  - `http://localhost:3100/ready` → `ready`
-  - `http://localhost:3200/ready` → `ready`
-  - `http://localhost:3001/api/health` → `{"status":"ok"}`
-- **PostgreSQL verificado:** esquemas `analytics`, `iot`, `public` y extensiones `pgcrypto`, `timescaledb` presentes.
+- **Validación estática:** `JSON OK` (`version=4`, `panels=18`, `bad_otelcol_total=[]`), `YAML OK: 7 files`, `docker compose --env-file team-automation/ops/.env.example ... config --quiet` → `COMPOSE CONFIG OK`.
+- **Contenedores integrados levantados (`11/11`):** `kakao-postgres` *(host `:5433` → `:5432` en PC con PostgreSQL nativo en `5432`)*, `kakao-redis`, `kakao-rabbitmq`, `kakao-prometheus`, `kakao-grafana`, `kakao-metabase`, `kakao-backend` (`:4000`) y `kakao-ai-assistant` (`:8001`) en estado **`healthy`**, más `kakao-otel-collector`, `kakao-tempo` y `kakao-loki` activos.
 - **Prometheus targets:** `5/5` en `up` (`loki`, `tempo`, `prometheus`, `otel-collector-apps`, `otel-collector-internal`).
-- **Grafana provisioning:** datasources `Loki (uid=loki)`, `Prometheus (uid=prometheus, default=true)`, `Tempo (uid=tempo)` y dashboard `kakao-nexus-overview` cargados automáticamente.
+- **Queries PromQL `v4` en vivo (`8/8` con `series=1`):** `sum(up)`, `otelcol_receiver_accepted_spans`, `otelcol_receiver_accepted_log_records`, `otelcol_exporter_sent_spans`, `otelcol_receiver_accepted_metric_points`, `count({__name__=~"kakao_nexus_.*"})`, `kakao_nexus_http_server_requests_total` y latencia **p95 HTTP**.
+- **Grafana provisioning:** datasources `Loki`, `Prometheus` (default), `Tempo` y dashboard `kakao-nexus-overview` (`18` paneles) cargados automáticamente.
