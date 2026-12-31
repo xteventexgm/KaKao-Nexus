@@ -2,7 +2,7 @@
 
 > **Autor / Responsable:** Equipo 2 — Automatizador 2 (BI, IA, DevOps & Cloud)  
 > **Rama:** `feat/ai-bi-ops-cortex`  
-> **Fecha de creación y verificación unitaria:** 30 de diciembre de 2026  
+> **Fecha de verificación unitaria y en vivo:** 30 de diciembre de 2026 (`origin/main` `fe34eba`, PR #12 `5e2556e` mergeado)  
 > **Ámbito:** Aislado completamente dentro de `team-automation/bi-analytics/`. Solo ejecuta `SELECT` sobre `public.*` (Core) e `iot.*` (Auto 1) y escribe exclusivamente en el esquema **`analytics.*`**.
 
 Esta guía responde las 4 preguntas clave sobre todo lo construido en `bi-analytics/`: **qué tiene**, **qué recibe**, **qué da** y **cómo funciona por dentro**.
@@ -104,10 +104,20 @@ flowchart LR
 3. **Ausencia honesta de datos (`H-01..H-03`):** si `denominator = 0`, `v_kpis_by_site` devuelve `has_data = FALSE`, `value = NULL` y `kpi_status = 'SIN_DATOS'`. Nunca devuelve `98.8` ni `100` ficticios.
 4. **Privacidad por diseño:** ni `email`/`phone`/`tax_id`/nombre de clientes ni `template_hash`/`employee_code`/imágenes biométricas entran a `analytics.*`.
 
-### 4.3 Evidencia de Verificación Local (30 Dic 2026)
+### 4.3 Evidencia de Verificación Local y en Vivo (30 Dic 2026)
 
 - **Entorno:** Python `3.12.4` (`.venv` aislado), `psycopg 3.3.11`, `pandas 2.3.3`, `numpy 2.6.0`, `scikit-learn 1.10.0`, `pytest 8.4.2`.
-- **Modelo predictivo (`GradientBoostingRegressor` vs *Naive*, test = últimas 8 semanas / `96` filas, train = `480` filas):**
+- **ETL en vivo (`etl/run_etl.py` contra `kakao-postgres` con seed Core):** **`status: "SUCCESS"`**, `iot_tables_seen: false` *(sin abortar)*, `dim_date: 1095`, `dim_site: 3`, `dim_product: 4`, `dim_customer: 1`, `fact_inventory_snapshot: 4`, `fact_procurement_otif: 1`, `fact_crm_opportunities: 1`.
+- **Vistas SQL verificadas en vivo (`analytics.v_kpis_by_site`, `SEDE-MCH`):**
+  - `KPI-04` (cuarentena): **`31.25%`** (`25/80`, `ROJO` — coincide con `QR-MCH-QUAR-001`).
+  - `KPI-03`: `100.00%` (`VERDE`); `KPI-08`: `0.00` (`ROJO`).
+  - `KPI-01, 02, 05, 06, 07, 09, 10`: **`NULL` / `has_data: false` / `SIN_DATOS`**.
+  - Vistas drill-down: `v_drilldown_commercial` (`0`), `v_drilldown_quality_iot` (`4`), `v_drilldown_procurement_otif` (`1`).
+- **Aislamiento de rol `kakao_bi_ro` verificado en vivo:**
+  - `SELECT count(*) FROM analytics.v_kpis_by_site` → **`30` filas OK** (`3` sedes × `10` KPIs).
+  - `SELECT count(*) FROM public.users` → **`ERROR: permission denied for table users`**.
+  - `SELECT count(*) FROM public.user_biometrics` → **`ERROR: permission denied for table user_biometrics`**.
+- **Modelo predictivo (`GradientBoostingRegressor` vs *Naive*, persistido en `analytics.ml_model_metrics` y `analytics.demand_forecast_14d` — `24` filas):**
   - `MAE`: **`20.044`** vs naive `21.268`
   - `RMSE`: **`27.801`** vs naive `30.501`
   - `MAPE`: **`6.961 %`** vs naive `7.457 %` (`beats_baseline: true`, `meets_target_15pct: true` — meta DOC-03 `< 15 %`)
@@ -115,6 +125,6 @@ flowchart LR
   - `BOD-MCH-A`: puerta vs temp **`0.8742`**, puerta vs excursión **`0.7977`**, excursión vs merma **`0.9947`**
   - `BOD-GYE-PT`: puerta vs temp **`0.8406`**, puerta vs excursión **`0.7321`**, excursión vs merma **`0.9924`**
   - `BOD-UIO-BQ`: puerta vs temp **`0.8130`**, puerta vs excursión **`0.5314`**, excursión vs merma **`0.9578`**
-- **Pruebas unitarias (`pytest`):** **`4 passed in 3.83s`** (`test_synthetic_demand_covers_all_sites_and_skus`, `test_forecast_model_beats_naive_and_meets_mape_target`, `test_diagnostic_correlation_detects_door_vs_temp_relationship`, `test_sql_scripts_respect_schema_isolation_and_privacy`).
+- **Pruebas unitarias (`pytest`):** **`4 passed in 3.83s`**.
 - **Compilación y seguridad:** `py_compile` de `etl/run_etl.py` OK; escaneo sin secretos ni `dev_only_*`.
-- **Aún NO ejecutado en vivo:** corrida de `etl/run_etl.py` y `ML_PERSIST_TO_DB=true` contra el PostgreSQL integrado (`public.*` + `iot.*`) ni creación visual de las tarjetas en Metabase (`:3001`).
+- **Pendiente visual:** completar el wizard de Metabase (`http://localhost:3001`) conectando `kakao_bi_ro` al esquema `analytics` y cargar `diagnostic_correlations.json` en `analytics.diagnostic_correlations`.
