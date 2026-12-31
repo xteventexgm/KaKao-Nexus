@@ -1,0 +1,18 @@
+# ==============================================================================
+# KAKAO NEXUS — Overlay Produccion / Cloud MQTTS (puerto 8883 TLS exclusivo)
+# Resuelve IOT-05 para integracion con Auto 2 (`docker-compose.prod.yml`).
+#
+# Uso en VPS Linux (solo publica 8883/MQTTS; 1883 y 18083 quedan internos):
+#   docker compose --env-file team-automation/emqx/.env \
+#     -f team-automation/emqx/docker-compose.emqx.yml \
+#     -f team-automation/emqx/docker-compose.emqx-prod.yml up -d
+# ==============================================================================
+
+services:
+  emqx:
+    ports: !override
+      - "8883:8883"
+    volumes:
+      - ${MQTTS_CA_CERT_HOST_PATH:-./certs/ca.crt}:/opt/emqx/etc/certs/ca.crt:ro
+      - ${MQTTS_SERVER_CERT_HOST_PATH:-./certs/server.crt}:/opt/emqx/etc/certs/server.crt:ro
+      - ${MQTTS_SERVER_KEY_HOST_PATH:-./certs/server.key}:/opt/emqx/etc/certs/server.key:ro

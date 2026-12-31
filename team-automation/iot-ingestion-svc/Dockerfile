@@ -7,7 +7,7 @@
 
 FROM node:24-alpine AS base
 WORKDIR /app
-RUN apk add --no-cache ca-certificates
+RUN apk upgrade --no-cache && apk add --no-cache ca-certificates
 
 FROM base AS contracts-builder
 WORKDIR /app/packages/contracts

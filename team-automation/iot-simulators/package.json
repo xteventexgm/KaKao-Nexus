@@ -7,6 +7,9 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "sim:fleet": "tsx src/fleet.ts",
+    "sim:seed-burst": "tsx src/qa-runners.ts seed-burst",
+    "qa:r-ops-04": "tsx src/qa-runners.ts r-ops-04",
+    "qa:unexpected-change": "tsx src/qa-runners.ts unexpected-change",
     "chaos": "tsx src/chaos-cli.ts",
     "chaos:excursion": "tsx src/chaos-cli.ts excursion",
     "chaos:door": "tsx src/chaos-cli.ts door",
