@@ -398,6 +398,27 @@ export class IotBridgeService {
     }
     const payload = parsed.data;
 
+    // BE-01: Deduplicación defensiva por message_id (mismo patrón que handleQuarantine)
+    if (this.redis) {
+      const dedupKey = `iot:dedup:operational:${payload.message_id}`;
+      try {
+        if (this.redis.client.status === 'wait') {
+          await this.redis.client.connect();
+        }
+        const acquired = await this.redis.client.set(dedupKey, '1', 'EX', 86400, 'NX');
+        if (acquired === null) {
+          return {
+            deduplicated: true,
+            messageId: payload.message_id,
+            warehouseId: payload.warehouse_id,
+            suggestionCreated: false,
+          };
+        }
+      } catch {
+        // Fallback seguro si Redis no está disponible temporalmente
+      }
+    }
+
     const alert = await this.prisma.iotAlert.create({
       data: {
         siteId: payload.site_id,
@@ -444,6 +465,20 @@ export class IotBridgeService {
       traceId,
     });
 
+    // BE-01: Broadcast tiempo real hacia Digital Twin Web y Alertas Móvil
+    this.realtimeGateway.emitEvent({
+      event: WS_EVENT_NAMES.ALERT_TRIGGERED,
+      alert_id: alert.id,
+      rule_code: payload.rule_code,
+      site_id: payload.site_id,
+      warehouse_id: payload.warehouse_id,
+      device_id: payload.device_id,
+      severity: 'MEDIA',
+      title: alert.title,
+      message: alert.message,
+      timestamp: new Date().toISOString(),
+    });
+
     return { status: 'alert_created', alertId: alert.id, suggestionCreated };
   }
 
@@ -476,7 +511,7 @@ export class IotBridgeService {
     const [salesAgg, quarantinedCount, pendingApprovals, activeAlerts, poCount] =
       await Promise.all([
         this.prisma.salesOrder.aggregate({
-          where: { ...siteFilter, status: { not: 'ANULADA' } },
+          where: { ...siteFilter, status: { notIn: ['ANULADA', 'COMPENSADA'] } },
           _sum: { totalAmount: true, totalCost: true },
           _count: true,
         }),
@@ -548,9 +583,126 @@ export class IotBridgeService {
       take: 20,
     });
 
+    // BE-03: Lectura cross-schema de solo lectura desde analytics.* (sin modelos Prisma)
+    let latestMetrics: Record<string, unknown> | null = null;
+    let forecasts: Array<Record<string, unknown> & { stockout_risk_flag?: boolean }> = [];
+
+    try {
+      const metricsRows = await this.prisma.$queryRaw<Array<Record<string, unknown>>>`
+        SELECT
+          run_id,
+          model_name,
+          model_version,
+          target_horizon_days,
+          mae,
+          rmse,
+          mape_pct,
+          naive_mae,
+          naive_rmse,
+          naive_mape_pct,
+          beats_baseline,
+          meets_target_15pct,
+          evaluated_at
+        FROM analytics.ml_model_metrics
+        ORDER BY evaluated_at DESC
+        LIMIT 1
+      `;
+      latestMetrics = metricsRows[0] ?? null;
+
+      const modelVersion =
+        typeof latestMetrics?.model_version === 'string' ? latestMetrics.model_version : null;
+
+      if (scope && modelVersion) {
+        forecasts = await this.prisma.$queryRaw<Array<Record<string, unknown> & { stockout_risk_flag?: boolean }>>`
+          SELECT
+            model_version,
+            site_id,
+            sku,
+            forecast_week_start,
+            horizon_days,
+            predicted_qty,
+            naive_baseline_qty,
+            lower_bound_qty,
+            upper_bound_qty,
+            stockout_risk_flag
+          FROM analytics.demand_forecast_14d
+          WHERE site_id = ${scope}
+            AND model_version = ${modelVersion}
+          ORDER BY forecast_week_start ASC, sku ASC
+          LIMIT 100
+        `;
+      } else if (scope) {
+        forecasts = await this.prisma.$queryRaw<Array<Record<string, unknown> & { stockout_risk_flag?: boolean }>>`
+          SELECT
+            model_version,
+            site_id,
+            sku,
+            forecast_week_start,
+            horizon_days,
+            predicted_qty,
+            naive_baseline_qty,
+            lower_bound_qty,
+            upper_bound_qty,
+            stockout_risk_flag
+          FROM analytics.demand_forecast_14d
+          WHERE site_id = ${scope}
+          ORDER BY forecast_week_start ASC, sku ASC
+          LIMIT 100
+        `;
+      } else if (modelVersion) {
+        forecasts = await this.prisma.$queryRaw<Array<Record<string, unknown> & { stockout_risk_flag?: boolean }>>`
+          SELECT
+            model_version,
+            site_id,
+            sku,
+            forecast_week_start,
+            horizon_days,
+            predicted_qty,
+            naive_baseline_qty,
+            lower_bound_qty,
+            upper_bound_qty,
+            stockout_risk_flag
+          FROM analytics.demand_forecast_14d
+          WHERE model_version = ${modelVersion}
+          ORDER BY forecast_week_start ASC, sku ASC
+          LIMIT 100
+        `;
+      } else {
+        forecasts = await this.prisma.$queryRaw<Array<Record<string, unknown> & { stockout_risk_flag?: boolean }>>`
+          SELECT
+            model_version,
+            site_id,
+            sku,
+            forecast_week_start,
+            horizon_days,
+            predicted_qty,
+            naive_baseline_qty,
+            lower_bound_qty,
+            upper_bound_qty,
+            stockout_risk_flag
+          FROM analytics.demand_forecast_14d
+          ORDER BY forecast_week_start ASC, sku ASC
+          LIMIT 100
+        `;
+      }
+    } catch {
+      // Fallback seguro si bi-analytics aún no ha creado o poblado analytics.*
+      latestMetrics = null;
+      forecasts = [];
+    }
+
+    const horizonDays =
+      typeof latestMetrics?.target_horizon_days === 'number'
+        ? latestMetrics.target_horizon_days
+        : 14;
+    const stockoutRiskCount = forecasts.filter((f) => Boolean(f.stockout_risk_flag)).length;
+
     return this.wrapAiTool('/api/v1/ai-tools/forecast', scope, { site_id: scope }, {
-      horizon_days: 14,
-      model_status: 'placeholder_until_bi_analytics_pipeline',
+      horizon_days: horizonDays,
+      model_status: forecasts.length > 0 || latestMetrics ? 'active' : 'no_forecast_data_yet',
+      model_metrics: latestMetrics,
+      forecasts,
+      stockout_risk_count: stockoutRiskCount,
       reorder_suggestions: suggestions,
     });
   }
