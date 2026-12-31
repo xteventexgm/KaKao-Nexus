@@ -1,7 +1,7 @@
 # Guía Base de `team-automation/ai-assistant-svc/` — KAKAO NEXUS
 
 > **Autor / Responsable:** Equipo 2 — Automatizador 2 (BI, IA, DevOps & Cloud)  
-> **Estado:** **Implementado y verificado unitariamente y E2E en vivo (30 de diciembre de 2026 — `8/8` `pytest` PASS + E2E real contra `kakao-backend` `:4000`).**  
+> **Estado:** **Implementado, mergeado en `main` (PR #14 `ed2bfb7`) y verificado unitariamente y E2E en vivo (30 de diciembre de 2026 — `8/8` `pytest` PASS + E2E real contra `kakao-backend` `:4000`).**  
 > **Ámbito:** Aislado dentro de `team-automation/ai-assistant-svc/`. Se integra con Core únicamente vía HTTP (`Authorization: Bearer <jwt>` del usuario) y con observabilidad vía OTLP HTTP (`:4318`).
 
 Esta guía define las 4 preguntas clave del contrato congelado de `ai-assistant-svc/`: **qué tiene / tendrá**, **qué recibe**, **qué da** y **cómo funcionará por dentro**.
@@ -11,8 +11,8 @@ Esta guía define las 4 preguntas clave del contrato congelado de `ai-assistant-
 ## 1. ¿Qué TIENE hoy y qué TENDRÁ?
 
 ### 1.1 Estado actual en el repositorio
-- **Implementado y corriendo en Docker:** `app/{config,security,cache,telemetry,tools_client,providers,main}.py`, `Dockerfile` (`python:3.12-slim` no-root), `requirements.txt`, `.env.example`, `tests/test_ai_assistant.py` (`8/8` PASS) y contenedor `kakao-ai-assistant` **`healthy`** en `kakao-nexus-net:8001` (`redis: up`).
-- **Pendiente:** commit/push + PR de `team-automation/ai-assistant-svc/` hacia `main` y retest independiente QA (`REQ-QA-12`/`QA-08`).
+- **Implementado y en `main` (PR #14 `ed2bfb7`):** `app/{config,security,cache,telemetry,tools_client,providers,main}.py`, `Dockerfile` endurecido (**`python:3.12-alpine` + `apk upgrade --no-cache`**, no-root), **`docker-compose.ai.yml`** (`IA-05`, red externa `kakao-nexus-net`), `requirements.txt`, `.env.example`, `tests/test_ai_assistant.py` (`8/8` PASS) y contenedor `kakao-ai-assistant` **`ready`** en `kakao-nexus-net:8001` (`redis: up`).
+- **Pendiente:** retest independiente QA (`REQ-QA-12`/`QA-08`) y prueba opcional con LLM externo real (`gemini`/`openai`/`ollama`).
 
 ### 1.2 Componentes objetivo (DOC-03 §5.4)
 - **Servidor HTTP (`:8001`):** endpoints `POST /chat`, `GET /health/live` y `GET /health/ready`.
@@ -104,7 +104,7 @@ flowchart LR
 ### 4.3 Evidencia de Verificación Local y E2E en Vivo (30 Dic 2026)
 - **Tests (`pytest`):** **`8 passed in 1.06s`** (`health_endpoints`, `requires_bearer_jwt`, `forwards_exact_jwt_and_verified_sources`, `cross_site_403_propagated`, `prompt_injection_blocked`, `pii_and_biometric_hash_redacted`, `llm_timeout_fallback`, `cost_estimator`).
 - **Compilación (`py_compile`):** los 7 módulos bajo `app/` compilan sin errores.
-- **Docker en `kakao-nexus-net`:** `kakao-ai-assistant` **`healthy`** (`GET /health/ready` → `{"status":"ready","service":"kakao-nexus-ai-assistant","provider":"mock","redis":"up"}`).
+- **Docker en `kakao-nexus-net` y hardening Trivy (`OPS-04`):** imagen reconstruida sobre **`python:3.12-alpine`** (`apk upgrade --no-cache`), bajando vulnerabilidades `HIGH,CRITICAL` en Trivy de **`54`** (`debian 13.8`) a **`0`** (`alpine 3.25.1`, y `0` en paquetes Python). `kakao-ai-assistant` verificado en `:8001` (`GET /health/ready` → `{"status":"ready","service":"kakao-nexus-ai-assistant","provider":"mock","redis":"up"}`).
 - **E2E real (`POST /api/v1/ai/chat` → `kakao-ai-assistant:8001/chat` → `GET /api/v1/ai-tools/*`):**
   - `gerente.mch` (KPIs + cuarentena) → **`200 OK`**, cita en vivo **`QR-MCH-QUAR-001`** (`25` kg), `1` aprobación pendiente y `2` bloques `sources` verbatim.
   - Prompt injection (`"SELECT * FROM public.users"` vía proxy) → **`200 OK`**, `data.blocked: true`, `reason: "PROMPT_INJECTION_BLOCKED"`, `sources: []` (sin abrir el Circuit Breaker).

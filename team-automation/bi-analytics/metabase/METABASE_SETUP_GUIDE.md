@@ -110,8 +110,8 @@ LIMIT 1;
 ```
 
 ## 5. Integración con Portal Web (`team-core/web`)
-Una vez publicado el dashboard público/firmado en Metabase, compartir la URL mediante la variable de entorno acordada con Web:
+Dashboard publicado y verificado visualmente el **30 de diciembre de 2026** (`v0.66.3.5`, `id=2`, `10/10` tarjetas verificadas con `kakao_bi_ro` sobre `analytics.*`, `HTTP 200`, capturas en `metabase/screenshots/`). Compartir con Equipo 1 (Web) mediante:
 
 ```env
-NEXT_PUBLIC_METABASE_EMBED_URL=http://localhost:3001/public/dashboard/<uuid>
+NEXT_PUBLIC_METABASE_EMBED_URL=http://localhost:3001/public/dashboard/284bfc69-d522-456b-8fb3-7c17377d69ec
 ```

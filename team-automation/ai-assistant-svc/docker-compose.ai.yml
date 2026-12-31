@@ -1,0 +1,46 @@
+# ==============================================================================
+# KAKAO NEXUS — Integracion ai-assistant-svc sobre `kakao-nexus-net` (`IA-05`)
+# Reutiliza Redis y OTel Collector de Ops y se comunica con Backend por HTTP.
+#
+# Arranque integrado desde la raiz del monorepo:
+#   docker compose --env-file team-automation/ai-assistant-svc/.env -f team-automation/ai-assistant-svc/docker-compose.ai.yml up -d --build
+# ==============================================================================
+
+services:
+  ai-assistant-svc:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: kakao-ai-assistant
+    restart: unless-stopped
+    environment:
+      PORT: 8001
+      TZ: ${TZ:-America/Guayaquil}
+      BACKEND_API_URL: ${BACKEND_API_URL}
+      TOOL_TIMEOUT_MS: ${TOOL_TIMEOUT_MS:-2500}
+      LLM_TIMEOUT_MS: ${LLM_TIMEOUT_MS:-2800}
+      REDIS_URL: ${REDIS_URL}
+      CACHE_TTL_SECONDS: ${CACHE_TTL_SECONDS:-60}
+      AI_PROVIDER: ${AI_PROVIDER:-mock}
+      AI_MODEL: ${AI_MODEL:-gemini-2.5-flash}
+      AI_API_KEY: ${AI_API_KEY}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://localhost:11434}
+      AI_MAX_TOKENS: ${AI_MAX_TOKENS:-600}
+      OTEL_SERVICE_NAME: ${OTEL_SERVICE_NAME:-kakao-nexus-ai-assistant}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://otel-collector:4318}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    ports:
+      - "${PORT:-8001}:8001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health/live', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - kakao-nexus-net
+
+networks:
+  kakao-nexus-net:
+    external: true
+    name: kakao-nexus-net

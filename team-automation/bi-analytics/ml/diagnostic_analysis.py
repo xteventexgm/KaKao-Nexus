@@ -1,8 +1,8 @@
 """Analitica diagnostica: correlacion puerta abierta vs picos termicos y merma (DOC-03 §5.3).
 
-Lee `data/synthetic_vault_climate_door.csv` (o `analytics.fact_iot_hourly` en modo DB)
-y exporta `data/diagnostic_correlations.json` + persistencia opcional en
-`analytics.diagnostic_correlations`.
+Lee `data/synthetic_vault_climate_door.csv` y exporta `data/diagnostic_correlations.json`.
+Si `ML_PERSIST_TO_DB=true` y `DATABASE_URL` esta definida, persiste los resultados en
+`analytics.diagnostic_correlations` (reemplazo idempotente de las ultimas filas).
 """
 
 from __future__ import annotations
@@ -47,6 +47,38 @@ def compute_correlations(df: pd.DataFrame) -> list[dict]:
     return results
 
 
+def persist_to_postgres(database_url: str, results: list[dict]) -> None:
+    import psycopg
+
+    with psycopg.connect(database_url, autocommit=False) as conn:
+        with conn.cursor() as cur:
+            for row in results:
+                cur.execute(
+                    "DELETE FROM analytics.diagnostic_correlations WHERE site_id = %s AND warehouse_id = %s",
+                    (row["site_id"], row["warehouse_id"]),
+                )
+                cur.execute(
+                    """
+                    INSERT INTO analytics.diagnostic_correlations (
+                      run_id, site_id, warehouse_id, sample_size,
+                      corr_door_vs_temp, corr_door_vs_excursion,
+                      corr_excursion_vs_shrinkage, computed_at
+                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                    """,
+                    (
+                        row["run_id"],
+                        row["site_id"],
+                        row["warehouse_id"],
+                        row["sample_size"],
+                        row["corr_door_vs_temp"],
+                        row["corr_door_vs_excursion"],
+                        row["corr_excursion_vs_shrinkage"],
+                        row["computed_at"],
+                    ),
+                )
+        conn.commit()
+
+
 def main() -> int:
     load_dotenv(BASE_DIR / ".env")
     path = DATA_DIR / "synthetic_vault_climate_door.csv"
@@ -59,6 +91,15 @@ def main() -> int:
     out_path = DATA_DIR / "diagnostic_correlations.json"
     out_path.write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(results, indent=2, ensure_ascii=False))
+
+    if os.getenv("ML_PERSIST_TO_DB", "false").lower() == "true":
+        db_url = os.getenv("DATABASE_URL")
+        if not db_url:
+            print("ERROR: ML_PERSIST_TO_DB=true requiere DATABASE_URL.", file=sys.stderr)
+            return 1
+        persist_to_postgres(db_url, results)
+        print(f"[diagnostic] Persistidas {len(results)} filas en analytics.diagnostic_correlations")
+
     return 0
 
 

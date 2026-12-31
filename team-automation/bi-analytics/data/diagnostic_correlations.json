@@ -1,32 +1,32 @@
 [
   {
-    "run_id": "3c204f3c-e8bb-42da-838a-66b426fbd6e9",
+    "run_id": "e2772be0-a74d-4c71-8676-d18fdfd84c54",
     "site_id": "SEDE-GYE",
     "warehouse_id": "BOD-GYE-PT",
     "sample_size": 180,
     "corr_door_vs_temp": 0.8406,
     "corr_door_vs_excursion": 0.7321,
     "corr_excursion_vs_shrinkage": 0.9924,
-    "computed_at": "2026-12-30T23:19:38.435672+00:00"
+    "computed_at": "2026-12-31T03:32:41.561606+00:00"
   },
   {
-    "run_id": "8020d956-b756-422e-8242-51c22adaabd5",
+    "run_id": "194ac1be-3338-4e2b-878c-04a00ba48ed5",
     "site_id": "SEDE-MCH",
     "warehouse_id": "BOD-MCH-A",
     "sample_size": 180,
     "corr_door_vs_temp": 0.8742,
     "corr_door_vs_excursion": 0.7977,
     "corr_excursion_vs_shrinkage": 0.9947,
-    "computed_at": "2026-12-30T23:19:38.435672+00:00"
+    "computed_at": "2026-12-31T03:32:41.561606+00:00"
   },
   {
-    "run_id": "352816f5-f79a-46d4-b92b-d45b70741e76",
+    "run_id": "3b8067d6-7380-4bb7-9824-961629788622",
     "site_id": "SEDE-UIO",
     "warehouse_id": "BOD-UIO-BQ",
     "sample_size": 180,
     "corr_door_vs_temp": 0.813,
     "corr_door_vs_excursion": 0.5314,
     "corr_excursion_vs_shrinkage": 0.9578,
-    "computed_at": "2026-12-30T23:19:38.435672+00:00"
+    "computed_at": "2026-12-31T03:32:41.561606+00:00"
   }
 ]

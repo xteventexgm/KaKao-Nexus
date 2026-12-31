@@ -2,7 +2,7 @@
 
 > **Autor / Responsable:** Equipo 2 — Automatizador 2 (BI, IA, DevOps & Cloud)  
 > **Rama:** `feat/ai-bi-ops-cortex`  
-> **Fecha de verificación unitaria y en vivo:** 30 de diciembre de 2026 (`origin/main` `fe34eba`, PR #12 `5e2556e` mergeado)  
+> **Fecha de verificación unitaria y en vivo:** 30 de diciembre de 2026 (`origin/main` `e005395`, PR #12 `5e2556e` y PR #14 `ed2bfb7` mergeados)  
 > **Ámbito:** Aislado completamente dentro de `team-automation/bi-analytics/`. Solo ejecuta `SELECT` sobre `public.*` (Core) e `iot.*` (Auto 1) y escribe exclusivamente en el esquema **`analytics.*`**.
 
 Esta guía responde las 4 preguntas clave sobre todo lo construido en `bi-analytics/`: **qué tiene**, **qué recibe**, **qué da** y **cómo funciona por dentro**.
@@ -28,7 +28,8 @@ Esta guía responde las 4 preguntas clave sobre todo lo construido en `bi-analyt
 | `data/demand_forecast_14d.csv` | Salida ML | `24` pronósticos (3 sedes × 4 SKUs × 2 semanas) con intervalo 90 % y bandera de riesgo de quiebre |
 | `data/ml_model_metrics.json` | Métricas ML | Evaluación exacta **MAE, RMSE, MAPE** frente a línea base *Naive* |
 | `data/diagnostic_correlations.json` | Salida diagnóstica | Correlaciones por sede/bóveda (`BOD-MCH-A`, `BOD-GYE-PT`, `BOD-UIO-BQ`) |
-| `metabase/METABASE_SETUP_GUIDE.md` | Guía Metabase | Paso a paso para `:3001`, rol `kakao_bi_ro`, 10 KPIs, 3 drill-downs y `NEXT_PUBLIC_METABASE_EMBED_URL` |
+| `docs/RECONCILIACION_KPI_SQL_VS_API.md` | Evidencia QA (`REQ-QA-03`) | Reconciliación completa 3 sedes × 10 KPIs (`30/30` `has_data` y denominadores, `7/7` valores activos exactos, 6 divergencias latentes documentadas) |
+| `metabase/METABASE_SETUP_GUIDE.md` | Guía Metabase | Paso a paso + dashboard publicado en `:3001` (rol `kakao_bi_ro`, 10 tarjetas, `NEXT_PUBLIC_METABASE_EMBED_URL`) |
 | `tests/test_bi_ml.py` | Tests `pytest` | 4 pruebas unitarias: datasets, superación de *Naive* + `MAPE < 15%`, correlaciones y aislamiento/privacidad SQL |
 | `requirements.txt` / `.env.example` / `README.md` | Soporte | Dependencias Python (`psycopg`, `pandas`, `numpy`, `scikit-learn`, `python-dotenv`, `pytest`), plantilla sin secretos y arranque rápido |
 
@@ -107,11 +108,12 @@ flowchart LR
 ### 4.3 Evidencia de Verificación Local y en Vivo (30 Dic 2026)
 
 - **Entorno:** Python `3.12.4` (`.venv` aislado), `psycopg 3.3.11`, `pandas 2.3.3`, `numpy 2.6.0`, `scikit-learn 1.10.0`, `pytest 8.4.2`.
-- **ETL en vivo (`etl/run_etl.py` contra `kakao-postgres` con seed Core):** **`status: "SUCCESS"`**, `iot_tables_seen: false` *(sin abortar)*, `dim_date: 1095`, `dim_site: 3`, `dim_product: 4`, `dim_customer: 1`, `fact_inventory_snapshot: 4`, `fact_procurement_otif: 1`, `fact_crm_opportunities: 1`.
+- **ETL en vivo con capa `iot.*` activa (`etl/run_etl.py` contra `kakao-postgres` con Core + Auto 1):** **`status: "SUCCESS"`**, **`iot_tables_seen: true`**, `fact_iot_hourly: 2`, `dim_date: 1095`, `dim_site: 3`, `dim_product: 4`, `dim_customer: 1`, `fact_inventory_snapshot: 4`, `fact_procurement_otif: 1`, `fact_crm_opportunities: 1`.
 - **Vistas SQL verificadas en vivo (`analytics.v_kpis_by_site`, `SEDE-MCH`):**
-  - `KPI-04` (cuarentena): **`31.25%`** (`25/80`, `ROJO` — coincide con `QR-MCH-QUAR-001`).
+  - `KPI-04` (cuarentena): **`31.25%`** (`denominator: 80.000`, `has_data: t`, `ROJO` — coincide con `QR-MCH-QUAR-001`).
+  - `KPI-09` (salud/cumplimiento IoT): **`100.00%`** (`denominator: 2`, `has_data: t`, `VERDE`).
   - `KPI-03`: `100.00%` (`VERDE`); `KPI-08`: `0.00` (`ROJO`).
-  - `KPI-01, 02, 05, 06, 07, 09, 10`: **`NULL` / `has_data: false` / `SIN_DATOS`**.
+  - KPIs sin denominador aún (`01, 02, 05, 06, 07, 10`): **`NULL` / `has_data: false` / `SIN_DATOS`**.
   - Vistas drill-down: `v_drilldown_commercial` (`0`), `v_drilldown_quality_iot` (`4`), `v_drilldown_procurement_otif` (`1`).
 - **Aislamiento de rol `kakao_bi_ro` verificado en vivo:**
   - `SELECT count(*) FROM analytics.v_kpis_by_site` → **`30` filas OK** (`3` sedes × `10` KPIs).
@@ -121,10 +123,15 @@ flowchart LR
   - `MAE`: **`20.044`** vs naive `21.268`
   - `RMSE`: **`27.801`** vs naive `30.501`
   - `MAPE`: **`6.961 %`** vs naive `7.457 %` (`beats_baseline: true`, `meets_target_15pct: true` — meta DOC-03 `< 15 %`)
-- **Correlaciones diagnósticas (`180` días × `3` bóvedas):**
+- **Correlaciones diagnósticas (`180` días × `3` bóvedas, persistidas en vivo en `analytics.diagnostic_correlations`: `3` filas):**
   - `BOD-MCH-A`: puerta vs temp **`0.8742`**, puerta vs excursión **`0.7977`**, excursión vs merma **`0.9947`**
   - `BOD-GYE-PT`: puerta vs temp **`0.8406`**, puerta vs excursión **`0.7321`**, excursión vs merma **`0.9924`**
   - `BOD-UIO-BQ`: puerta vs temp **`0.8130`**, puerta vs excursión **`0.5314`**, excursión vs merma **`0.9578`**
-- **Pruebas unitarias (`pytest`):** **`4 passed in 3.83s`**.
+- **Pruebas unitarias (`pytest`):** **`4 passed in 8.03s`**.
 - **Compilación y seguridad:** `py_compile` de `etl/run_etl.py` OK; escaneo sin secretos ni `dev_only_*`.
-- **Pendiente visual:** completar el wizard de Metabase (`http://localhost:3001`) conectando `kakao_bi_ro` al esquema `analytics` y cargar `diagnostic_correlations.json` en `analytics.diagnostic_correlations`.
+- **Metabase OSS (`v0.66.3.5`, `:3001`) publicado con `kakao_bi_ro` (`BI-02`):**
+  - Base `KAKAO NEXUS Analytics (RO)` sincronizada con `19` objetos exclusivos de `analytics.*` (`public.*` e `iot.telemetry_climate` verificados `DENIED`).
+  - Dashboard **`KAKAO NEXUS — Gerencia BI (10 KPIs, 3 Drill-Downs & ML)`** (`id=2`, **`10` tarjetas** ejecutadas sin errores SQL: 3 sedes × 10 KPIs, barra global KPIs, 3 drill-downs, pronóstico ML 14d, métricas ML y correlaciones diagnósticas).
+  - Enlace público activo (`HTTP 200`, `dashcards: 10`): `NEXT_PUBLIC_METABASE_EMBED_URL=http://localhost:3001/public/dashboard/284bfc69-d522-456b-8fb3-7c17377d69ec`.
+  - *Verificación visual en navegador (`2026-12-30`):* **10/10 tarjetas renderizadas sin errores SQL ni spinners** (`0` errores, todas las llamadas HTTP `202`). Capturas archivadas en `metabase/screenshots/` (`01_kpis_mch_gye.png`, `02_kpis_uio_global.png`, `03_drilldowns_1_2_3.png`, `04_ml_y_correlaciones.png`).
+- **Reconciliación SQL vs API Core (`REQ-QA-03` / `BI-03`):** **`7/7` valores activos exactos**, **`30/30` `has_data` y denominadores iguales** (`SEDE-MCH`, `SEDE-GYE`, `SEDE-UIO`). Ver detalle y 6 diferencias latentes de grano/umbral en [RECONCILIACION_KPI_SQL_VS_API.md](RECONCILIACION_KPI_SQL_VS_API.md).

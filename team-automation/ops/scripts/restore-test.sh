@@ -45,7 +45,7 @@ ORDER BY schema_name;
 "
 
 echo "[restore-test] Comparando conteos de tablas clave (si ya fueron creadas)..."
-for tbl in "public.sales_orders" "public.batches" "iot.telemetry_climate"; do
+for tbl in "public.sales_orders" "public.batches" "iot.telemetry_climate" "analytics.demand_forecast_14d" "analytics.diagnostic_correlations"; do
   EXISTS_SRC="$(docker exec "${CONTAINER}" psql -U "${DB_USER}" -d "${SRC_DB}" -tAc "SELECT to_regclass('${tbl}') IS NOT NULL;")"
   if [[ "${EXISTS_SRC}" == "t" ]]; then
     CNT_SRC="$(docker exec "${CONTAINER}" psql -U "${DB_USER}" -d "${SRC_DB}" -tAc "SELECT count(*) FROM ${tbl};")"
