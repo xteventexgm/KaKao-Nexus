@@ -2,8 +2,8 @@
 
 > **Autor / Responsable:** Equipo 2 — Automatizador 2 (BI, IA, DevOps & Cloud)  
 > **Rama:** `feat/ai-bi-ops-cortex`  
-> **Última actualización documental:** 30 de diciembre de 2026 (alineado con `origin/main` `e005395`: PR #1–#4 y #6–#15 mergeados)  
-> **Última verificación en vivo del stack:** 30 de diciembre de 2026 (`13/13` contenedores de las 4 capas activos en `kakao-nexus-net`, `5/5` targets Prometheus `up`, `5/5` paneles IoT `kakao_nexus_iot_*` poblados, backup/restore 3 esquemas verificado, `Caddyfile` válido y Trivy `54 → 0` en `ai-assistant-svc`)  
+> **Última actualización documental:** 31 de diciembre de 2026 (alineado con `origin/main` `5e1cacc`: PR #1–#4 y #6–#16 mergeados)  
+> **Última verificación en vivo:** 31 de diciembre de 2026 (local `13/13` + **Cloud HTTPS/MQTTS `15/15` en Oracle Cloud `us-ashburn-1`** sobre `kakao-nexus.duckdns.org` con TLS real Let's Encrypt en `443` y `8883`)  
 > **Ámbito:** Aislado completamente dentro de `team-automation/ops/` (sin modificar archivos de Equipo 1, Auto 1, Equipo 3 ni `packages/contracts/`).
 
 Esta guía responde de forma directa las 4 preguntas clave sobre todo lo que se ha construido en `ops/`: **qué tiene**, **qué recibe**, **qué da** y **cómo funciona por dentro**.
@@ -180,3 +180,20 @@ flowchart LR
   - `backup.sh`: generó `./backups/kakao_nexus_20261230_223242.dump` (`180592` bytes, ignorado en Git). Emitió la advertencia esperada **no bloqueante** de TimescaleDB: `circular foreign-key constraints on this table: continuous_agg`.
   - `restore-test.sh`: restauró limpiamente, verificó `3/3` esquemas (`analytics`, `iot`, `public`), igualó los `5/5` conteos (`public.sales_orders: 0=0`, `public.batches: 4=4`, `iot.telemetry_climate: 2=2`, `analytics.demand_forecast_14d: 24=24`, `analytics.diagnostic_correlations: 3=3`) y eliminó la base temporal.
 - **Grafana provisioning:** datasources `Loki`, `Prometheus` (default), `Tempo` y dashboard `kakao-nexus-overview` (`18` paneles) cargados automáticamente.
+
+### 4.4 Despliegue Cloud HTTPS + MQTTS Verificado (`OPS-01`, 31 Dic 2026)
+
+- **Infraestructura:** Oracle Cloud Free Tier (créditos Free Trial, sin upgrade a PAYG), región **`us-ashburn-1`**, VM **`VM.Standard.E5.Flex`** (`x86_64`, `2` OCPUs, `16 GB RAM`, `Ubuntu 24.04 LTS`, `100 GB` disco, `2 GiB` swap), VCN `kakao-nexus-vcn` con subnet pública. *(Sin publicar IP pública, OCIDs ni rutas de llaves en el repositorio.)*
+- **Dominio y secretos:** subdominio DuckDNS **`kakao-nexus.duckdns.org`**; los `6` archivos `.env` se generaron directamente en la VM con claves aleatorias (`openssl rand -hex`, `chmod 600`), cero credenciales en Git.
+- **Stack en vivo (`15/15` contenedores en `kakao-nexus-net`):**
+  - `healthy`: `kakao-postgres`, `kakao-redis`, `kakao-rabbitmq`, `kakao-prometheus`, `kakao-grafana`, `kakao-metabase`, `kakao-backend`, `kakao-ai-assistant`, `kakao-iot-ingestion` y `kakao-web` (`Next.js` compilado con `NEXT_PUBLIC_API_URL=https://kakao-nexus.duckdns.org/api/v1`, `NEXT_PUBLIC_WS_URL=https://kakao-nexus.duckdns.org`, `NEXT_PUBLIC_METABASE_URL=https://kakao-nexus.duckdns.org/bi`).
+  - `Up`: `kakao-caddy`, `kakao-otel-collector`, `kakao-tempo`, `kakao-loki` y `kakao-emqx` *(sirviendo TLS real en `8883`; nota para Auto 1: `docker-compose.emqx.yml` tiene `$resp` sin escapar `$$resp` en su healthcheck, por lo que Docker muestra `starting` aunque EMQX opera normal)*.
+- **Verificación pública HTTPS y MQTTS (`TLS=0` — Let's Encrypt):**
+  - `GET http://kakao-nexus.duckdns.org/` → **`HTTP 308`** → `https://kakao-nexus.duckdns.org/`
+  - `GET https://kakao-nexus.duckdns.org/` → **`HTTP 200`**, `TLS=0`
+  - `GET https://kakao-nexus.duckdns.org/api/v1/health/ready` → **`HTTP 200`**, `postgres: up`, `redis: up`, `rabbitmq: up`, `TLS=0`
+  - `GET https://kakao-nexus.duckdns.org/bi/api/health` → **`HTTP 200`**, `{"status":"ok"}`, `TLS=0`
+  - `openssl s_client` → `kakao-nexus.duckdns.org:8883` (`CN=kakao-nexus.duckdns.org`, `issuer=Let's Encrypt YE2`, **`Verify return code: 0 (ok)`**)
+- **Superficie de red verificada externamente (OCI Security List + `iptables` persistido):**
+  - **Abiertos:** **`80/TCP`**, **`443/TCP`**, **`443/UDP`**, **`8883/TCP`** *(más `22/TCP` SSH)*.
+  - **Cerrados / filtrados externamente:** **`5432`**, **`6379`**, **`5672`**, **`3002`**, **`9090`**, **`1883`**, **`18083`**.
