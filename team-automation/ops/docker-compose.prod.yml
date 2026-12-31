@@ -1,0 +1,43 @@
+# ==============================================================================
+# KAKAO NEXUS — Override de Produccion Cloud HTTPS (Equipo 2 / Auto 2)
+#
+# Combina los Compose modulares sin duplicar bases ni volumenes sobre `kakao-nexus-net`:
+#   1) ops/docker-compose.yml (--profile observability --profile bi)
+#   2) ops/docker-compose.prod.yml (agrega Caddy TLS 80/443)
+#   3) team-core/backend/docker-compose.ops-integration.yml
+#   4) team-automation/ai-assistant-svc/docker-compose.ai.yml
+#   5) team-automation/emqx/docker-compose.emqx.yml + docker-compose.emqx-prod.yml
+#   6) team-automation/iot-ingestion-svc/docker-compose.iot-ingestion.yml
+#
+# Nota de seguridad: en Cloud mantener puertos 5432, 6379, 5672, 3100, 3200,
+# 9090 y 3002 restringidos a loopback o VPN (no exponer a Internet).
+# Exponer unicamente 80/443 (Caddy) y 8883 (MQTTS TLS de EMQX).
+# ==============================================================================
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    container_name: kakao-caddy
+    restart: unless-stopped
+    environment:
+      PUBLIC_DOMAIN: ${PUBLIC_DOMAIN}
+      TZ: ${TZ:-America/Guayaquil}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - kakao_caddy_data:/data
+      - kakao_caddy_config:/config
+    networks:
+      - kakao-nexus-net
+
+networks:
+  kakao-nexus-net:
+    external: true
+    name: kakao-nexus-net
+
+volumes:
+  kakao_caddy_data:
+  kakao_caddy_config:

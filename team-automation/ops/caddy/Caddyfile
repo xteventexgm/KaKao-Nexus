@@ -1,0 +1,35 @@
+# ==============================================================================
+# KAKAO NEXUS — Reverse Proxy Cloud HTTPS (Caddy 2 — TLS automatico Let's Encrypt)
+# Puertos publicos recomendados en firewall: 80/443 (HTTP/HTTPS) + 8883 (MQTTS)
+# Variable requerida en .env: PUBLIC_DOMAIN (ej. app.aureakakao.ec)
+# ==============================================================================
+
+{$PUBLIC_DOMAIN} {
+	encode gzip zstd
+
+	# API REST + Swagger + WebSocket/SSE (Socket.IO)
+	handle /api/* {
+		reverse_proxy backend:4000
+	}
+	handle /socket.io/* {
+		reverse_proxy backend:4000
+	}
+
+	# BI Metabase (publico solo cuando se configure embed/acceso controlado)
+	handle_path /bi/* {
+		reverse_proxy metabase:3000
+	}
+
+	# Portal Web Next.js (default)
+	handle {
+		reverse_proxy web:3000
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}

@@ -2,8 +2,8 @@
 
 > **Autor / Responsable:** Equipo 2 — Automatizador 2 (BI, IA, DevOps & Cloud)  
 > **Rama:** `feat/ai-bi-ops-cortex`  
-> **Última actualización documental:** 30 de diciembre de 2026 (alineado con `origin/main` `fe34eba`: PR #1–#4, #6–#13 mergeados)  
-> **Última verificación en vivo del stack:** 30 de diciembre de 2026 (`11/11` contenedores activos con `backend` + `ai-assistant-svc`, `5/5` targets Prometheus `up`, `8/8` queries PromQL `v4` con datos reales)  
+> **Última actualización documental:** 30 de diciembre de 2026 (alineado con `origin/main` `e005395`: PR #1–#4 y #6–#15 mergeados)  
+> **Última verificación en vivo del stack:** 30 de diciembre de 2026 (`13/13` contenedores de las 4 capas activos en `kakao-nexus-net`, `5/5` targets Prometheus `up`, `5/5` paneles IoT `kakao_nexus_iot_*` poblados, backup/restore 3 esquemas verificado, `Caddyfile` válido y Trivy `54 → 0` en `ai-assistant-svc`)  
 > **Ámbito:** Aislado completamente dentro de `team-automation/ops/` (sin modificar archivos de Equipo 1, Auto 1, Equipo 3 ni `packages/contracts/`).
 
 Esta guía responde de forma directa las 4 preguntas clave sobre todo lo que se ha construido en `ops/`: **qué tiene**, **qué recibe**, **qué da** y **cómo funciona por dentro**.
@@ -16,6 +16,7 @@ Esta guía responde de forma directa las 4 preguntas clave sobre todo lo que se 
 
 | Ruta | Tipo | Propósito |
 |---|---|---|
+| `docker-compose.prod.yml` + `caddy/Caddyfile` | Override Cloud HTTPS | Proxy inverso Caddy 2 con TLS automático (`80`/`443` → `web:3000`, `backend:4000`, `metabase:3000`) sobre `kakao-nexus-net` (`OPS-01`) |
 | `docker-compose.yml` | Compose v2 (perfiles) | Orquesta los 9 contenedores divididos en perfil base, `observability` y `bi` |
 | `.env.example` | Plantilla de entorno | Variables de puertos, credenciales obligatorias (`CHANGE_ME_*`, cero defaults embebidos tras limpieza GitGuardian) y zona horaria (`America/Guayaquil`). *Nunca se sube `.env` real* |
 | `postgres/init-schemas.sql` | SQL idempotente | Activa `timescaledb` y `pgcrypto`, y crea los esquemas `iot` y `analytics` (alineado con `team-core/backend`) |
@@ -27,7 +28,7 @@ Esta guía responde de forma directa las 4 preguntas clave sobre todo lo que se 
 | `grafana/provisioning/dashboards/dashboards.yml` | Provisioning Grafana | Apunta Grafana a `/var/lib/grafana/dashboards` dentro de la carpeta **KAKAO NEXUS** |
 | `grafana/dashboards/kakao-nexus-overview.json` | Dashboard Grafana | Tablero **KAKAO NEXUS — Salud & OpenTelemetry** (`uid: kakao-nexus-overview`, `version: 4`, 18 paneles: queries `otelcol_*` sin `_total`, HTTP RPS/p95 y pipeline IoT `kakao_nexus_iot_*`) |
 | `scripts/backup.sh` | Script Bash | Respaldo binario `pg_dump -Fc` hacia `./backups/` (sin flag `-t` para no corromper el binario) |
-| `scripts/restore-test.sh` | Script Bash | Restaura un `.dump` en base temporal, valida esquemas y compara conteos de filas antes de borrarla |
+| `scripts/restore-test.sh` | Script Bash | Restaura un `.dump` en base temporal, valida esquemas (`public`, `iot`, `analytics`) y compara conteos de 5 tablas clave (`sales_orders`, `batches`, `telemetry_climate`, `demand_forecast_14d`, `diagnostic_correlations`) antes de borrarla |
 | `README.md` | Guía rápida | Comandos de arranque, tabla de puertos y conexión OTel del backend |
 
 ### 1.2 Los 9 Contenedores, Imágenes y Volúmenes
@@ -153,14 +154,29 @@ flowchart LR
    - Nuestro volumen de `timescale/timescaledb:latest-pg18` se monta en `/var/lib/postgresql` (cumpliendo el requisito de PostgreSQL 18 confirmado por Core).
 5. **Respaldo y Restauración (`backup.sh` / `restore-test.sh`):**
    - `backup.sh` ejecuta `docker exec` **sin** `-t` (pseudo-TTY) para evitar que se corrompa el stream binario de `pg_dump -Fc`.
-   - `restore-test.sh` crea una base temporal (`kakao_restore_check_<epoch>`), restaura con `pg_restore`, comprueba que existan los esquemas `public`, `iot` y `analytics`, y compara conteos de `public.sales_orders`, `public.batches` e `iot.telemetry_climate` solo si ya fueron creadas (no falla antes de las migraciones). Al salir ejecuta `DROP DATABASE` mediante `trap cleanup EXIT`.
+   - `restore-test.sh` crea una base temporal (`kakao_restore_check_<epoch>`), restaura con `pg_restore`, comprueba que existan los esquemas `public`, `iot` y `analytics`, y compara conteos de `public.sales_orders`, `public.batches`, `iot.telemetry_climate`, `analytics.demand_forecast_14d` y `analytics.diagnostic_correlations` solo si ya fueron creadas (no falla antes de las migraciones). Al salir ejecuta `DROP DATABASE` mediante `trap cleanup EXIT`.
    - Ambos scripts usan saltos de línea `LF` para ejecutarse sin problemas en Linux, WSL o Git Bash.
    - **Nota de QA (`QA-10`, 29 Dic 2026):** en la prueba local de restauración de Equipo 3 (`32` tablas, `129` filas), `pg_dump` emitió una advertencia **no bloqueante** por restricciones circulares en `continuous_agg` de TimescaleDB; el dump completo y `pg_restore --exit-on-error` terminaron correctamente. Conservar esta observación para el retest integrado.
 
 ### 4.3 Evidencia de Verificación en Vivo (30 Dic 2026)
 
-- **Validación estática:** `JSON OK` (`version=4`, `panels=18`, `bad_otelcol_total=[]`), `YAML OK: 7 files`, `docker compose --env-file team-automation/ops/.env.example ... config --quiet` → `COMPOSE CONFIG OK`.
-- **Contenedores integrados levantados (`11/11`):** `kakao-postgres` *(host `:5433` → `:5432` en PC con PostgreSQL nativo en `5432`)*, `kakao-redis`, `kakao-rabbitmq`, `kakao-prometheus`, `kakao-grafana`, `kakao-metabase`, `kakao-backend` (`:4000`) y `kakao-ai-assistant` (`:8001`) en estado **`healthy`**, más `kakao-otel-collector`, `kakao-tempo` y `kakao-loki` activos.
+- **Validación estática:** `JSON OK` (`version=4`, `panels=18`, `bad_otelcol_total=[]`), `YAML OK: 7 files`, `docker compose --env-file team-automation/ops/.env.example ... config --quiet` → `COMPOSE CONFIG OK`, `docker-compose.prod.yml` → `COMPOSE PROD OK`, `caddy/Caddyfile` (`caddy:2-alpine caddy validate`) → **`Valid configuration`** *(si VS Code marca `{` en la línea 7 con `source: PowerShell`, es un falso positivo porque asignó el archivo sin extensión a PowerShell; cambiar modo de lenguaje a **Plain Text** o Caddyfile)*.
+- **Escaneo de seguridad Trivy (`OPS-04` — 4 capas, `HIGH,CRITICAL`, caché `kakao_trivy_cache`):**
+  - `kakao-nexus-ai-assistant:latest` (Auto 2 IA, `alpine 3.25.1`): **`0` HIGH / `0` CRITICAL** *(migrado desde `python:3.12-slim` `debian 13.8`: `54` → `0`)*.
+  - `iot-ingestion-svc-iot-ingestion-svc` (Auto 1 IoT, `alpine 3.25.1`): **`0` HIGH / `0` CRITICAL**.
+  - `backend-backend` (Core, `alpine 3.25.1`): **`3` HIGH / `0` CRITICAL** *(reportado a Equipo 1 para `apk upgrade`/actualización)*.
+  - `emqx/emqx:5.8.4` (Auto 1 Broker, `debian 12.8`): **`66` HIGH / `8` CRITICAL** en imagen base upstream *(p. ej. `openssl`, `zlib`)* + 2 claves demo upstream en `/opt/emqx/etc/certs/{client-key,key}.pem` *(se reemplazan en Cloud con TLS real `8883`; sugerir a Auto 1 evaluar bump de tag `emqx:5.x`)*.
+- **Stack integrado de 4 capas levantado (`13/13` contenedores en `kakao-nexus-net`):**
+  - `ops` (9): `kakao-postgres` *(host `:5433` → `:5432` en PC con PostgreSQL nativo en `5432`)*, `kakao-redis`, `kakao-rabbitmq`, `kakao-otel-collector`, `kakao-tempo`, `kakao-loki`, `kakao-prometheus`, `kakao-grafana` (`:3002`), `kakao-metabase` (`:3001`).
+  - Core (1): `kakao-backend` (`:4000`, `healthy`).
+  - Auto 2 IA (1): `kakao-ai-assistant` (`:8001`, imagen `python:3.12-alpine`, `ready`, `redis: up`).
+  - Auto 1 IoT (2): `kakao-emqx` (`emqx:5.8.4`, puertos `1883`/`8883`/`18083`, certificados MQTTS locales) y `kakao-iot-ingestion` (`:4010`, reglas `R-CLIM-01..R-OPS-04` activas, 4 hypertables `iot.*` creadas).
 - **Prometheus targets:** `5/5` en `up` (`loki`, `tempo`, `prometheus`, `otel-collector-apps`, `otel-collector-internal`).
-- **Queries PromQL `v4` en vivo (`8/8` con `series=1`):** `sum(up)`, `otelcol_receiver_accepted_spans`, `otelcol_receiver_accepted_log_records`, `otelcol_exporter_sent_spans`, `otelcol_receiver_accepted_metric_points`, `count({__name__=~"kakao_nexus_.*"})`, `kakao_nexus_http_server_requests_total` y latencia **p95 HTTP**.
+- **Queries PromQL `v4` en vivo:** `8/8` base con `series=1` (`sum(up)`, `otelcol_receiver_accepted_spans`, `otelcol_receiver_accepted_log_records`, `otelcol_exporter_sent_spans`, `otelcol_receiver_accepted_metric_points`, `count({__name__=~"kakao_nexus_.*"})`, `kakao_nexus_http_server_requests_total` y latencia **p95 HTTP**).
+- **Ráfaga MQTT 5.0 en vivo (`env-01` y `door-01`) → TimescaleDB + 5/5 paneles IoT en Grafana `v4`:**
+  - Persistencia `iot.*`: `iot.telemetry_climate: 2`, `iot.telemetry_door_stock: 1`, `iot.iot_dead_letter: 1`.
+  - Prometheus / Grafana `v4`: `sum(kakao_nexus_iot_messages_ingested_total)` = **`3`**, `sum(kakao_nexus_iot_duplicate_total)` = **`1`**, `sum(kakao_nexus_iot_dead_letter_total)` = **`1`**, `sum(kakao_nexus_iot_late_messages_total)` = **`1`**, `sum(kakao_nexus_iot_rules_triggered_total)` = **`1`**.
+- **Backup & Restore integrado (`REQ-QA-14` / `QA-10`):**
+  - `backup.sh`: generó `./backups/kakao_nexus_20261230_223242.dump` (`180592` bytes, ignorado en Git). Emitió la advertencia esperada **no bloqueante** de TimescaleDB: `circular foreign-key constraints on this table: continuous_agg`.
+  - `restore-test.sh`: restauró limpiamente, verificó `3/3` esquemas (`analytics`, `iot`, `public`), igualó los `5/5` conteos (`public.sales_orders: 0=0`, `public.batches: 4=4`, `iot.telemetry_climate: 2=2`, `analytics.demand_forecast_14d: 24=24`, `analytics.diagnostic_correlations: 3=3`) y eliminó la base temporal.
 - **Grafana provisioning:** datasources `Loki`, `Prometheus` (default), `Tempo` y dashboard `kakao-nexus-overview` (`18` paneles) cargados automáticamente.

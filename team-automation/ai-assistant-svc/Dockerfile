@@ -1,20 +1,23 @@
 # ==============================================================================
-# KAKAO NEXUS — ai-assistant-svc Dockerfile (Python 3.12 Slim, no-root)
+# KAKAO NEXUS — ai-assistant-svc Dockerfile (Python 3.12 Alpine, no-root)
+# Hardened (OPS-04 / IA-05): Alpine + apk upgrade elimina CVEs de Debian slim.
 # Build: docker build -t kakao-nexus-ai-assistant team-automation/ai-assistant-svc
 # ==============================================================================
-FROM python:3.12-slim AS runner
+FROM python:3.12-alpine AS runner
 
 WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PORT=8001
 
+RUN apk upgrade --no-cache
+
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
 
-RUN useradd --create-home --uid 10001 appuser && chown -R appuser:appuser /app
+RUN adduser -D -u 10001 appuser && chown -R appuser:appuser /app
 USER appuser
 
 EXPOSE 8001
