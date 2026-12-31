@@ -117,3 +117,34 @@ CREATE TABLE IF NOT EXISTS iot.iot_dead_letter (
 
 CREATE INDEX IF NOT EXISTS idx_iot_dead_letter_received
   ON iot.iot_dead_letter (received_at DESC);
+
+-- 5. Politicas de compresion TimescaleDB por device_id (DOC-03 §4 Paso 5)
+-- Envueltas en bloque defensivo para mantener idempotencia y compatibilidad
+-- con entornos donde TimescaleDB community/apache limite compresion avanzada.
+DO $$
+BEGIN
+  ALTER TABLE iot.telemetry_climate SET (
+    timescaledb.compress,
+    timescaledb.compress_segmentby = 'device_id',
+    timescaledb.compress_orderby = 'ts DESC'
+  );
+  PERFORM add_compression_policy('iot.telemetry_climate', INTERVAL '7 days', if_not_exists => TRUE);
+
+  ALTER TABLE iot.telemetry_door_stock SET (
+    timescaledb.compress,
+    timescaledb.compress_segmentby = 'device_id',
+    timescaledb.compress_orderby = 'ts DESC'
+  );
+  PERFORM add_compression_policy('iot.telemetry_door_stock', INTERVAL '7 days', if_not_exists => TRUE);
+
+  ALTER TABLE iot.biometric_events SET (
+    timescaledb.compress,
+    timescaledb.compress_segmentby = 'device_id',
+    timescaledb.compress_orderby = 'ts DESC'
+  );
+  PERFORM add_compression_policy('iot.biometric_events', INTERVAL '7 days', if_not_exists => TRUE);
+EXCEPTION
+  WHEN OTHERS THEN
+    RAISE NOTICE 'Compresion TimescaleDB omitida (no bloqueante): %', SQLERRM;
+END
+$$;

@@ -67,4 +67,20 @@ Archivo fuente: [`../sql/01_init_iot_hypertables.sql`](../sql/01_init_iot_hypert
   - `iot-biometric-device`: `3/3` PASS + verificación hardware físico SecuGen Hamster Plus.
   - `iot-simulators`: `2/2` PASS + 8 comandos Chaos CLI (`excursion`, `door`, `hopper`, `duplicate`, `out-of-range`, `malformed`, `late`, `lwt`).
   - `iot-ingestion-svc`: `7/7` PASS cubriendo los 6 pasos del pipeline, las 4 reglas dinámicas, recarga en caliente y sanitización dead-letter.
-- Suite MQTT 5.0 en vivo lista para ejecutar sobre EMQX levantado: `npm --prefix team-automation/iot-ingestion-svc run test:mqtt-live`.
+- Suite MQTT 5.0 en vivo lista para ejecutar sobre EMQX levantado: `npm --prefix team-automation/iot-ingestion-svc run test:mqtt-live` (incluye auth negativa, ACL `{deny, all}.`, QoS 0/1/2, LWT abrupto y sesión persistente `clean_start=false` con exportación JSON sanitizada vía `MQTT_EVIDENCE_OUT`).
+
+---
+
+## 5. Respuesta a Auditoría Global (`docs-global/team-automation/AUDITORIA_IOT_BIOMETRIA_EMQX.md`) y Retest QA (`retest-iot-c6f2361.md`)
+
+- **Rama de remediación:** `fix/iot-audit-remediation` (base `main` `ed2bfb7`, fecha `2026-12-30`).
+
+| Hallazgo / ID | Corrección implementada en código | Estado / Siguiente paso en vivo |
+|---|---|---|
+| **QA EMQX #1 (`node.data_dir`)** | Agregado `node { data_dir = "/opt/emqx/data" }` en `team-automation/emqx/emqx.conf` (elimina `call_hocon_failed`). | ✅ Corregido en código (listo para retest Docker). |
+| **QA EMQX #2 (Healthcheck + TLS)** | Reemplazado healthcheck por chequeo HTTP Bash `/dev/tcp/127.0.0.1/18083` (`200 OK` + `is started`) y montaje TLS exclusivo de `ca.crt`, `server.crt` y `server.key` (sin `ca.key`) en `docker-compose.emqx.yml`. | ✅ Corregido en código (listo para retest Docker). |
+| **IOT-01 (`QA-03` físico `bio-01`)** | Creado ejecutor guiado `npm --prefix team-automation/iot-biometric-device run qa:03` (y `qa:03-local`) que guía las lecturas físicas reales de SoD (`EMP-MCH-001`), 3 fallos `R-BIO-02`, firma `R-BIO-03` (`APR-2027-0042`) y cola offline SQLite, exportando evidencia JSON sanitizada. | ⏳ Listo para ejecutar en sesión coordinada con Dev 1/2 y Eq. 3 (nunca simular huella). |
+| **IOT-02 (`R-OPS-04`)** | Creado ejecutor `npm --prefix team-automation/iot-simulators run qa:r-ops-04` (publica `door-01` `148 s` + `stock-01` `14.5%`, verifica alertas/reposición en Core y guarda evidencia JSON). | ⏳ Listo para ejecutar sobre el stack integrado tras `BE-01`. |
+| **IOT-03 (`iot.*` poblado para BI/Web/Grafana)** | Agregadas políticas de compresión TimescaleDB de 7 días en `01_init_iot_hypertables.sql` y comando `npm --prefix team-automation/iot-simulators run sim:seed-burst` (además de `sim:fleet`). | ⏳ Listo para poblar la BD compartida y re-ejecutar `bi-analytics/etl/run_etl.py`. |
+| **IOT-04 (Cambio inesperado `< 60 s`)** | Creado cronómetro automatizado `npm --prefix team-automation/iot-simulators run qa:unexpected-change` (`PATCH /rules/R-CLIM-01` `22→19 °C` → `rules.updated` → lectura `20.5 °C` → verificación alerta → restauración automática + JSON cronometrado). | ⏳ Listo para correr con Eq. 3 y registrar el tiempo en `guion-defensa.md`. |
+| **IOT-05 (Trivy `H-08` y MQTTS `8883` Cloud)** | Agregado `apk upgrade --no-cache` en `iot-ingestion-svc/Dockerfile`, creado overlay `team-automation/emqx/docker-compose.emqx-prod.yml` (publica solo `8883` TLS) y guía `team-automation/emqx/docs/MQTTS_CLOUD_TLS_STRATEGY.md` para Auto 2; `npm audit --omit=dev` confirmado únicamente con la excepción monorepo `zod@3.24.2`. | ✅ Código y estrategia listos; pendiente escaneo Trivy en imagen reconstruida por Eq. 3. |

@@ -15,6 +15,8 @@
     "bio:sync-backend": "tsx src/cli/index.ts sync-backend",
     "start": "tsx src/cli/index.ts start",
     "start:offline": "tsx src/cli/index.ts start --offline-only",
+    "qa:03": "tsx src/qa/qa03-runner.ts",
+    "qa:03-local": "tsx src/qa/qa03-runner.ts --local-hardware-only",
     "test": "tsx --test test/*.test.ts"
   },
   "engines": {

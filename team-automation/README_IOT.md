@@ -97,7 +97,7 @@ npm --prefix team-automation/iot-simulators run chaos:lwt          # Corte TCP a
 
 ---
 
-## 4. Pruebas Automatizadas y Verificación
+## 4. Pruebas Automatizadas, Runners QA (`IOT-01..IOT-04`) y Verificación
 
 ```powershell
 # Pruebas unitarias y de contratos (12/12 PASS — sin requerir Docker)
@@ -105,9 +105,20 @@ npm --prefix team-automation/iot-biometric-device test
 npm --prefix team-automation/iot-simulators test
 npm --prefix team-automation/iot-ingestion-svc test
 
-# Pruebas MQTT 5.0 en vivo contra EMQX 5.8 (auth, QoS 1/2 y ACL negativa {deny, all}.)
+# Pruebas MQTT 5.0 en vivo contra EMQX 5.8 (auth, ACL {deny, all}, QoS 0/1/2, LWT, sesión persistente)
 npm --prefix team-automation/iot-ingestion-svc run test:mqtt-live
+
+# IOT-01 (QA-03): Ejecutor físico real SecuGen bio-01 (SoD, 3 fallos R-BIO-02, firma APR-2027-0042, cola offline)
+npm --prefix team-automation/iot-biometric-device run qa:03        # integrado (EMQX + Core)
+npm --prefix team-automation/iot-biometric-device run qa:03-local  # solo hardware local (sin Docker)
+
+# IOT-02 / IOT-03 / IOT-04: Runners automatizados con evidencia JSON sanitizada
+npm --prefix team-automation/iot-simulators run sim:seed-burst      # IOT-03: puebla iot.* para BI/Grafana/Web
+npm --prefix team-automation/iot-simulators run qa:r-ops-04         # IOT-02: door > 120 s + hopper < 20 %
+npm --prefix team-automation/iot-simulators run qa:unexpected-change # IOT-04: cambio R-CLIM-01 cronometrado < 60 s
 ```
+
+> **MQTTS `8883` en Cloud (`IOT-05`):** ver [`emqx/docker-compose.emqx-prod.yml`](./emqx/docker-compose.emqx-prod.yml) y [`emqx/docs/MQTTS_CLOUD_TLS_STRATEGY.md`](./emqx/docs/MQTTS_CLOUD_TLS_STRATEGY.md).
 
 ---
 
