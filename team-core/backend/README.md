@@ -5,7 +5,8 @@ Backend modular construido con **Node.js 24 LTS**, **NestJS 11**, **TypeScript**
 > **¿Necesitas saber qué tiene, qué recibe, qué da y cómo funciona el backend?**  
 > - [**`docs/BACKEND_GUIDE.md`**](./docs/BACKEND_GUIDE.md) — resumen ejecutivo: los 13 módulos, las 56 rutas REST, ejemplos JSON, eventos WS/SSE/RabbitMQ y contratos.  
 > - [**`docs/AI_CONTEXT_AND_ARCHITECTURE.md`**](./docs/AI_CONTEXT_AND_ARCHITECTURE.md) — referencia profunda para devs y sus **IAs**: por qué existe cada archivo, regla `camelCase` vs `snake_case`, los 17 enums Prisma, IDs del seed, todos los DTOs y playbooks copy-paste por sub-equipo.
-> - [**`docs/PROPUESTAS_A_OTROS_EQUIPOS.md`**](./docs/PROPUESTAS_A_OTROS_EQUIPOS.md) — propuestas, respuestas fechadas a **`REQ-QA-01..15` / `H-07` / `H-08`**, ficha de los 10 KPIs y dependencias del Backend hacia **Dev 2 (Web/Móvil)**, **Auto 1 (IoT/Biometría)**, **Auto 2 (BI/IA/DevOps)** y **Eq. 3 (Docs/QA)**.
+> - [**`docs/PROPUESTAS_A_OTROS_EQUIPOS.md`**](./docs/PROPUESTAS_A_OTROS_EQUIPOS.md) — propuestas, respuestas fechadas a **`REQ-QA-01..15` / `H-07` / `H-08` / `BE-01..05`**, ficha de los 10 KPIs y dependencias del Backend hacia **Dev 2 (Web/Móvil)**, **Auto 1 (IoT/Biometría)**, **Auto 2 (BI/IA/DevOps)** y **Eq. 3 (Docs/QA)**.
+> - [**`docs/EXPLAIN_ANALYZE_VIGENTE.md`**](./docs/EXPLAIN_ANALYZE_VIGENTE.md) — planes `EXPLAIN (ANALYZE, BUFFERS)` vigentes sobre PostgreSQL 18 (`BE-05`).
 
 ---
 

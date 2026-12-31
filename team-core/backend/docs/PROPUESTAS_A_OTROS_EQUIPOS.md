@@ -332,4 +332,52 @@ docker compose --env-file team-core/backend/.env -f team-core/backend/docker-com
 | 2026-12-29 23:39:00 -05:00 | v1.2 / Dev 1 (Backend) | `H-08`, `KPI-01`, `KPI-06`, `REQ-QA-10` y limpieza GitGuardian en `feat/core-frontend-proposals` (`d43a381` consolidado): Dockerfile `node:24-alpine` sin `npm`/`npx`/`yarn` global (`NO_GLOBAL_NPM`, digest `sha256:d9d3a17bbabe20456d4bcadd4cc5c453ecdbc9e3101cb3f16c918f928b4a51de`), OTel `sdk-node@0.303.0` + `auto-instrumentations-node@0.85.0`, overrides `deepmerge-ts@8.0.3` y `effect@3.22.6` (`npm audit --omit=dev`: `56→1`, excepción justificada `zod@3.24.2`), `KPI-01` sin datos (`AMBAR`+`note`), `KPI-06` filtro `ORDEN_COMPRA`, métricas/logs OTLP HTTP `201`, y Compose sin contraseñas por defecto (`POSTGRES_PASSWORD`, `REDIS_PASSWORD`, `RABBITMQ_PASSWORD`, `INTERNAL_API_KEY`, `JWT_SECRET` en `.env`). Evidencia: build OK, `23/23` unit, `8/8` integración, `4/4` Alpine healthy. Ver `team-core/backend/docs/PROPUESTAS_A_OTROS_EQUIPOS.md` §8. | Corregido reportado (reescaneo Trivy y retest QA pendientes) |
 ```
 
+---
+
+## 9. Cierre de Auditoría Global Backend (`BE-01..BE-05` — `docs-global/` sobre `main` `5e1cacc`)
+
+- **Fecha y hora:** `2026-12-31 09:29:56 -05:00` (`America/Guayaquil`, `UTC-05:00`)
+- **Rama nueva:** `fix/backend-audit-be01-be05` (creada desde `origin/main` `5e1cacc`, PR #1–#16 ya integrados)
+- **Alcance estricto:** únicamente `team-core/backend/` — **cero cambios** en `packages/contracts/openapi.json`, compatibilidad **100 %** preservada con Web (`245158b`), Móvil (`962179a`) y `ai-assistant-svc`.
+
+### 9.1 Cambios aplicados (`BE-01..BE-05`)
+
+| ID | Prio | Archivos | Acción implementada | Evidencia verificada |
+|---|:---:|---|---|---|
+| **BE-01** | P1 | `src/modules/iot-bridge/iot-bridge.service.ts` | `handleOperationalAlert` ahora deduplica `message_id` en Redis (`SET iot:dedup:operational:<message_id> 1 EX 86400 NX`, fallback seguro) y emite **`WS_EVENT_NAMES.ALERT_TRIGGERED`** (`severity: 'MEDIA'`) hacia `RealtimeGateway` (Digital Twin Web + Alertas Móvil). | Unit PASS + Probe en vivo (`1ª`: `alert_created`, `2ª`: `deduplicated: true`) |
+| **BE-02** | P1 | `src/modules/iot-bridge/iot-bridge.service.ts` | `getAiKpis` actualizado a `status: { notIn: ['ANULADA', 'COMPENSADA'] }` para paridad exacta con `DashboardService.getKpis` tras compensación Outbox/DLQ. | Unit PASS |
+| **BE-03** | P1 | `src/modules/iot-bridge/iot-bridge.service.ts` | `getAiForecast` lee por `$queryRaw` parametrizado (solo lectura, `try/catch` seguro) **`analytics.ml_model_metrics`** y **`analytics.demand_forecast_14d`**, manteniendo `horizon_days`, `model_status` (`'active' | 'no_forecast_data_yet'`) y `reorder_suggestions` + `model_metrics`, `forecasts`, `stockout_risk_count`. | Unit PASS (activo + fallback) + Probe en vivo (`200`, `no_forecast_data_yet` en clúster aislado) |
+| **BE-04** | P2 | `Dockerfile` | Añadido `apk upgrade --no-cache` en etapa `base` (mismo patrón que dejó `ai-assistant-svc` e `iot-ingestion-svc` en `0/0` en Trivy). Actualizó `busybox` `1.38.0-r9 → 1.38.0-r13` y `musl` `1.2.6-r7 → 1.2.6-r9`. | Imagen `node:24-alpine` **`4/4 healthy`**, `Alpine 3.25.1`, `BusyBox v1.38.0`, `NO_GLOBAL_NPM`, digest `sha256:10acc2f6ba18f734d912459e64b3c18c24b0b1143440f836666ba6375e9ac2af`. Pendiente reescaneo Trivy QA. |
+| **BE-05** | P2 | `docs/EXPLAIN_ANALYZE_VIGENTE.md` *(nuevo)* | Capturados en vivo 5 planes **`EXPLAIN (ANALYZE, BUFFERS)`** vigentes sobre PG 18 (`stock_movements`, `inventory_stocks` `FOR UPDATE`, `iot_alerts`, `batches`, `reorder_suggestions`) + nota cross-schema `analytics.*`. | `0.048–0.925 ms` documentados en [`EXPLAIN_ANALYZE_VIGENTE.md`](./EXPLAIN_ANALYZE_VIGENTE.md) |
+
+### 9.2 Evidencia de verificación (`2026-12-31 09:22–09:29 -05:00`)
+
+- **Compilación:** `npm --prefix team-core/backend run build` → `exit 0` (`dist/main.js` = `True`).
+- **Unitarias (Jest):** `7/7` suites, **`26/26` tests PASS** (incluye tests nuevos `BE-01`, `BE-02`, `BE-03`).
+- **Integración (Supertest vs PG 18 + Redis + RabbitMQ):** `1/1` suite, **`8/8` tests PASS**.
+- **Contratos:** `git diff --stat packages/contracts` → vacío (`0` cambios incompatibles).
+- **Docker Alpine `4/4 healthy`:** `sha256:10acc2f6ba18f734d912459e64b3c18c24b0b1143440f836666ba6375e9ac2af` (`NO_GLOBAL_NPM`).
+- **Probes en vivo (`:4000`):** `health/ready` `200`, `GET /api/v1/ai-tools/forecast` `200`, `POST /api/v1/internal/iot/operational-alert` deduplicado en 2.ª llamada (`deduplicated: true`).
+- **Reset no destructivo:** `npm run seed:reset-qa-fixtures` → `qa_fixtures_restored` (`restored: true`).
+
+### 9.3 Estabilidad KPI / `H-05` y soporte a pruebas conjuntas
+
+- **No se alteraron umbrales ni grano** de `KPI-02`, `KPI-05` o `KPI-06` (`RECONCILIACION_KPI_SQL_VS_API.md`) ni el default de `REQUIRE_RECEPTION_DOCUMENT` (`H-05`), a la espera de confirmación ejecutiva del **Líder (Steven Calle)** según `docs-global/MATRIZ_DEPENDENCIAS_Y_DECISIONES.md` §3.
+- **Apoyo confirmado de Backend (Dev 1):**
+  - **Con Auto 1 (`QA-03` físico `bio-01` + `IOT-02` `R-OPS-04`):** `APR-2027-0042` / `EMP-GER-001` listos y **`BE-01`** ya emite WS `alert.triggered` + dedup Redis para `R-OPS-04`.
+  - **Con Auto 2 (IA / Ops):** listo para probar el handshake completo `POST /api/v1/ai/chat` ↔ `ai-assistant-svc:8001/chat` (`< 4 s`), lectura real de `analytics.demand_forecast_14d` (`BE-03`), y Circuit Breaker apagando `:8001`.
+- **Fuera del alcance de Dev 1 (Backend):**
+  - **Dev 2 (Web/Móvil):** `WEB-01..06` (retest `H-02`/`H-06`, `vitest`, `NEXT_PUBLIC_METABASE_EMBED_URL`, compose `web`) y `MOB-01..06` (APK físico `REQ-QA-07`, `usesCleartextTraffic` solo dev, `expo` audit, FCM).
+  - **Auto 1 (IoT/Bio):** `IOT-01..05` (lector físico `bio-01` `QA-03`, `qa:r-ops-04`, ráfaga `iot.*`, cambio `< 60 s`, Trivy `emqx`).
+  - **Auto 2 (BI/IA/Ops):** despliegue Cloud HTTPS (`docker-compose.prod.yml` + `Caddyfile`), prueba con LLM externo opcional y evidencias integradas.
+  - **Equipo 3 (QA):** reescaneo Trivy de la nueva imagen `node:24-alpine` (`BE-04`), archivo de `EXPLAIN_ANALYZE_VIGENTE.md` (`BE-05`), y retests `QA-03` / `QA-08` / `REQ-QA-07` / `REQ-QA-11`.
+  - **Líder:** `GOV-01..05` (`CODEOWNERS`, `origin/develop`, `ci.yml`, decisiones §3 y release tags).
+
+### 9.4 Fila lista para copiar al historial de Equipo 3
+
+```markdown
+| 2026-12-31 09:29:56 -05:00 | v1.3 / Dev 1 (Backend) | `BE-01..BE-05` en `fix/backend-audit-be01-be05` (desde `origin/main` `5e1cacc`): dedup Redis + WS `alert.triggered` en `handleOperationalAlert`, paridad `notIn: ['ANULADA', 'COMPENSADA']` en `getAiKpis`, lectura real cross-schema de `analytics.ml_model_metrics`/`demand_forecast_14d` en `getAiForecast` (fallback seguro), `apk upgrade --no-cache` en `Dockerfile` Alpine (`busybox 1.38.0-r13`, digest `sha256:10acc2f6ba18f734d912459e64b3c18c24b0b1143440f836666ba6375e9ac2af`), y `docs/EXPLAIN_ANALYZE_VIGENTE.md` (5 planes PG 18). Cero cambios en `packages/contracts/`. Evidencia: build OK, `26/26` unit, `8/8` integración, `4/4` Alpine healthy, probes `BE-01`/`BE-03` OK. Ver `team-core/backend/docs/PROPUESTAS_A_OTROS_EQUIPOS.md` §9. | Corregido reportado (retest QA / Trivy BusyBox pendientes) |
+```
+
+
 

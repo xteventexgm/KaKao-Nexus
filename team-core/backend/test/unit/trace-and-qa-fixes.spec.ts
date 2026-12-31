@@ -206,4 +206,172 @@ describe('QA Fixes — H-07 Trace ID, Obs. #4 IoT Dedup, H-05 SCM Document Polic
       }),
     );
   });
+
+  it('BE-01: handleOperationalAlert deduplica message_id en Redis y emite WS alert.triggered', async () => {
+    const setMock = jest.fn().mockResolvedValueOnce('OK').mockResolvedValueOnce(null);
+    const redis = { client: { status: 'ready', set: setMock } } as unknown as RedisService;
+    const prisma = {
+      iotAlert: {
+        create: jest.fn().mockResolvedValue({
+          id: 'op-alert-1',
+          title: 'Puerta abierta excedida en BOD-MCH-A',
+          message: 'Puerta abierta 150s',
+        }),
+      },
+      product: { findFirst: jest.fn() },
+      reorderSuggestion: { create: jest.fn() },
+    } as unknown as PrismaService;
+    const audit = { record: jest.fn().mockResolvedValue(undefined) } as unknown as AuditService;
+    const ws = { emitEvent: jest.fn() } as unknown as RealtimeGateway;
+
+    const service = new IotBridgeService(prisma, audit, {} as unknown as ApprovalsService, ws, redis);
+    const payload = {
+      message_id: randomUUID(),
+      rule_code: 'R-OPS-04',
+      device_id: 'door-01',
+      site_id: 'SEDE-MCH' as const,
+      warehouse_id: 'BOD-MCH-A',
+      alert_kind: 'DOOR_OPEN_EXCEEDED' as const,
+      door_open_seconds: 150,
+      reason: 'Puerta abierta 150s',
+      timestamp: new Date().toISOString(),
+    };
+
+    const first = (await service.handleOperationalAlert(payload, 't-1')) as { alertId?: string };
+    const second = (await service.handleOperationalAlert(payload, 't-2')) as { deduplicated?: boolean };
+
+    expect(first.alertId).toBe('op-alert-1');
+    expect(second.deduplicated).toBe(true);
+    expect(prisma.iotAlert.create).toHaveBeenCalledTimes(1);
+    expect(ws.emitEvent).toHaveBeenCalledTimes(1);
+    expect(ws.emitEvent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        event: 'alert.triggered',
+        alert_id: 'op-alert-1',
+        rule_code: 'R-OPS-04',
+        severity: 'MEDIA',
+      }),
+    );
+  });
+
+  it('BE-02: getAiKpis excluye ANULADA y COMPENSADA igual que DashboardService', async () => {
+    const aggregate = jest.fn().mockResolvedValue({ _sum: { totalAmount: 0, totalCost: 0 }, _count: 0 });
+    const prisma = {
+      salesOrder: { aggregate },
+      batch: { count: jest.fn().mockResolvedValue(0) },
+      approvalRequest: { count: jest.fn().mockResolvedValue(0) },
+      iotAlert: { count: jest.fn().mockResolvedValue(0) },
+      purchaseOrder: { count: jest.fn().mockResolvedValue(0) },
+    } as unknown as PrismaService;
+    const service = new IotBridgeService(
+      prisma,
+      { record: jest.fn() } as unknown as AuditService,
+      {} as unknown as ApprovalsService,
+      { emitEvent: jest.fn() } as unknown as RealtimeGateway,
+    );
+
+    await service.getAiKpis({
+      sub: 'gg',
+      email: 'gerencia@aureakakao.ec',
+      fullName: 'Valeria',
+      role: Role.GERENTE_GENERAL,
+      siteId: null,
+      authSource: 'local',
+    });
+
+    expect(aggregate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          status: { notIn: ['ANULADA', 'COMPENSADA'] },
+        }),
+      }),
+    );
+  });
+
+  it('BE-03: getAiForecast lee analytics.demand_forecast_14d y ml_model_metrics con fallback seguro', async () => {
+    const queryRaw = jest
+      .fn()
+      .mockResolvedValueOnce([
+        {
+          run_id: 'run-1',
+          model_name: 'GradientBoostingRegressor',
+          model_version: 'gbr-demand-v1',
+          target_horizon_days: 14,
+          mae: 20.044,
+          rmse: 27.801,
+          mape_pct: 6.961,
+          beats_baseline: true,
+          meets_target_15pct: true,
+        },
+      ])
+      .mockResolvedValueOnce([
+        {
+          model_version: 'gbr-demand-v1',
+          site_id: 'SEDE-MCH',
+          sku: 'CAC-ARR-001',
+          predicted_qty: 112.5,
+          stockout_risk_flag: true,
+        },
+        {
+          model_version: 'gbr-demand-v1',
+          site_id: 'SEDE-MCH',
+          sku: 'CAC-COB-070',
+          predicted_qty: 40.0,
+          stockout_risk_flag: false,
+        },
+      ]);
+
+    const prismaActive = {
+      reorderSuggestion: { findMany: jest.fn().mockResolvedValue([]) },
+      $queryRaw: queryRaw,
+    } as unknown as PrismaService;
+    const serviceActive = new IotBridgeService(
+      prismaActive,
+      { record: jest.fn() } as unknown as AuditService,
+      {} as unknown as ApprovalsService,
+      { emitEvent: jest.fn() } as unknown as RealtimeGateway,
+    );
+    const actor = {
+      sub: 'mch',
+      email: 'gerente.mch@aureakakao.ec',
+      fullName: 'Carlos',
+      role: Role.GERENTE_SEDE,
+      siteId: 'SEDE-MCH',
+      authSource: 'local' as const,
+    };
+
+    const active = (await serviceActive.getAiForecast(actor, 'SEDE-MCH')) as {
+      data: {
+        horizon_days: number;
+        model_status: string;
+        stockout_risk_count: number;
+        model_metrics: { mape_pct: number };
+        forecasts: unknown[];
+      };
+    };
+    expect(active.data.model_status).toBe('active');
+    expect(active.data.horizon_days).toBe(14);
+    expect(active.data.model_metrics.mape_pct).toBe(6.961);
+    expect(active.data.forecasts.length).toBe(2);
+    expect(active.data.stockout_risk_count).toBe(1);
+
+    // Fallback seguro si analytics.* aún no existe
+    const prismaMissing = {
+      reorderSuggestion: { findMany: jest.fn().mockResolvedValue([]) },
+      $queryRaw: jest.fn().mockRejectedValue(new Error('relation "analytics.ml_model_metrics" does not exist')),
+    } as unknown as PrismaService;
+    const serviceMissing = new IotBridgeService(
+      prismaMissing,
+      { record: jest.fn() } as unknown as AuditService,
+      {} as unknown as ApprovalsService,
+      { emitEvent: jest.fn() } as unknown as RealtimeGateway,
+    );
+    const fallback = (await serviceMissing.getAiForecast(actor, 'SEDE-MCH')) as {
+      data: { model_status: string; model_metrics: null; forecasts: unknown[]; stockout_risk_count: number };
+    };
+    expect(fallback.data.model_status).toBe('no_forecast_data_yet');
+    expect(fallback.data.model_metrics).toBeNull();
+    expect(fallback.data.forecasts).toEqual([]);
+    expect(fallback.data.stockout_risk_count).toBe(0);
+  });
 });
