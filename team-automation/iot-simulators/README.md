@@ -11,6 +11,11 @@ npm --prefix team-automation/iot-simulators install
 # Flota continua en rango óptimo (Digital Twin 2D/3D)
 npm --prefix team-automation/iot-simulators run sim:fleet
 
+# Runners QA / Auditoría (IOT-02, IOT-03, IOT-04) con evidencia JSON sanitizada
+npm --prefix team-automation/iot-simulators run sim:seed-burst      # IOT-03: puebla iot.* para BI/Grafana/Web
+npm --prefix team-automation/iot-simulators run qa:r-ops-04         # IOT-02: door-01 > 120 s + stock-01 < 20 %
+npm --prefix team-automation/iot-simulators run qa:unexpected-change # IOT-04: cambio R-CLIM-01 cronometrado < 60 s
+
 # Escenarios de caos y defensa en vivo
 npm --prefix team-automation/iot-simulators run chaos:excursion     # R-CLIM-01 (T=28.5 °C x2 -> Cuarentena + SCM)
 npm --prefix team-automation/iot-simulators run chaos:door          # R-OPS-04 (Puerta abierta 145 s)

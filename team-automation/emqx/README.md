@@ -17,4 +17,9 @@ powershell -ExecutionPolicy Bypass -File team-automation/emqx/scripts/bootstrap-
 
 # 3. Levantar EMQX unido a la red kakao-nexus-net (requiere Ops o crear red: docker network create kakao-nexus-net)
 docker compose --env-file team-automation/emqx/.env -f team-automation/emqx/docker-compose.emqx.yml up -d
+
+# 4. (Produccion / Cloud VPS — publica solo 8883 MQTTS TLS, oculta 1883 y 18083)
+docker compose --env-file team-automation/emqx/.env -f team-automation/emqx/docker-compose.emqx.yml -f team-automation/emqx/docker-compose.emqx-prod.yml up -d
 ```
+
+> Ver estrategia completa de certificados TLS/MQTTS en Cloud (`IOT-05`): [`docs/MQTTS_CLOUD_TLS_STRATEGY.md`](./docs/MQTTS_CLOUD_TLS_STRATEGY.md).

@@ -34,4 +34,8 @@ npm --prefix team-automation/iot-biometric-device run bio:sync-backend -- --empl
 
 # 6. Iniciar el puente interactivo (o --offline-only sin broker)
 npm --prefix team-automation/iot-biometric-device start
+
+# 7. Ejecutor guiado de evidencia fisica QA-03 (IOT-01)
+npm --prefix team-automation/iot-biometric-device run qa:03-local  # verificacion fisica local (sin Docker)
+npm --prefix team-automation/iot-biometric-device run qa:03        # E2E integrado (SoD, 3 fallos R-BIO-02, firma APR-2027-0042, cola offline)
 ```
