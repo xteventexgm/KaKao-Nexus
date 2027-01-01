@@ -113,5 +113,8 @@ LIMIT 1;
 Dashboard publicado y verificado visualmente el **30 de diciembre de 2026** (`v0.66.3.5`, `id=2`, `10/10` tarjetas verificadas con `kakao_bi_ro` sobre `analytics.*`, `HTTP 200`, capturas en `metabase/screenshots/`). Compartir con Equipo 1 (Web) mediante:
 
 ```env
+# Local
 NEXT_PUBLIC_METABASE_EMBED_URL=http://localhost:3001/public/dashboard/284bfc69-d522-456b-8fb3-7c17377d69ec
+# Cloud HTTPS (Oracle Cloud + Caddy /bi, TLS=0)
+NEXT_PUBLIC_METABASE_EMBED_URL=https://kakao-nexus.duckdns.org/bi/public/dashboard/ebb3577f-5003-410e-b2c7-dc43bc26ba77
 ```

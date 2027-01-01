@@ -16,6 +16,7 @@
 	}
 
 	# BI Metabase (publico solo cuando se configure embed/acceso controlado)
+	redir /bi /bi/ permanent
 	handle_path /bi/* {
 		reverse_proxy metabase:3000
 	}

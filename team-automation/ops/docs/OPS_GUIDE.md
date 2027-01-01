@@ -2,7 +2,7 @@
 
 > **Autor / Responsable:** Equipo 2 — Automatizador 2 (BI, IA, DevOps & Cloud)  
 > **Rama:** `feat/ai-bi-ops-cortex`  
-> **Última actualización documental:** 31 de diciembre de 2026 (alineado con `origin/main` `5e1cacc`: PR #1–#4 y #6–#16 mergeados)  
+> **Última actualización documental:** 31 de diciembre de 2026 (alineado con `origin/main` `7ca2c50`: PR #1–#4 y #6–#18 mergeados, incluyendo `OPS-01` y Core `BE-01..BE-05`)  
 > **Última verificación en vivo:** 31 de diciembre de 2026 (local `13/13` + **Cloud HTTPS/MQTTS `15/15` en Oracle Cloud `us-ashburn-1`** sobre `kakao-nexus.duckdns.org` con TLS real Let's Encrypt en `443` y `8883`)  
 > **Ámbito:** Aislado completamente dentro de `team-automation/ops/` (sin modificar archivos de Equipo 1, Auto 1, Equipo 3 ni `packages/contracts/`).
 
@@ -164,7 +164,7 @@ flowchart LR
 - **Escaneo de seguridad Trivy (`OPS-04` — 4 capas, `HIGH,CRITICAL`, caché `kakao_trivy_cache`):**
   - `kakao-nexus-ai-assistant:latest` (Auto 2 IA, `alpine 3.25.1`): **`0` HIGH / `0` CRITICAL** *(migrado desde `python:3.12-slim` `debian 13.8`: `54` → `0`)*.
   - `iot-ingestion-svc-iot-ingestion-svc` (Auto 1 IoT, `alpine 3.25.1`): **`0` HIGH / `0` CRITICAL**.
-  - `backend-backend` (Core, `alpine 3.25.1`): **`3` HIGH / `0` CRITICAL** *(reportado a Equipo 1 para `apk upgrade`/actualización)*.
+  - `backend-backend:latest` (Core, `alpine 3.25.1`): **`0` HIGH / `0` CRITICAL** *(re-escaneado en Cloud el 31 Dic 2026 tras PR #18 `7ca2c50` / `BE-04` `apk upgrade --no-cache`; bajó de `3 HIGH` → **`0`**)*.
   - `emqx/emqx:5.8.4` (Auto 1 Broker, `debian 12.8`): **`66` HIGH / `8` CRITICAL** en imagen base upstream *(p. ej. `openssl`, `zlib`)* + 2 claves demo upstream en `/opt/emqx/etc/certs/{client-key,key}.pem` *(se reemplazan en Cloud con TLS real `8883`; sugerir a Auto 1 evaluar bump de tag `emqx:5.x`)*.
 - **Stack integrado de 4 capas levantado (`13/13` contenedores en `kakao-nexus-net`):**
   - `ops` (9): `kakao-postgres` *(host `:5433` → `:5432` en PC con PostgreSQL nativo en `5432`)*, `kakao-redis`, `kakao-rabbitmq`, `kakao-otel-collector`, `kakao-tempo`, `kakao-loki`, `kakao-prometheus`, `kakao-grafana` (`:3002`), `kakao-metabase` (`:3001`).

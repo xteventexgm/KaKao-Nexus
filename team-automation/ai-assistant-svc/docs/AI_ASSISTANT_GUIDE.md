@@ -1,7 +1,7 @@
 # Guía Base de `team-automation/ai-assistant-svc/` — KAKAO NEXUS
 
 > **Autor / Responsable:** Equipo 2 — Automatizador 2 (BI, IA, DevOps & Cloud)  
-> **Estado:** **Implementado, mergeado en `main` (PR #14 `ed2bfb7`) y verificado unitariamente y E2E en vivo (30 de diciembre de 2026 — `8/8` `pytest` PASS + E2E real contra `kakao-backend` `:4000`).**  
+> **Estado:** **Implementado, endurecido en Alpine (`0/0` Trivy), mergeado en `main` (`7ca2c50`, PR #14/#16/#17 y Core PR #18 `BE-02`/`BE-03`), corriendo en Cloud (`healthy`) y verificado unitariamente (`8/8` `pytest`) y E2E en vivo.**  
 > **Ámbito:** Aislado dentro de `team-automation/ai-assistant-svc/`. Se integra con Core únicamente vía HTTP (`Authorization: Bearer <jwt>` del usuario) y con observabilidad vía OTLP HTTP (`:4318`).
 
 Esta guía define las 4 preguntas clave del contrato congelado de `ai-assistant-svc/`: **qué tiene / tendrá**, **qué recibe**, **qué da** y **cómo funcionará por dentro**.
@@ -67,7 +67,7 @@ Esta guía define las 4 preguntas clave del contrato congelado de `ai-assistant-
 | `get_kpis` | `GET /api/v1/ai-tools/kpis?site_id=` | KPIs gerenciales verificados |
 | `get_vault_status` | `GET /api/v1/ai-tools/vault-status?site_id=` | Estado de bóvedas y dispositivos IoT |
 | `get_quarantined_batches` | `GET /api/v1/ai-tools/quarantined-batches?site_id=` | Lotes en `CUARENTENA_CALIDAD` |
-| `get_forecast` | `GET /api/v1/ai-tools/forecast?site_id=` | Reposición y pronóstico 14 días *(hoy placeholder en Core)* |
+| `get_forecast` | `GET /api/v1/ai-tools/forecast?site_id=` | Reposición y pronóstico 14 días *(conectado a `analytics.demand_forecast_14d` en PR #18 `BE-03`)* |
 | `get_biometric_alerts` | `GET /api/v1/ai-tools/biometric-alerts?site_id=` | Alertas biométricas recientes (`R-BIO-02` / `R-BIO-03`) |
 
 > **Regla crítica de seguridad:** `ai-assistant-svc` **jamás** usa credenciales administrativas; siempre reenvía el `Authorization: Bearer <jwt>` del usuario final para que el backend haga cumplir RBAC y aislamiento por sede (`403` auditado).
@@ -109,3 +109,7 @@ flowchart LR
   - `gerente.mch` (KPIs + cuarentena) → **`200 OK`**, cita en vivo **`QR-MCH-QUAR-001`** (`25` kg), `1` aprobación pendiente y `2` bloques `sources` verbatim.
   - Prompt injection (`"SELECT * FROM public.users"` vía proxy) → **`200 OK`**, `data.blocked: true`, `reason: "PROMPT_INJECTION_BLOCKED"`, `sources: []` (sin abrir el Circuit Breaker).
   - Cross-sede (`gerente.uio` → `SEDE-MCH` directo en `:8001/chat`) → **`403 Forbidden`** propagado y registrado en logs JSON sanitizados (sin PII ni JWT, con `trace_id`).
+- **Retest conjunto Cloud sobre `origin/main` `7ca2c50` (`BE-02` + `BE-03` + Circuit Breaker, 31 Dic 2026):**
+  - `GET /api/v1/ai-tools/forecast?site_id=SEDE-MCH` → **`HTTP 200` (`5 ms`)**, `model_status: "active"`, `gbr-demand-v1`, `8` filas `SEDE-MCH` (`24` en `analytics.demand_forecast_14d`).
+  - `POST /api/v1/ai/chat` (forecast + KPIs) → **`HTTP 201` (`104 ms` `< 4 s`)**, `sources: ['/api/v1/ai-tools/forecast', '/api/v1/ai-tools/kpis']`, `data` con `forecasts`, `model_metrics`, `model_status: "active"`, `stockout_risk_count` y KPIs `BE-02`.
+  - Circuit Breaker (apagando `kakao-ai-assistant`) → intentos `1..3`: **`HTTP 503`** (`~4005 ms`, `fallback: true`, `cachedKpis`); intento `4` (abierto): **`HTTP 503` (`4 ms` fail-fast)**; servicio reiniciado **`healthy`**.
